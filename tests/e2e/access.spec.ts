@@ -100,6 +100,8 @@ const PAGES = [
   "/payroll",
   "/recruitment",
   "/live-classes",
+  "/discussions",
+  "/mentoring",
   "/payslips",
   "/settings",
   "/audit-log",
@@ -162,6 +164,8 @@ const ALLOWED: Record<string, string[]> = {
     "/students",
   ],
   teacher: [
+    "/discussions",
+    "/mentoring",
     "/live-classes",
     "/profile",
     "/staff-leave",
@@ -174,6 +178,8 @@ const ALLOWED: Record<string, string[]> = {
     "/question-banks",
   ],
   student1: [
+    "/discussions",
+    "/mentoring",
     "/live-classes",
     "/profile",
     "/id-cards",
@@ -185,6 +191,7 @@ const ALLOWED: Record<string, string[]> = {
     "/exams",
   ],
   parent1: [
+    "/mentoring",
     "/live-classes",
     "/profile",
     "/id-cards",

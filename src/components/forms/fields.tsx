@@ -52,7 +52,13 @@ export type Field =
  * name_size and name_name instead of the file.
  */
 export type UploadTarget = {
-  bucket: "institute-assets" | "student-documents" | "learning" | "submissions" | "recruitment";
+  bucket:
+    | "institute-assets"
+    | "student-documents"
+    | "learning"
+    | "submissions"
+    | "recruitment"
+    | "discussions";
   folder: string;
   accept: readonly string[];
   maxMegabytes: number;

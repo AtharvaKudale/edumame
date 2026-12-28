@@ -26,6 +26,7 @@ import {
   verifyDocument,
 } from "@/features/students/actions";
 import { DOCUMENT_KINDS, DOCUMENT_TYPES } from "@/features/students/values";
+import { MentorSection } from "@/features/discussions/mentor-section";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { formatDate, humanize } from "@/lib/format";
@@ -125,6 +126,7 @@ export default async function StudentPage({ params }: PageProps<"/students/[id]"
         />
       </Section>
       <Enrollments studentId={id} canManage={can(session.roles, "enrollments.manage")} />
+      {can(session.roles, "mentoring.read") && <MentorSection session={session} studentId={id} />}
       {can(session.roles, "guardians.read") && (
         <Guardians studentId={id} canManage={can(session.roles, "guardians.manage")} />
       )}

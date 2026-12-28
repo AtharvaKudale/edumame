@@ -671,6 +671,76 @@ isOneToOne: false
       referencedColumns: ["institute_id","id"]
     }
                   ]
+                },"discussion_replies": {
+                  Row: {
+                    "author_id": string | null,"author_name": string,"body": string,"created_at": string,"hidden_at": string | null,"hidden_by": string | null,"id": string,"institute_id": string,"is_staff_author": boolean,"storage_path": string | null,"topic_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"author_name": string,"body": string,"created_at"?: string,"hidden_at"?: string | null,"hidden_by"?: string | null,"id"?: string,"institute_id": string,"is_staff_author": boolean,"storage_path"?: string | null,"topic_id": string
+                  }
+                  Update: {
+                    "author_id"?: string | null,"author_name"?: string,"body"?: string,"created_at"?: string,"hidden_at"?: string | null,"hidden_by"?: string | null,"id"?: string,"institute_id"?: string,"is_staff_author"?: boolean,"storage_path"?: string | null,"topic_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "discussion_replies_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "discussion_replies_hidden_by_fkey"
+      columns: ["hidden_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "discussion_replies_institute_id_topic_id_fkey"
+      columns: ["institute_id","topic_id"]
+isOneToOne: false
+      referencedRelation: "discussion_topics"
+      referencedColumns: ["institute_id","id"]
+    }
+                  ]
+                },"discussion_topics": {
+                  Row: {
+                    "author_id": string | null,"author_name": string,"batch_id": string,"body": string,"created_at": string,"hidden_at": string | null,"hidden_by": string | null,"id": string,"institute_id": string,"is_staff_author": boolean,"kind": string,"last_reply_at": string,"status": string,"storage_path": string | null,"subject_id": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"author_name": string,"batch_id": string,"body": string,"created_at"?: string,"hidden_at"?: string | null,"hidden_by"?: string | null,"id"?: string,"institute_id": string,"is_staff_author": boolean,"kind": string,"last_reply_at"?: string,"status"?: string,"storage_path"?: string | null,"subject_id": string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "author_id"?: string | null,"author_name"?: string,"batch_id"?: string,"body"?: string,"created_at"?: string,"hidden_at"?: string | null,"hidden_by"?: string | null,"id"?: string,"institute_id"?: string,"is_staff_author"?: boolean,"kind"?: string,"last_reply_at"?: string,"status"?: string,"storage_path"?: string | null,"subject_id"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "discussion_topics_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "discussion_topics_hidden_by_fkey"
+      columns: ["hidden_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "discussion_topics_institute_id_batch_id_fkey"
+      columns: ["institute_id","batch_id"]
+isOneToOne: false
+      referencedRelation: "batches"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "discussion_topics_institute_id_subject_id_fkey"
+      columns: ["institute_id","subject_id"]
+isOneToOne: false
+      referencedRelation: "subjects"
+      referencedColumns: ["institute_id","id"]
+    }
+                  ]
                 },"enquiries": {
                   Row: {
                     "course_id": string | null,"created_at": string,"created_by": string | null,"email": string | null,"id": string,"institute_id": string,"notes": string | null,"owner_id": string | null,"phone": string,"prospect_name": string,"source": string,"status": string,"updated_at": string
@@ -1513,6 +1583,32 @@ isOneToOne: false
       referencedColumns: ["key"]
     }
                   ]
+                },"mentor_notes": {
+                  Row: {
+                    "author_id": string | null,"author_name": string,"body": string,"created_at": string,"id": string,"institute_id": string,"is_shared": boolean,"met_on": string,"student_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"author_name": string,"body": string,"created_at"?: string,"id"?: string,"institute_id": string,"is_shared"?: boolean,"met_on": string,"student_id": string
+                  }
+                  Update: {
+                    "author_id"?: string | null,"author_name"?: string,"body"?: string,"created_at"?: string,"id"?: string,"institute_id"?: string,"is_shared"?: boolean,"met_on"?: string,"student_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mentor_notes_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mentor_notes_institute_id_student_id_fkey"
+      columns: ["institute_id","student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["institute_id","id"]
+    }
+                  ]
                 },"module_batches": {
                   Row: {
                     "batch_id": string,"course_id": string,"institute_id": string,"module_id": string,"published_at": string
@@ -2145,6 +2241,32 @@ isOneToOne: false
       referencedColumns: ["institute_id","id"]
     }
                   ]
+                },"student_mentors": {
+                  Row: {
+                    "created_at": string,"ended_at": string | null,"id": string,"institute_id": string,"mentor_name": string,"staff_id": string,"starts_on": string,"student_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"ended_at"?: string | null,"id"?: string,"institute_id": string,"mentor_name": string,"staff_id": string,"starts_on": string,"student_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"ended_at"?: string | null,"id"?: string,"institute_id"?: string,"mentor_name"?: string,"staff_id"?: string,"starts_on"?: string,"student_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "student_mentors_institute_id_staff_id_fkey"
+      columns: ["institute_id","staff_id"]
+isOneToOne: false
+      referencedRelation: "staff_profiles"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "student_mentors_institute_id_student_id_fkey"
+      columns: ["institute_id","student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["institute_id","id"]
+    }
+                  ]
                 },"students": {
                   Row: {
                     "address": string | null,"admission_no": string,"created_at": string,"date_of_birth": string,"email": string | null,"full_name": string,"gender": string | null,"id": string,"institute_id": string,"phone": string | null,"status": string,"updated_at": string,"user_id": string | null
@@ -2387,7 +2509,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "approve_payslip":
+            "add_mentor_note":
+{ Args: { "p_body": string,"p_is_shared": boolean,"p_met_on": string,"p_student_id": string }; Returns: undefined
+                           },
+"approve_payslip":
 { Args: { "p_payslip_id": string }; Returns: undefined
                            },
 "archive_question":
@@ -2473,6 +2598,9 @@ isOneToOne: false
                            },
 "get_my_context":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"hide_post":
+{ Args: { "p_is_hidden": boolean,"p_reply_id": string,"p_topic_id": string }; Returns: undefined
                            },
 "ignore_bank_line":
 { Args: { "p_line_id": string,"p_note": string }; Returns: undefined
@@ -2586,6 +2714,9 @@ isOneToOne: false
                            },
 "reopen_results":
 { Args: { "p_exam_id": string,"p_reason": string }; Returns: undefined
+                           },
+"reply_to_topic":
+{ Args: { "p_body": string,"p_storage_path"?: string,"p_topic_id": string }; Returns: undefined
                            },
 "report_attendance":
 { Args: { "p_batch_id"?: string,"p_from": string,"p_institute_id": string,"p_search"?: string,"p_subject_id"?: string,"p_to": string }; Returns: {
@@ -2708,6 +2839,12 @@ isOneToOne: false
 "set_member_status":
 { Args: { "p_membership_id": string,"p_status": string }; Returns: undefined
                            },
+"set_mentor":
+{ Args: { "p_staff_id"?: string,"p_student_id": string }; Returns: undefined
+                           },
+"set_topic_solved":
+{ Args: { "p_is_solved": boolean,"p_topic_id": string }; Returns: undefined
+                           },
 "staff_attendance_summary":
 { Args: { "p_from": string,"p_institute_id": string,"p_to": string }; Returns: {
               "absent": number,"half_day": number,"on_leave": number,"present": number,"staff_id": string
@@ -2715,6 +2852,9 @@ isOneToOne: false
                            },
 "start_exam_attempt":
 { Args: { "p_exam_id": string }; Returns: string
+                           },
+"start_topic":
+{ Args: { "p_batch_id": string,"p_body": string,"p_kind": string,"p_storage_path"?: string,"p_subject_id": string,"p_title": string }; Returns: string
                            },
 "submit_assignment":
 { Args: { "p_assignment_id": string,"p_body": string,"p_file_name": string,"p_storage_path": string }; Returns: string

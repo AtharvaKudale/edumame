@@ -136,6 +136,10 @@ Reconciliation:
 | `video_notes`            | user_id, resource_id, at_seconds, body                                                 | Private to the person. A note without text is a bookmark.                     |
 | `live_classes`           | batch_id, subject_id, starts_at, ends_at, join_url, recording_url                      | `join_url` is not selectable. `open_live_class` gives it.                     |
 | `live_class_joins`       | live_class_id, enrollment_id, joined_at                                                | First time that the student opened the link.                                  |
+| `discussion_topics`      | batch_id, subject_id, kind, author_id, status, hidden_at                               | A doubt is readable by its author and the teachers of the subject.            |
+| `discussion_replies`     | topic_id, body, author_id, hidden_at                                                   | Hidden posts stay visible to moderators.                                      |
+| `student_mentors`        | student_id, staff_id, ended_at                                                         | One mentor at a time.                                                         |
+| `mentor_notes`           | student_id, met_on, body, is_shared                                                    | The family reads shared notes only.                                           |
 
 ## Examinations
 

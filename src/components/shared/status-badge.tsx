@@ -25,6 +25,7 @@ const STATUS_TONES: Record<string, keyof typeof TONES> = {
   matched: "positive",
   valid: "positive",
   hired: "positive",
+  solved: "positive",
   offered: "positive",
   unmatched: "warning",
   scheduled: "warning",
@@ -48,6 +49,7 @@ const STATUS_TONES: Record<string, keyof typeof TONES> = {
   cancelled: "negative",
   expired: "negative",
   revoked: "negative",
+  hidden: "negative",
 };
 
 /** The text always carries the meaning. The color only supports it. */
