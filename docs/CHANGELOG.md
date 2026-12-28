@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.3.0 (unreleased)
+## Android 0.1.0 (unreleased)
+
+- Flutter app for students, parents and teachers, on the same Supabase project as the website.
+- Students: timetable, attendance, lessons with videos, assignments, exams, results, fees and notices.
+- Parents: attendance, fees, results, timetable and notices of linked children.
+- Teachers: classes, attendance with corrections, assignments with marking, timetable and lessons.
+- Office roles: calendar, notices and notifications. Their other work stays on the website.
+
+## 0.3.0 (2026-12-28)
 
 Completes the web features of the specification.
 

@@ -1,7 +1,7 @@
 # Deployment
 
-The code is on the branch `build/web-complete`, and Vercel builds a preview of it. The ten migrations were
-applied to the hosted database on 28 December 2026. Nothing has been released to production.
+The website runs from the branch `main`: a push to it is a production release. Version 0.3.0 was released on 28 December
+2026, and the hosted database has all eleven migrations. Other branches get previews.
 
 ## Environments
 
@@ -46,7 +46,7 @@ applied to the hosted database on 28 December 2026. Nothing has been released to
    Everyone else is invited from the Users page.
 
 State on 28 December 2026: all steps are done, and email goes out through the owner's SMTP server. The hosted database has
-the first ten migrations. Version 0.3.0 adds an eleventh, which must be applied before its code is published.
+all eleven migrations, and version 0.3.0 is published.
 
 ## Backup and recovery
 

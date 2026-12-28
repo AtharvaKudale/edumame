@@ -107,3 +107,14 @@ Vercel publishes `main` to production, so work goes to `build/phase-1` until the
 Uploaded videos play from private storage through a signed link that lasts four hours, because a player keeps asking for
 parts of the file. The Content Security Policy allows frames from YouTube (no-cookie) and Vimeo only. Other addresses stay
 links.
+
+### D16. The Android app covers students, parents and teachers first
+
+The specification leaves screen parity open. The phone gets what people do away from a desk. Admissions, billing, users,
+reports, and creating content and exams stay on the website, which also works in a phone browser.
+
+### D17. One Flutter project in the same repository
+
+The app lives in `mobile`, with Riverpod, GoRouter, Material 3 and the Supabase SDK, as the specification says. It holds no
+business rules: the database functions and policies that guard the website guard the app. Push notifications need a Firebase
+project of the owner, so the first version shows notifications inside the app only.

@@ -6,15 +6,14 @@
 
 All web features of Phase 1 work on the local stack with synthetic data: 54 of 55 are Tested and 1 (mobile apps) is
 deferred. The [feature matrix](FEATURE_MATRIX.md) and [changelog](CHANGELOG.md) list them. The code is on the branch
-`build/web-complete`. An audit against the specification found nine features with a missing part (1, 8, 19, 27, 30, 31,
+`main`, which runs on the hosted site. An audit against the specification found nine features with a missing part (1, 8, 19, 27, 30, 31,
 40, 49 and 50). They were marked Tested too early. The missing parts are now built and tested.
 
 ## Pending
 
-- The release of version 0.3.0, which needs the owner's approval: apply migration `20261228170000_complete_web.sql` to the
-  hosted database, then merge into `main`. The live site still runs version 0.2.0.
-- The owner's review, and answers to the open questions in [DECISIONS.md](DECISIONS.md).
-- Android and iOS start after the owner accepts the web application.
+- The owner's review of version 0.3.0 on the hosted site, and answers to the open questions in [DECISIONS.md](DECISIONS.md).
+- The Android app: the first version is on the branch `build/android`, in the folder `mobile`. See [mobile/README.md](../mobile/README.md).
+- iOS, after Android.
 
 ## Test results
 
@@ -38,4 +37,4 @@ attendance totals 76 ms, dues and payments reports under 0.5 seconds, 90-day att
 
 ## Next recommended task
 
-Release version 0.3.0, then review each portal on the hosted site.
+The owner tries the Android app on a phone and reviews the web portals.

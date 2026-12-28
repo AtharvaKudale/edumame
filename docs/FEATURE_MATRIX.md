@@ -5,9 +5,8 @@ All 55 features from the specification. Each acceptance criterion must hold befo
 **Status values:** Not started, In progress, Implemented, Tested, Verified, Deferred, Blocked. An interface alone never
 counts as Implemented: the feature needs its database rules, server logic and interface.
 
-**Now:** 54 Tested, 1 deferred. Tested means that the database rules, server logic and interface exist and that
-automated tests pass on the local stack. Features 1, 8, 19, 27, 30, 31, 40, 49 and 50 were completed in version 0.3.0,
-which is not on the hosted site yet. A feature becomes Verified when the owner has accepted it on the hosted site.
+**Now:** 54 Tested, 1 in progress. Tested means that the database rules, server logic and interface exist and that
+automated tests pass on the local stack. Features 1, 8, 19, 27, 30, 31, 40, 49 and 50 were completed in version 0.3.0. A feature becomes Verified when the owner has accepted it on the hosted site.
 
 ## Module A: Access and institute administration
 
@@ -81,16 +80,16 @@ which is not on the hosted site yet. A feature becomes Verified when the owner h
 
 ## Module G: User portals and communication
 
-| #   | Feature                         | Milestone  | Acceptance criterion                                                              | Status   |
-| --- | ------------------------------- | ---------- | --------------------------------------------------------------------------------- | -------- |
-| 41  | Administrator web portal        | M2 to M10  | Every administrator page works and denies other roles.                            | Tested   |
-| 42  | Admission staff portal          | M4         | Admission staff complete the admission workflow without other access.             | Tested   |
-| 43  | Accountant portal               | M6         | An accountant completes the fee workflow without other access.                    | Tested   |
-| 44  | Teacher portal                  | M5, M7, M8 | A teacher reaches assigned classes only.                                          | Tested   |
-| 45  | Student portal                  | M9         | A student sees personal records only, across all modules.                         | Tested   |
-| 46  | Parent portal                   | M9         | A parent switches between linked children and sees permitted records only.        | Tested   |
-| 47  | Notifications and announcements | M9         | A notice reaches its audience only. New items appear without a reload.            | Tested   |
-| 48  | Cross-platform access           | Phase 2    | The web app works on desktop, tablet and phone browsers. Mobile apps are Phase 2. | Deferred |
+| #   | Feature                         | Milestone  | Acceptance criterion                                                                                                         | Status      |
+| --- | ------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 41  | Administrator web portal        | M2 to M10  | Every administrator page works and denies other roles.                                                                       | Tested      |
+| 42  | Admission staff portal          | M4         | Admission staff complete the admission workflow without other access.                                                        | Tested      |
+| 43  | Accountant portal               | M6         | An accountant completes the fee workflow without other access.                                                               | Tested      |
+| 44  | Teacher portal                  | M5, M7, M8 | A teacher reaches assigned classes only.                                                                                     | Tested      |
+| 45  | Student portal                  | M9         | A student sees personal records only, across all modules.                                                                    | Tested      |
+| 46  | Parent portal                   | M9         | A parent switches between linked children and sees permitted records only.                                                   | Tested      |
+| 47  | Notifications and announcements | M9         | A notice reaches its audience only. New items appear without a reload.                                                       | Tested      |
+| 48  | Cross-platform access           | Phase 2    | The web app works on desktop, tablet and phone browsers. The Android app covers students, parents and teachers. iOS follows. | In progress |
 
 ## Module H: Reports, security and platform operations
 
@@ -109,4 +108,4 @@ Notes:
 - Feature 30 opens a video at its host through a link. There is no player inside EduMame (Q7).
 - Feature 55: a backup was restored on the local stack. The hosted project has not been rehearsed yet.
 
-Feature 48 is deferred for the mobile apps only. Responsive web access is tested with every page.
+Feature 48 is in progress for the Android app, and iOS is deferred. Responsive web access is tested with every page.
