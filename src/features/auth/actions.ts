@@ -1,16 +1,17 @@
 "use server";
 
+import { createClient as createStatelessClient } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { readForm, runSafely, toFieldErrors } from "@/lib/actions/define-action";
+import { defineAction, readForm, runSafely, toFieldErrors } from "@/lib/actions/define-action";
 import type { ActionState } from "@/lib/actions/state";
 import { safeRedirectPath } from "@/lib/auth/routes";
 import { getSignedInUser } from "@/lib/auth/session";
 import { getPublicEnv, isSupabaseConfigured } from "@/lib/env";
-import { ActionError } from "@/lib/errors";
+import { ActionError, unwrapChanged } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
-import { email, password } from "@/lib/validations/fields";
+import { email, optionalPhone, password, text } from "@/lib/validations/fields";
 
 const NOT_CONFIGURED = "Sign-in is not set up on this server yet.";
 const RATE_LIMITED = "Too many attempts. Wait a minute and try again.";
@@ -84,30 +85,73 @@ export async function confirmEmailLink(
   });
 }
 
-const setPasswordSchema = z
-  .object({ password, confirmation: z.string({ error: "Repeat the password" }) })
-  .refine((value) => value.password === value.confirmation, {
-    path: ["confirmation"],
-    message: "The passwords differ",
-  });
+const newPassword = { password, confirmation: z.string({ error: "Repeat the password" }) };
+const isRepeated = (value: { password: string; confirmation: string }) =>
+  value.password === value.confirmation;
+const REPEAT_ERROR = { path: ["confirmation"], message: "The passwords differ" };
+const setPasswordSchema = z.object(newPassword).refine(isRepeated, REPEAT_ERROR);
+
+async function savePassword(value: string, otherwise: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password: value });
+  if (error?.code === "same_password") {
+    throw new ActionError("Choose a password you have not used here before.");
+  }
+  if (error?.code === "weak_password") throw new ActionError("Choose a stronger password.");
+  if (error) throw new ActionError(otherwise);
+  // A stolen session must not outlive a password change.
+  await supabase.auth.signOut({ scope: "others" });
+}
 
 export async function setPassword(_state: ActionState, formData: FormData): Promise<ActionState> {
   const { data, state } = parse(setPasswordSchema, formData);
   if (state) return state;
   return runSafely(async () => {
     if (!(await getSignedInUser())) redirect("/login");
-    const supabase = await createClient();
-    const { error } = await supabase.auth.updateUser({ password: data.password });
-    if (error?.code === "same_password") {
-      throw new ActionError("Choose a password you have not used here before.");
-    }
-    if (error?.code === "weak_password") throw new ActionError("Choose a stronger password.");
-    if (error) throw new ActionError("The password was not saved. Ask for a new link.");
-    // A stolen session must not outlive a password change.
-    await supabase.auth.signOut({ scope: "others" });
+    await savePassword(data.password, "The password was not saved. Ask for a new link.");
     redirect("/dashboard");
   });
 }
+
+/** Asks for the current password, so that an unattended screen is not enough to take over an account. */
+export const changePassword = defineAction(
+  {
+    permission: null,
+    schema: z
+      .object({
+        current: z.string({ error: "Enter your current password" }).max(200),
+        ...newPassword,
+      })
+      .refine(isRepeated, REPEAT_ERROR),
+  },
+  async ({ input, session }) => {
+    const env = getPublicEnv();
+    // A separate client, so that this check does not replace the session of the browser.
+    const checker = createStatelessClient(
+      env.NEXT_PUBLIC_SUPABASE_URL,
+      env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+      { auth: { persistSession: false, autoRefreshToken: false } },
+    );
+    const { error } = await checker.auth.signInWithPassword({
+      email: session.email ?? "",
+      password: input.current,
+    });
+    if (error?.status === 429) throw new ActionError(RATE_LIMITED);
+    if (error) throw new ActionError("The current password is wrong.");
+    await savePassword(input.password, "The password was not saved. Try again.");
+    return "Password changed. Your other devices are signed out.";
+  },
+);
+
+export const saveProfile = defineAction(
+  { permission: null, schema: z.object({ full_name: text(200), phone: optionalPhone }) },
+  async ({ input, session, supabase }) => {
+    unwrapChanged(
+      await supabase.from("profiles").update(input).eq("id", session.userId).select("id"),
+    );
+    return "Details saved";
+  },
+);
 
 export async function signOut(): Promise<void> {
   const supabase = await createClient();

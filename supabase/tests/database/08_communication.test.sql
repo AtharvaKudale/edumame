@@ -80,5 +80,23 @@ select is((select count(*)::int from notifications where user_id = tests.id('par
 select app.send_fee_reminders();
 select is((select count(*)::int from notifications where user_id = tests.id('parent') and kind = 'fee'), 3, 'running the job again sends nothing');
 select is((select count(*)::int from notifications where user_id = tests.id('teacher') and kind = 'fee'), 0, 'only the family is told');
+-- The institute chooses the days
+select tests.login('accountant');
+update institute_settings set fee_reminder_days_before = '{60}';
+select is((select fee_reminder_days_before from institute_settings), '{3}', 'an accountant cannot change the days');
+select tests.login('admin');
+select throws_ok($$ update institute_settings set fee_reminder_days_before = '{61}' $$, '23514', null, 'a day too far away is refused');
+select throws_ok($$ update institute_settings set fee_reminder_days_after = '{0}' $$, '23514', null, 'and so is no day at all after it');
+select throws_ok($$ update institute_settings set fee_reminder_days_after = '{1,null}' $$, '23514', null, 'and an empty one');
+select lives_ok($$ update institute_settings set fee_reminder_days_before = '{60,3}', fee_reminder_days_after = '{}' $$, 'an administrator changes them');
+select tests.logout();
+select app.send_fee_reminders();
+select is((select count(*)::int from notifications where user_id = tests.id('parent') and kind = 'fee'), 4, 'a new day sends its own reminder');
+select app.send_fee_reminders();
+select is((select count(*)::int from notifications where user_id = tests.id('parent') and kind = 'fee'), 4, 'once');
+update institute_settings set fee_reminder_days_before = '{}' where institute_id = tests.id('alpha');
+delete from notifications where kind = 'fee';
+select app.send_fee_reminders();
+select is((select count(*)::int from notifications where kind = 'fee' and institute_id = tests.id('alpha')), 0, 'no days, no reminders');
 select * from finish();
 rollback;

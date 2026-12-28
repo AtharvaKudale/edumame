@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ActionForm } from "@/components/forms/action-form";
 import { Section } from "@/components/shared/details";
 import { PageHeader } from "@/components/shared/page-header";
-import { saveInstitute, uploadLogo } from "@/features/institute/actions";
+import { saveFeeReminders, saveInstitute, uploadLogo } from "@/features/institute/actions";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { logoUrl } from "@/lib/files";
@@ -75,6 +75,31 @@ export default async function SettingsPage() {
             { type: "textarea", name: "address", label: "Address", defaultValue: settings.address },
           ]}
         />
+      </Section>
+      <Section title="Fee reminders">
+        <ActionForm
+          action={saveFeeReminders}
+          submitLabel="Save reminder days"
+          fields={[
+            {
+              type: "text",
+              name: "fee_reminder_days_before",
+              label: "Days before the due date",
+              hint: "For example 7, 3. Use 0 for the due date itself. Leave it empty to send none.",
+              defaultValue: settings.fee_reminder_days_before.join(", "),
+            },
+            {
+              type: "text",
+              name: "fee_reminder_days_after",
+              label: "Days after the due date",
+              hint: "For example 1, 7, 30. Sent only while an amount is unpaid.",
+              defaultValue: settings.fee_reminder_days_after.join(", "),
+            },
+          ]}
+        />
+        <p className="mt-4 text-sm text-muted-foreground">
+          Students and parents get these in their notifications each morning.
+        </p>
       </Section>
       <Section title="Logo">
         {session.logoPath && (

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { FormDialog } from "@/components/forms/form-dialog";
 import { DataTable } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { TablePagination } from "@/components/shared/table-pagination";
@@ -11,7 +12,7 @@ import { saveStaff } from "@/features/users/actions";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
-import { PAGE_SIZE, pageHref, readListParams } from "@/lib/list-params";
+import { likePattern, PAGE_SIZE, pageHref, readListParams } from "@/lib/list-params";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -20,19 +21,23 @@ export const metadata: Metadata = { title: "Staff" };
 export default async function StaffPage({ searchParams }: PageProps<"/staff">) {
   const session = await requirePermission("staff.read");
   const params = await searchParams;
-  const { page, from, to } = readListParams(params);
+  const { page, q, from, to } = readListParams(params);
   const supabase = await createClient();
-  const result = await supabase
+  let query = supabase
     .from("institute_memberships")
     .select(
-      `id, status, profiles!inner(full_name, email), membership_roles!inner(role_key),
+      `id, status, profiles!inner(full_name, email, phone), membership_roles!inner(role_key),
        staff_profiles(employee_no, designation, joined_on, left_on, employment_status)`,
       { count: "exact" },
     )
     .eq("institute_id", session.instituteId)
-    .in("membership_roles.role_key", ["administrator", "admission_staff", "accountant", "teacher"])
-    .order("created_at")
-    .range(from, to);
+    .in("membership_roles.role_key", ["administrator", "admission_staff", "accountant", "teacher"]);
+  if (q) {
+    query = query.or(`full_name.ilike.${likePattern(q)},email.ilike.${likePattern(q)}`, {
+      referencedTable: "profiles",
+    });
+  }
+  const result = await query.order("created_at").range(from, to);
   const rows = unwrap(result);
 
   return (
@@ -41,6 +46,7 @@ export default async function StaffPage({ searchParams }: PageProps<"/staff">) {
         title="Staff"
         description="Employment records. Invite new staff from Users and roles, then complete their record here."
       />
+      <ListToolbar action="/staff" search={{ value: q, label: "Search name or email" }} />
       <DataTable
         caption="Staff"
         rows={rows}
@@ -52,6 +58,7 @@ export default async function StaffPage({ searchParams }: PageProps<"/staff">) {
             header: "Name",
             cell: (row) => row.profiles.full_name || row.profiles.email,
           },
+          { id: "phone", header: "Phone", cell: (row) => row.profiles.phone ?? "–" },
           {
             id: "number",
             header: "Employee no.",

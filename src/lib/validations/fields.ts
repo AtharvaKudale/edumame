@@ -47,6 +47,17 @@ export const integer = (min: number, max: number) =>
     .min(min, `Enter ${min} or more`)
     .max(max, `Enter ${max} or less`);
 
+/** Up to five whole numbers with commas between them. Empty means none. */
+export const dayList = (min: number, max: number) =>
+  z
+    .string()
+    .optional()
+    .transform((value) => [...new Set((value ?? "").split(/[\s,]+/).filter(Boolean))].map(Number))
+    .refine((days) => days.every((day) => Number.isInteger(day) && day >= min && day <= max), {
+      message: `Enter whole numbers from ${min} to ${max}, such as 7, 3`,
+    })
+    .refine((days) => days.length <= 5, { message: "Enter at most five days" });
+
 /**
  * An amount with at most two decimals. A number this short survives JSON
  * unchanged. PostgreSQL does all arithmetic on money and marks.

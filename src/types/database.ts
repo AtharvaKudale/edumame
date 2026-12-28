@@ -1001,14 +1001,14 @@ isOneToOne: false
                   ]
                 },"institute_settings": {
                   Row: {
-                    "address": string | null,"attendance_edit_hours": number,"created_at": string,"currency": string,"email": string | null,"institute_id": string,"logo_path": string | null,"phone": string | null,"time_zone": string,"updated_at": string,"website": string | null
+                    "address": string | null,"attendance_edit_hours": number,"created_at": string,"currency": string,"email": string | null,"fee_reminder_days_after": (number)[],"fee_reminder_days_before": (number)[],"institute_id": string,"logo_path": string | null,"phone": string | null,"time_zone": string,"updated_at": string,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"attendance_edit_hours"?: number,"created_at"?: string,"currency"?: string,"email"?: string | null,"institute_id": string,"logo_path"?: string | null,"phone"?: string | null,"time_zone"?: string,"updated_at"?: string,"website"?: string | null
+                    "address"?: string | null,"attendance_edit_hours"?: number,"created_at"?: string,"currency"?: string,"email"?: string | null,"fee_reminder_days_after"?: (number)[],"fee_reminder_days_before"?: (number)[],"institute_id": string,"logo_path"?: string | null,"phone"?: string | null,"time_zone"?: string,"updated_at"?: string,"website"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"attendance_edit_hours"?: number,"created_at"?: string,"currency"?: string,"email"?: string | null,"institute_id"?: string,"logo_path"?: string | null,"phone"?: string | null,"time_zone"?: string,"updated_at"?: string,"website"?: string | null
+                    "address"?: string | null,"attendance_edit_hours"?: number,"created_at"?: string,"currency"?: string,"email"?: string | null,"fee_reminder_days_after"?: (number)[],"fee_reminder_days_before"?: (number)[],"institute_id"?: string,"logo_path"?: string | null,"phone"?: string | null,"time_zone"?: string,"updated_at"?: string,"website"?: string | null
                   }
                   Relationships: [
                     {

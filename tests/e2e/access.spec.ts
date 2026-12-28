@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { account, signIn, signedIn } from "./helpers";
+import { account, PASSWORD, signIn, signedIn } from "./helpers";
 
 test("a wrong password and an unknown address get the same answer", async ({ page }) => {
   await signIn(page, "teacher", "wrong-password-1");
@@ -25,8 +25,74 @@ test("sign-in returns to the requested page and sign-out ends the session", asyn
   await expect(page).toHaveURL(/\/login\?next=/);
 });
 
+test("a user sees their own profile and changes the password", async ({ browser, isMobile }) => {
+  test.skip(isMobile, "One viewport is enough for the workflow");
+  const page = await (await browser.newContext()).newPage();
+  const other = await (await browser.newContext()).newPage();
+  await signedIn(page, "student2");
+  await signedIn(other, "student2");
+  await page.getByRole("button", { name: /account menu/i }).click();
+  await page.getByRole("menuitem", { name: "My profile" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "My profile" })).toBeVisible();
+  await expect(page.getByText(account("student2")).first()).toBeVisible();
+  await expect(page.getByText("Student record")).toBeVisible();
+  await expect(page.getByText("Contact details")).toBeHidden();
+
+  const change = async (current: string, next: string) => {
+    await page.getByLabel("Current password").fill(current);
+    await page.getByLabel("New password").fill(next);
+    await page.getByLabel("Repeat the password").fill(next);
+    await page.getByRole("button", { name: "Change password" }).click();
+  };
+  const NEXT = "Other-pass-2026";
+  await change("wrong-password-1", NEXT);
+  await expect(page.getByText("The current password is wrong.")).toBeVisible();
+  await change(PASSWORD, NEXT);
+  await expect(page.getByText(/^Password changed/).first()).toBeVisible();
+  try {
+    await other.goto("/students");
+    const fresh = await (await browser.newContext()).newPage();
+    await signIn(fresh, "student2");
+    await expect(fresh.getByText("The email address or password is wrong.")).toBeVisible();
+    await signIn(fresh, "student2", NEXT);
+    await expect(fresh).toHaveURL(/\/dashboard$/);
+  } finally {
+    await page.reload();
+    await change(NEXT, PASSWORD);
+    await expect(page.getByText(/^Password changed/).first()).toBeVisible();
+  }
+});
+
+test("an administrator sets the reminder days and searches staff and exams", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "One viewport is enough for the workflow");
+  await signedIn(page, "admin");
+  await page.goto("/settings");
+  const before = page.getByLabel("Days before the due date");
+  const save = page.getByRole("button", { name: "Save reminder days" });
+  await before.fill("99");
+  await save.click();
+  await expect(page.getByText("Enter whole numbers from 0 to 60, such as 7, 3")).toBeVisible();
+  await before.fill("7, 3");
+  await save.click();
+  await expect(page.getByText("Reminder days saved").first()).toBeVisible();
+  await page.reload();
+  await expect(before).toHaveValue("7, 3");
+  await before.fill("3");
+  await save.click();
+  await expect(page.getByText("Reminder days saved").first()).toBeVisible();
+
+  await page.goto("/staff?q=teacher%40");
+  await expect(page.getByRole("table").getByRole("row")).toHaveCount(2);
+  await page.goto("/exams?q=nothing-has-this-title");
+  await expect(page.getByText("No exams")).toBeVisible();
+});
+
 // Which pages each role may open. Every other page answers "Page not found".
 const PAGES = [
+  "/profile",
   "/users",
   "/staff",
   "/settings",
@@ -42,11 +108,11 @@ const PAGES = [
 ];
 const ALLOWED: Record<string, string[]> = {
   admin: PAGES,
-  admissions: ["/batches", "/enquiries", "/applications", "/students"],
-  accountant: ["/batches", "/students"],
-  teacher: ["/batches", "/students", "/assignments", "/exams", "/question-banks"],
-  student1: ["/batches", "/students", "/assignments", "/exams"],
-  parent1: ["/batches", "/students", "/assignments", "/exams"],
+  admissions: ["/profile", "/batches", "/enquiries", "/applications", "/students"],
+  accountant: ["/profile", "/batches", "/students"],
+  teacher: ["/profile", "/batches", "/students", "/assignments", "/exams", "/question-banks"],
+  student1: ["/profile", "/batches", "/students", "/assignments", "/exams"],
+  parent1: ["/profile", "/batches", "/students", "/assignments", "/exams"],
 };
 
 for (const [name, allowed] of Object.entries(ALLOWED)) {
