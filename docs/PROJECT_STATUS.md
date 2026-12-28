@@ -10,7 +10,8 @@ deferred. The [feature matrix](FEATURE_MATRIX.md) and [changelog](CHANGELOG.md) 
 
 ## Pending
 
-- Set up the hosted project: [Deployment](DEPLOYMENT.md), steps 1 to 5. Its database is still empty.
+- Finish the hosted project: [Deployment](DEPLOYMENT.md), steps 2 to 5. Its database is ready: tables, policies,
+  functions, buckets and jobs match the tested local database. It holds no institute or user yet.
 - The owner's review, and answers to the open questions in [DECISIONS.md](DECISIONS.md).
 - The merge into `main`, which publishes the site and needs the owner's approval.
 
@@ -36,4 +37,4 @@ attendance totals 76 ms, dues report 165 ms, 90-day attendance report for an adm
 
 ## Next recommended task
 
-Set up the hosted project, then review each portal there.
+Finish the hosted setup, then review each portal there.

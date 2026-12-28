@@ -24,6 +24,6 @@ Feature 48 (mobile apps) belongs to Phase 2.
 
 ## Next
 
-1. Apply the migrations to the hosted Supabase project and finish the settings in [DEPLOYMENT.md](DEPLOYMENT.md).
+1. Finish the settings in [DEPLOYMENT.md](DEPLOYMENT.md).
 2. Owner review of all six portals on the hosted site, and answers to the open questions in [DECISIONS.md](DECISIONS.md).
 3. Merge `build/phase-1` into `main`, which publishes the site through Vercel.

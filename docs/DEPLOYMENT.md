@@ -1,7 +1,7 @@
 # Deployment
 
-The code is on the branch `build/phase-1`, and Vercel builds a preview of it. The hosted database is still empty, and
-nothing has been released to production.
+The code is on the branch `build/phase-1`, and Vercel builds a preview of it. The ten migrations were
+applied to the hosted database on 28 December 2026. Nothing has been released to production.
 
 ## Environments
 
@@ -24,7 +24,7 @@ nothing has been released to production.
 
 ## First setup
 
-1. **Database.** Apply the migrations, never the seed. Take the connection string from the Supabase dashboard and keep it
+1. **Database.** Done on 28 December 2026. For later migrations: apply the migrations, never the seed. Take the connection string from the Supabase dashboard and keep it
    out of the repository:
 
    ```bash

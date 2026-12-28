@@ -3,7 +3,7 @@
 One platform for an education institute: admissions, academics, attendance, fees, learning and examinations, with
 portals for six roles.
 
-**Phase 1, web application.** All web modules are built and tested on a local database. The hosted site is not set up yet.
+**Phase 1, web application.** All web modules are built and tested on a local database. The hosted setup is not finished yet.
 See [project status](docs/PROJECT_STATUS.md).
 
 ## Start

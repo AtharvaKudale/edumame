@@ -50,4 +50,4 @@ without the nonce.
 
 - Each threat above has a passing database or end-to-end test, except password guessing, which relies on Supabase Auth.
 - `supabase db advisors` reports no security finding. Four performance notes concern overlapping read policies.
-- Not done: an outside penetration test, and a check of the hosted project after its migrations.
+- Not done: an outside penetration test, and a check of the hosted Auth settings. The hosted database rules match the tested ones.
