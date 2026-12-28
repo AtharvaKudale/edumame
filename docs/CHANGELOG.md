@@ -16,6 +16,9 @@
   nobody decides about their own leave. Migration `20261228250000_staff_attendance.sql`.
 - Roles branch manager, receptionist and librarian. A branch manager reads the students, attendance, fees and staff of the
   own branch and decides about student leave there. Migration `20261228260000_more_roles.sql`.
+- Payroll: pay terms with a monthly salary, a rate for each lecture, or both. Monthly payslips use staff attendance, unpaid
+  leave and submitted classes. PF, tax and extras are typed in. An administrator approves, and the payment is recorded.
+  EduMame does not send money. Migration `20261228270000_payroll.sql`.
 - Families can see the student's photo, because it is on the card. Other documents stay closed to them.
 - Migrations `20261228220000_student_services.sql`, `20261228230000_card_scan.sql` and
   `20261228240000_check_in.sql`, and the packages `uqr` (draws QR

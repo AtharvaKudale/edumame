@@ -69,15 +69,17 @@ note says otherwise.
 
 Student and staff services:
 
-| Table                  | Main columns                                   | Rules                                                                              |
-| ---------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `student_cards`        | student_id, token, valid_until, revoked_at     | One working card for each student. The QR code holds only the random token.        |
-| `certificates`         | certificate_no, student_id, kind, title, body  | Never edited. Revoking needs a reason.                                             |
-| `leave_requests`       | student_id, starts_on, ends_on, reason, status | Open or approved requests of a student do not overlap. Only functions change them. |
-| `check_in_places`      | name, latitude, longitude, radius_m            | Only administrators set them.                                                      |
-| `student_check_ins`    | student_id, place_id, held_on, distance_m      | One a day, written only by `check_in`.                                             |
-| `staff_attendance`     | staff_id, held_on, status, remarks             | One row for each person and day. Only administrators write it.                     |
-| `staff_leave_requests` | staff_id, kind, starts_on, ends_on, status     | Open or approved requests of a person do not overlap.                              |
+| Table                  | Main columns                                                | Rules                                                                              |
+| ---------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `student_cards`        | student_id, token, valid_until, revoked_at                  | One working card for each student. The QR code holds only the random token.        |
+| `certificates`         | certificate_no, student_id, kind, title, body               | Never edited. Revoking needs a reason.                                             |
+| `leave_requests`       | student_id, starts_on, ends_on, reason, status              | Open or approved requests of a student do not overlap. Only functions change them. |
+| `check_in_places`      | name, latitude, longitude, radius_m                         | Only administrators set them.                                                      |
+| `student_check_ins`    | student_id, place_id, held_on, distance_m                   | One a day, written only by `check_in`.                                             |
+| `staff_attendance`     | staff_id, held_on, status, remarks                          | One row for each person and day. Only administrators write it.                     |
+| `staff_leave_requests` | staff_id, kind, starts_on, ends_on, status                  | Open or approved requests of a person do not overlap.                              |
+| `pay_terms`            | staff_id, effective_from, monthly_salary, lecture_rate      | Start on the first of a month and apply to whole months.                           |
+| `payslips`             | staff_id, month, salary_pay, lecture_count, net_pay, status | One a month. Only a draft changes. Net pay is never negative.                      |
 
 ## Attendance
 

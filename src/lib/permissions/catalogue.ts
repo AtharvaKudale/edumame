@@ -19,6 +19,9 @@ export const PERMISSIONS = {
   "staff_attendance.manage": "Record and view attendance of staff",
   "staff_leave.decide": "View and decide leave applications of staff",
   "staff_leave.request": "Apply for own leave as staff and view own attendance",
+  "payroll.manage": "Set pay terms, prepare payslips and record that they were paid",
+  "payroll.approve": "Approve payslips and reopen approved ones",
+  "payslips.read": "View own approved payslips",
   "audit.read": "View audit logs",
 
   "academics.read": "View years, terms, courses and subjects",
@@ -118,6 +121,9 @@ const everyone: Grants = {
 export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   administrator: {
     ...everyone,
+    "payroll.manage": "institute",
+    "payroll.approve": "institute",
+    "payslips.read": "own",
     "staff_attendance.manage": "institute",
     "staff_leave.decide": "institute",
     "staff_leave.request": "own",
@@ -184,6 +190,7 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   // The branch comes from the staff record. Without one, a branch manager sees no student.
   branch_manager: {
     ...everyone,
+    "payslips.read": "own",
     "staff_leave.request": "own",
     "academics.read": "institute",
     "staff.read": "branch",
@@ -200,6 +207,7 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   },
   receptionist: {
     ...everyone,
+    "payslips.read": "own",
     "staff_leave.request": "own",
     "academics.read": "institute",
     "batches.read": "institute",
@@ -212,6 +220,7 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   },
   librarian: {
     ...everyone,
+    "payslips.read": "own",
     "staff_leave.request": "own",
     "academics.read": "institute",
     "batches.read": "institute",
@@ -220,6 +229,7 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   },
   admission_staff: {
     ...everyone,
+    "payslips.read": "own",
     "staff_leave.request": "own",
     "student_cards.read": "institute",
     "student_cards.manage": "institute",
@@ -245,6 +255,8 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   },
   accountant: {
     ...everyone,
+    "payroll.manage": "institute",
+    "payslips.read": "own",
     "staff_leave.request": "own",
     "academics.read": "institute",
     "batches.read": "institute",
@@ -263,6 +275,7 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   },
   teacher: {
     ...everyone,
+    "payslips.read": "own",
     "staff_leave.request": "own",
     "leave.read": "assigned",
     "leave.decide": "assigned",

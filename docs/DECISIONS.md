@@ -132,3 +132,11 @@ mostly minors, so EduMame stores the distance from the institute and not where t
 The scope `branch` covers the batches and staff of the branch in the manager's own staff record. Only an administrator can
 change that record. The role reads, and decides about student leave. To widen it, change its rows in `role_permissions` and in
 the catalogue. The librarian can only look up students until the owner chooses a library module.
+
+### D21. How pay is calculated (waits for the owner's confirmation)
+
+- Salary pay = monthly salary × (days employed − unpaid days) ÷ calendar days of the month.
+- Unpaid days are absent days, half of each half day, and approved leave of the type unpaid. A day without a mark is paid.
+- A lecture counts when its attendance was submitted. If two teachers share a subject, the one who took it is paid.
+- PF, tax and extras are typed in, because their rules depend on the person and change by law.
+- The accountant prepares and an administrator approves. With several administrators, nobody approves their own payslip.

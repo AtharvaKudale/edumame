@@ -1507,6 +1507,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"pay_terms": {
+                  Row: {
+                    "created_at": string,"effective_from": string,"id": string,"institute_id": string,"lecture_rate": number,"monthly_salary": number,"staff_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"effective_from": string,"id"?: string,"institute_id": string,"lecture_rate"?: number,"monthly_salary"?: number,"staff_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"effective_from"?: string,"id"?: string,"institute_id"?: string,"lecture_rate"?: number,"monthly_salary"?: number,"staff_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pay_terms_institute_id_staff_id_fkey"
+      columns: ["institute_id","staff_id"]
+isOneToOne: false
+      referencedRelation: "staff_profiles"
+      referencedColumns: ["institute_id","id"]
+    }
+                  ]
                 },"payment_matches": {
                   Row: {
                     "created_at": string,"id": string,"institute_id": string,"line_id": string,"matched_by": string | null,"payment_id": string
@@ -1575,6 +1595,32 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"payslips": {
+                  Row: {
+                    "allowance": number,"approved_at": string | null,"approved_by": string | null,"created_at": string,"currency": string,"employed_days": number,"id": string,"institute_id": string,"is_lecture_count_manual": boolean,"lecture_count": number,"lecture_pay": number | null,"lecture_rate": number,"month": string,"month_days": number,"monthly_salary": number,"net_pay": number | null,"note": string | null,"other_deduction": number,"paid_method": string | null,"paid_on": string | null,"paid_reference": string | null,"payslip_no": string | null,"provident_fund": number,"salary_pay": number,"snapshot": Json | null,"staff_id": string,"status": string,"tax": number,"unpaid_days": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "allowance"?: number,"approved_at"?: string | null,"approved_by"?: string | null,"created_at"?: string,"currency": string,"employed_days": number,"id"?: string,"institute_id": string,"is_lecture_count_manual"?: boolean,"lecture_count": number,"lecture_pay"?: never,"lecture_rate": number,"month": string,"month_days": number,"monthly_salary": number,"net_pay"?: never,"note"?: string | null,"other_deduction"?: number,"paid_method"?: string | null,"paid_on"?: string | null,"paid_reference"?: string | null,"payslip_no"?: string | null,"provident_fund"?: number,"salary_pay": number,"snapshot"?: Json | null,"staff_id": string,"status"?: string,"tax"?: number,"unpaid_days": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "allowance"?: number,"approved_at"?: string | null,"approved_by"?: string | null,"created_at"?: string,"currency"?: string,"employed_days"?: number,"id"?: string,"institute_id"?: string,"is_lecture_count_manual"?: boolean,"lecture_count"?: number,"lecture_pay"?: never,"lecture_rate"?: number,"month"?: string,"month_days"?: number,"monthly_salary"?: number,"net_pay"?: never,"note"?: string | null,"other_deduction"?: number,"paid_method"?: string | null,"paid_on"?: string | null,"paid_reference"?: string | null,"payslip_no"?: string | null,"provident_fund"?: number,"salary_pay"?: number,"snapshot"?: Json | null,"staff_id"?: string,"status"?: string,"tax"?: number,"unpaid_days"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payslips_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payslips_institute_id_staff_id_fkey"
+      columns: ["institute_id","staff_id"]
+isOneToOne: false
+      referencedRelation: "staff_profiles"
+      referencedColumns: ["institute_id","id"]
     }
                   ]
                 },"permissions": {
@@ -2179,7 +2225,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "archive_question":
+            "approve_payslip":
+{ Args: { "p_payslip_id": string }; Returns: undefined
+                           },
+"archive_question":
 { Args: { "p_question_id": string }; Returns: undefined
                            },
 "batch_progress":
@@ -2305,6 +2354,11 @@ isOneToOne: false
               "batch_id": string,"batch_name": string,"course_id": string,"course_name": string,"subject_id": string,"subject_name": string
             }[]
                            },
+"list_payroll_staff":
+{ Args: { "p_institute_id": string }; Returns: {
+              "designation": string,"employee_no": string,"employment_status": string,"full_name": string,"staff_id": string
+            }[]
+                           },
 "list_teachers":
 { Args: { "p_institute_id": string }; Returns: {
               "employee_no": string,"full_name": string,"staff_id": string
@@ -2327,6 +2381,9 @@ isOneToOne: false
 "prepare_invitation":
 { Args: { "p_email": string,"p_full_name": string,"p_institute_id": string,"p_kind": string,"p_role_keys": (string)[],"p_target_id": string }; Returns: Json
                            },
+"prepare_payroll":
+{ Args: { "p_institute_id": string,"p_month": string }; Returns: number
+                           },
 "publish_announcement":
 { Args: { "p_batch_ids": (string)[],"p_body": string,"p_expires_on": string,"p_institute_id": string,"p_roles": (string)[],"p_title": string }; Returns: string
                            },
@@ -2347,8 +2404,14 @@ isOneToOne: false
 "record_payment":
 { Args: { "p_amount": number,"p_idempotency_key": string,"p_invoice_id": string,"p_method": string,"p_paid_on": string,"p_reference_no": string }; Returns: string
                            },
+"record_payslip_payment":
+{ Args: { "p_method": string,"p_paid_on": string,"p_payslip_id": string,"p_reference"?: string }; Returns: undefined
+                           },
 "reopen_bank_line":
 { Args: { "p_line_id": string }; Returns: undefined
+                           },
+"reopen_payslip":
+{ Args: { "p_payslip_id": string }; Returns: undefined
                            },
 "reopen_results":
 { Args: { "p_exam_id": string,"p_reason": string }; Returns: undefined
@@ -2431,6 +2494,12 @@ isOneToOne: false
                            },
 "save_exam_answer":
 { Args: { "p_answer_text": string,"p_attempt_id": string,"p_exam_question_id": string,"p_selected_option_ids": (string)[] }; Returns: string
+                           },
+"save_pay_terms":
+{ Args: { "p_effective_from": string,"p_lecture_rate": number,"p_monthly_salary": number,"p_staff_id": string }; Returns: undefined
+                           },
+"save_payslip":
+{ Args: { "p_allowance": number,"p_lecture_count": number,"p_note"?: string,"p_other_deduction": number,"p_payslip_id": string,"p_provident_fund": number,"p_tax": number }; Returns: undefined
                            },
 "save_question":
 { Args: { "p_bank_id": string,"p_explanation": string,"p_kind": string,"p_marks": number,"p_model_answer": string,"p_options": Json,"p_prompt": string,"p_question_id": string,"p_topic": string }; Returns: string
