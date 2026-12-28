@@ -141,10 +141,17 @@ the catalogue. The librarian can only look up students until the owner chooses a
 - PF, tax and extras are typed in, because their rules depend on the person and change by law.
 - The accountant prepares and an administrator approves. With several administrators, nobody approves their own payslip.
 
-### D22. Live classes use the institute's own meeting account
+### D22. Live classes run inside EduMame on a LiveKit server
 
-A video service inside EduMame costs money every month and needs the owner's approval. So a class carries a link to Zoom,
-Google Meet, Teams or YouTube. A service with rooms inside EduMame can replace the link later without a change to the schedule.
+The owner decided on 29 December 2026 that nobody should leave EduMame for a class. LiveKit is open source (Apache 2.0), so
+the institute can run it on its own server. LiveKit also sells the same server as a service, so the institute can change
+between the two by changing three settings. Vercel and Supabase cannot carry the video themselves.
+
+- The database decides who enters and when. The web server signs a pass for one room and one person.
+- A student only watches, listens and writes until the teacher allows more.
+- The teacher's browser records the class into a file, because a recording service on the server needs about 4 more
+  processors and paid storage. If that browser closes, the unsaved recording is lost.
+- The chat is not stored.
 
 ### D23. Percentile, weak topics and leaderboard points
 

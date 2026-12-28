@@ -14,8 +14,8 @@ const nextConfig: NextConfig = {
   },
   // The Content-Security-Policy carries a per-request nonce, so it is set in
   // src/proxy.ts. These headers are the same for every response. The camera is
-  // open to our own pages only, to scan ID cards, and so is the location,
-  // for check-in. The browser still asks.
+  // open to our own pages only, to scan ID cards and for live classes, and so are
+  // the microphone for classes and the location for check-in. The browser still asks.
   async headers() {
     return [
       {
@@ -24,7 +24,10 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(self)" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(self), microphone=(self), geolocation=(self)",
+          },
         ],
       },
     ];

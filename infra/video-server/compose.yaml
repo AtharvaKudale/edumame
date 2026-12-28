@@ -1,0 +1,20 @@
+# The video server for live classes: LiveKit, and Caddy for the certificate.
+# See docs/DEPLOYMENT.md. Needs a Linux server with a public address.
+services:
+  livekit:
+    image: livekit/livekit-server:v1.14.1
+    command: --config /etc/livekit.yaml
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY:?}: ${LIVEKIT_API_SECRET:?}"
+    volumes: ["./livekit.yaml:/etc/livekit.yaml:ro"]
+    network_mode: host
+    restart: unless-stopped
+  caddy:
+    image: caddy:2
+    environment:
+      VIDEO_DOMAIN: "${VIDEO_DOMAIN:?}"
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    network_mode: host
+    restart: unless-stopped
+volumes:
+  caddy:

@@ -1,12 +1,14 @@
 # Changelog
 
-## 0.7.0, unreleased
+## 0.7.0, 29 December 2026
 
 - Videos in lessons continue where the student stopped, and the dashboard lists unfinished ones. Students add private notes
   and bookmarks at a time in the video. It works for uploads, YouTube and Vimeo. Migration `20261228290000_video_tools.sql`.
-- Live classes: a teacher schedules a class with a link from the institute's own Zoom, Google Meet, Teams or YouTube
-  account. Students get the link in EduMame from 10 minutes before the start until the end, joins are recorded, and the
-  recording is added later. Migration `20261228300000_live_classes.sql`.
+- Live classes inside EduMame, without another site. A teacher schedules a class and teaches with camera, microphone and
+  shared screen. Students join from 10 minutes before the start until the end, write in the chat, raise a hand, and speak
+  when the teacher allows it. The teacher can remove a student, record the class into a file and end it for everyone.
+  Joins are recorded. Migration `20261228300000_live_classes.sql`. It needs a LiveKit video server, see
+  [DEPLOYMENT.md](DEPLOYMENT.md). New packages: `livekit-client` and `livekit-server-sdk`.
 - Doubts between a student and the teachers of the subject, discussions for a batch, and hiding of posts. A post can carry a
   photo or PDF. An administrator gives a student a mentor, who writes private or shared notes.
   Migration `20261228310000_discussions.sql`.

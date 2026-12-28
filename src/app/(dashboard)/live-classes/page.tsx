@@ -9,9 +9,11 @@ import { ListToolbar } from "@/components/shared/list-toolbar";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { TablePagination } from "@/components/shared/table-pagination";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { getBatchOptions, getClassOptions, getSubjectOptions } from "@/features/academics/options";
 import { scheduleLiveClass } from "@/features/live-classes/actions";
 import { liveClassFields } from "@/features/live-classes/forms";
+import { getVideoServer } from "@/features/live-classes/video-server";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
@@ -54,7 +56,7 @@ export default async function LiveClassesPage({ searchParams }: PageProps<"/live
             <FormDialog
               trigger="Schedule class"
               title="Schedule a live class"
-              description="Students get the link in EduMame, from 10 minutes before the start until the end."
+              description="The class runs inside EduMame. Students can join from 10 minutes before the start until the end."
               action={scheduleLiveClass}
               submitLabel="Schedule"
               fields={liveClassFields(session.timeZone, { classes })}
@@ -62,6 +64,14 @@ export default async function LiveClassesPage({ searchParams }: PageProps<"/live
           )
         }
       />
+      {canManage && !getVideoServer() && (
+        <Alert>
+          <AlertDescription>
+            The video server is not connected yet, so classes cannot start. An administrator sets it
+            up once.
+          </AlertDescription>
+        </Alert>
+      )}
       <LinkTabs
         label="Live classes"
         current={tab}

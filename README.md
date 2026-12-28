@@ -36,6 +36,7 @@ open <http://localhost:3000/preview/administrator>.
 | `npm run test:e2e`         | Run browser tests against the last build         |
 | `npm run docs:permissions` | Rebuild the permission matrix from the catalogue |
 | `npm run db:start`         | Start Supabase locally                           |
+| `npm run video:start`      | Start a video server for live classes locally    |
 | `npm run db:test`          | Run database tests                               |
 
 ## Documents

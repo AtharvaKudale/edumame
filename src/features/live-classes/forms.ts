@@ -46,15 +46,5 @@ export const liveClassFields = (
       max: 480,
       defaultValue: row ? minutesOf(row) : 60,
     },
-    {
-      type: "url",
-      name: "join_url",
-      label: row ? "New meeting link" : "Meeting link",
-      required: !row,
-      wide: true,
-      hint: row
-        ? "Leave it empty to keep the present link."
-        : "Create the meeting in Zoom, Google Meet, Teams or YouTube and paste its link here.",
-    },
   ];
 };

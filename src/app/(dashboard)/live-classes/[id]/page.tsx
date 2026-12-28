@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionButton } from "@/components/forms/action-button";
@@ -6,11 +7,15 @@ import { FormDialog } from "@/components/forms/form-dialog";
 import { DetailList, Section } from "@/components/shared/details";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { getClassOptions } from "@/features/academics/options";
 import { VideoFrame } from "@/features/learning/video-frame";
-import { cancelLiveClass, changeLiveClass, setRecording } from "@/features/live-classes/actions";
+import {
+  cancelLiveClass,
+  changeLiveClass,
+  controlStudent,
+  setRecording,
+} from "@/features/live-classes/actions";
 import { liveClassFields } from "@/features/live-classes/forms";
 import { embedUrl } from "@/features/learning/video";
 import { requirePermission } from "@/lib/auth/session";
@@ -22,10 +27,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Live class" };
 
-export default async function LiveClassPage({
-  params,
-  searchParams,
-}: PageProps<"/live-classes/[id]">) {
+export default async function LiveClassPage({ params }: PageProps<"/live-classes/[id]">) {
   const session = await requirePermission("live_classes.read");
   const { id } = await params;
   if (!isUuid(id)) notFound();
@@ -54,7 +56,7 @@ export default async function LiveClassPage({
     ? unwrap(
         await supabase
           .from("live_class_joins")
-          .select("enrollment_id, joined_at, enrollments(students(full_name))")
+          .select("enrollment_id, joined_at, removed_at, enrollments(students(full_name))")
           .eq("live_class_id", id)
           .order("joined_at")
           .limit(1000),
@@ -71,10 +73,9 @@ export default async function LiveClassPage({
             {row.status === "cancelled" && <StatusBadge status="cancelled" />}
             {isOpen && (canManage || isStudent) && (
               <Button asChild>
-                {/* A plain link, because following it records the join. */}
-                <a href={`/live-classes/${id}/join`} target="_blank" rel="noopener noreferrer">
+                <Link href={`/live-classes/${id}/room` as Route}>
                   {canManage ? "Start class" : "Join class"}
-                </a>
+                </Link>
               </Button>
             )}
             {isOpen && canManage && (
@@ -101,13 +102,6 @@ export default async function LiveClassPage({
           </>
         }
       />
-      {(await searchParams).closed && (
-        <Alert>
-          <AlertDescription>
-            You can join from 10 minutes before the start until the end of the class.
-          </AlertDescription>
-        </Alert>
-      )}
       <Section title="Details">
         <DetailList
           items={[
@@ -160,14 +154,21 @@ export default async function LiveClassPage({
           )}
         </Section>
       )}
-      {canManage && row.starts_at <= now && (
+      {canManage && (row.starts_at <= now || joins.length > 0) && (
         <Section title={`Joined: ${joins.length}`}>
           <ul className="divide-y text-sm">
             {joins.map((join) => (
               <li key={join.enrollment_id} className="flex justify-between gap-2 py-2">
                 <span>{join.enrollments?.students?.full_name}</span>
-                <span className="text-muted-foreground">
+                <span className="flex items-center gap-2 text-muted-foreground">
                   {formatDateTime(join.joined_at, session.timeZone)}
+                  {join.removed_at && isOpen && (
+                    <ActionButton
+                      action={controlStudent}
+                      values={{ id, student: join.enrollment_id, what: "readmit" }}
+                      label="Let in again"
+                    />
+                  )}
                 </span>
               </li>
             ))}

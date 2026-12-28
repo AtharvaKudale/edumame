@@ -11,6 +11,14 @@ describe("buildContentSecurityPolicy", () => {
     expect(csp).toContain("frame-src https://www.youtube-nocookie.com https://player.vimeo.com;");
   });
 
+  it("allows the video server, and nothing without one", () => {
+    const options = { nonce: "abc", isDevelopment: false };
+    expect(
+      buildContentSecurityPolicy({ ...options, videoUrl: "wss://live.example.org" }),
+    ).toContain("connect-src 'self' wss://live.example.org https://live.example.org;");
+    expect(buildContentSecurityPolicy(options)).toContain("connect-src 'self';");
+  });
+
   it("allows the Supabase origin over HTTP and WebSocket", () => {
     const csp = buildContentSecurityPolicy({
       nonce: "abc",

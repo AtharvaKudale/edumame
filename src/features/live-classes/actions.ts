@@ -4,6 +4,12 @@ import type { Route } from "next";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import {
+  allowSpeaking,
+  closeRoom,
+  getVideoServer,
+  sendOut,
+} from "@/features/live-classes/video-server";
 import { defineAction } from "@/lib/actions/define-action";
 import { ActionError, unwrap } from "@/lib/errors";
 import { zonedToIso } from "@/lib/format";
@@ -22,7 +28,7 @@ function window(input: { starts_at: string; minutes: number }, timeZone: string)
 export const scheduleLiveClass = defineAction(
   {
     permission: "live_classes.manage",
-    schema: z.object({ class: z.string().optional(), title: text(), join_url: url, ...times }),
+    schema: z.object({ class: z.string().optional(), title: text(), ...times }),
   },
   async ({ input, session, supabase }) => {
     const pair = z.tuple([id, id]).safeParse(input.class?.split("|"));
@@ -32,7 +38,6 @@ export const scheduleLiveClass = defineAction(
         p_batch_id: pair.data[0],
         p_subject_id: pair.data[1],
         p_title: input.title,
-        p_join_url: input.join_url,
         ...window(input, session.timeZone),
       }),
     );
@@ -43,14 +48,13 @@ export const scheduleLiveClass = defineAction(
 export const changeLiveClass = defineAction(
   {
     permission: "live_classes.manage",
-    schema: z.object({ id, title: text(), join_url: url.optional(), ...times }),
+    schema: z.object({ id, title: text(), ...times }),
   },
   async ({ input, session, supabase }) => {
     unwrap(
       await supabase.rpc("change_live_class", {
         p_id: input.id,
         p_title: input.title,
-        p_join_url: input.join_url,
         ...window(input, session.timeZone),
       }),
     );
@@ -62,7 +66,48 @@ export const cancelLiveClass = defineAction(
   { permission: "live_classes.manage", schema: z.object({ id }) },
   async ({ input, supabase }) => {
     unwrap(await supabase.rpc("cancel_live_class", { p_id: input.id }));
+    const server = getVideoServer();
+    if (server) await closeRoom(server, input.id);
     return "Live class cancelled";
+  },
+);
+
+/** What the teacher does with a student during the class. */
+export const controlStudent = defineAction(
+  {
+    permission: "live_classes.manage",
+    schema: z.object({ id, student: id, what: z.enum(["speak", "listen", "remove", "readmit"]) }),
+  },
+  async ({ input, supabase }) => {
+    const server = getVideoServer();
+    if (!server) throw new ActionError("The video server is not set up yet");
+    if (!unwrap(await supabase.rpc("runs_live_class", { p_id: input.id }))) {
+      throw new ActionError("You do not run this class");
+    }
+    if (input.what === "speak" || input.what === "listen") {
+      await allowSpeaking(server, input.id, input.student, input.what === "speak");
+      return input.what === "speak" ? "The student can speak now" : "The student only listens now";
+    }
+    unwrap(
+      await supabase.rpc("set_live_class_removed", {
+        p_id: input.id,
+        p_enrollment_id: input.student,
+        p_is_removed: input.what === "remove",
+      }),
+    );
+    if (input.what === "readmit") return "The student can join again";
+    await sendOut(server, input.id, input.student);
+    return "The student was removed";
+  },
+);
+
+export const finishLiveClass = defineAction(
+  { permission: "live_classes.manage", schema: z.object({ id }) },
+  async ({ input, supabase }) => {
+    unwrap(await supabase.rpc("finish_live_class", { p_id: input.id }));
+    const server = getVideoServer();
+    if (server) await closeRoom(server, input.id);
+    return "The class is over";
   },
 );
 

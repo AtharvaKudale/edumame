@@ -30,6 +30,8 @@ without the nonce.
 7. Users see safe messages. Database text goes to the server log only.
 8. Personal files live in private buckets and open through short-lived links.
 9. Test data is synthetic.
+10. The key of the video server stays on the web server. A pass opens one classroom, starts working only within 10 minutes and
+    cannot give a student more rights. Each control of the teacher is checked again on the server.
 
 ## Main threats
 
