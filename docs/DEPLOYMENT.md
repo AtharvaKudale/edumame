@@ -45,6 +45,10 @@ applied to the hosted database on 28 December 2026. Nothing has been released to
 
    Everyone else is invited from the Users page.
 
+State on 28 December 2026: steps 1, 3, 4 and 5 are done, and so are the sign-up, password and address settings of step 2. Still open is the SMTP server. On the free plan Supabase refuses changes to the email templates without one, and its
+default templates do not fit the `/auth/confirm` page. Invitation and recovery emails therefore do not work until an SMTP
+server is set and both templates are applied.
+
 ## Backup and recovery
 
 - Supabase makes daily backups on paid plans only. On the free plan, run `supabase db dump` on a schedule and keep the

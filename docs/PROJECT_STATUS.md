@@ -10,8 +10,9 @@ deferred. The [feature matrix](FEATURE_MATRIX.md) and [changelog](CHANGELOG.md) 
 
 ## Pending
 
-- Finish the hosted project: [Deployment](DEPLOYMENT.md), steps 2 to 5. Its database is ready: tables, policies,
-  functions, buckets and jobs match the tested local database. It holds no institute or user yet.
+- Finish the hosted project: [Deployment](DEPLOYMENT.md), only the email server is open. Its database is ready: tables, policies,
+  functions, buckets and jobs match the tested local database. It holds the
+  institute and its first administrator.
 - The owner's review, and answers to the open questions in [DECISIONS.md](DECISIONS.md).
 - The merge into `main`, which publishes the site and needs the owner's approval.
 
