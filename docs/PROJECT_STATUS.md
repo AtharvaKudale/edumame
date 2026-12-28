@@ -10,7 +10,7 @@ deferred. The [feature matrix](FEATURE_MATRIX.md) and [changelog](CHANGELOG.md) 
 
 ## Pending
 
-- The release of versions 0.4.0 and 0.5.0, which needs the owner's approval. The live site runs version 0.3.1.
+- The release of versions 0.4.0 to 0.6.0, which needs the owner's approval. The live site runs version 0.3.1.
 - The owner chose more features on 28 December 2026. Branches, departments and payment reconciliation are built. Next are
   ID cards, certificates, leave, attendance methods, payroll, HR and more roles; then the learning and exam
   extensions and helpdesk tickets. Online payments, accounting, outside messages and online sales are decided later.
@@ -25,9 +25,9 @@ Run on Windows 11 with Node.js 24 on 28 December 2026, against the local stack:
 | ----------------------------------------------------------- | ---------------------------------------------------------------- |
 | `npm run format:check`, `npm run lint`, `npm run typecheck` | Passed                                                           |
 | `npm test`                                                  | 84 of 84 passed                                                  |
-| Database tests                                              | 470 of 470 passed, 11 files                                      |
+| Database tests                                              | 518 of 518 passed, 12 files                                      |
 | `npm run build`                                             | Passed                                                           |
-| `npm run test:e2e` (Chrome, desktop and phone)              | 66 passed, 16 skipped because one screen size is enough for them |
+| `npm run test:e2e` (Chrome, desktop and phone)              | 69 passed, 19 skipped because one screen size is enough for them |
 | Accessibility, WCAG A and AA, 25 pages                      | No violation found by axe                                        |
 | `npm audit`                                                 | 0 known vulnerabilities                                          |
 | Backup and restore on the local stack                       | All rows and rules matched                                       |

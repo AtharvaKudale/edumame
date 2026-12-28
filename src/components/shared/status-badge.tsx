@@ -23,6 +23,7 @@ const STATUS_TONES: Record<string, keyof typeof TONES> = {
   results_out: "positive",
   open: "positive",
   matched: "positive",
+  valid: "positive",
   unmatched: "warning",
   scheduled: "warning",
   needs_marking: "warning",
@@ -41,6 +42,8 @@ const STATUS_TONES: Record<string, keyof typeof TONES> = {
   overdue: "negative",
   voided: "negative",
   cancelled: "negative",
+  expired: "negative",
+  revoked: "negative",
 };
 
 /** The text always carries the meaning. The color only supports it. */

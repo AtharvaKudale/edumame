@@ -56,6 +56,13 @@ Some grants are defaults that wait for confirmation. See [DECISIONS.md](DECISION
 | `guardians.manage`           | Edit guardians and link them to students             | institute     | institute       |            |           |           |           |
 | `enrollments.read`           | View enrollments and their history                   | institute     | institute       | institute  | assigned  | own       | linked    |
 | `enrollments.manage`         | Change batch or enrollment status                    | institute     | institute       |            |           |           |           |
+| `student_cards.read`         | View student ID cards                                | institute     | institute       |            |           | own       | linked    |
+| `student_cards.manage`       | Issue and block student ID cards                     | institute     | institute       |            |           |           |           |
+| `certificates.read`          | View certificates                                    | institute     | institute       |            |           | own       | linked    |
+| `certificates.manage`        | Issue and revoke certificates                        | institute     | institute       |            |           |           |           |
+| `leave.read`                 | View leave applications of students                  | institute     |                 |            | assigned  | own       | linked    |
+| `leave.request`              | Apply for leave                                      |               |                 |            |           | own       | linked    |
+| `leave.decide`               | Approve or reject leave applications                 | institute     |                 |            | assigned  |           |           |
 | `attendance.read`            | View attendance                                      | institute     |                 |            | assigned  | own       | linked    |
 | `attendance.record`          | Record and submit attendance                         | institute     |                 |            | assigned  |           |           |
 | `attendance.correct`         | Correct submitted attendance after the edit window   | institute     |                 |            |           |           |           |

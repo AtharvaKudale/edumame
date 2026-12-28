@@ -44,6 +44,14 @@ export const PERMISSIONS = {
   "enrollments.read": "View enrollments and their history",
   "enrollments.manage": "Change batch or enrollment status",
 
+  "student_cards.read": "View student ID cards",
+  "student_cards.manage": "Issue and block student ID cards",
+  "certificates.read": "View certificates",
+  "certificates.manage": "Issue and revoke certificates",
+  "leave.read": "View leave applications of students",
+  "leave.request": "Apply for leave",
+  "leave.decide": "Approve or reject leave applications",
+
   "attendance.read": "View attendance",
   "attendance.record": "Record and submit attendance",
   "attendance.correct": "Correct submitted attendance after the edit window",
@@ -105,6 +113,12 @@ const everyone: Grants = {
 export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   administrator: {
     ...everyone,
+    "student_cards.read": "institute",
+    "student_cards.manage": "institute",
+    "certificates.read": "institute",
+    "certificates.manage": "institute",
+    "leave.read": "institute",
+    "leave.decide": "institute",
     "institute.manage": "institute",
     "users.read": "institute",
     "users.manage": "institute",
@@ -160,6 +174,10 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   },
   admission_staff: {
     ...everyone,
+    "student_cards.read": "institute",
+    "student_cards.manage": "institute",
+    "certificates.read": "institute",
+    "certificates.manage": "institute",
     "academics.read": "institute",
     "batches.read": "institute",
     "enquiries.read": "institute",
@@ -197,6 +215,8 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   },
   teacher: {
     ...everyone,
+    "leave.read": "assigned",
+    "leave.decide": "assigned",
     "academics.read": "institute",
     "batches.read": "assigned",
     "timetable.read": "assigned",
@@ -223,6 +243,10 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   },
   student: {
     ...everyone,
+    "student_cards.read": "own",
+    "certificates.read": "own",
+    "leave.read": "own",
+    "leave.request": "own",
     "academics.read": "own",
     "batches.read": "own",
     "timetable.read": "own",
@@ -242,6 +266,10 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   },
   parent: {
     ...everyone,
+    "student_cards.read": "linked",
+    "certificates.read": "linked",
+    "leave.read": "linked",
+    "leave.request": "linked",
     "academics.read": "linked",
     "batches.read": "linked",
     "timetable.read": "linked",

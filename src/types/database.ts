@@ -547,6 +547,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"certificates": {
+                  Row: {
+                    "body": string,"certificate_no": string,"created_at": string,"id": string,"institute_id": string,"issued_by": string | null,"issued_on": string,"kind": string,"revoke_reason": string | null,"revoked_at": string | null,"snapshot": NonNullable<Json>,"student_id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"certificate_no": string,"created_at"?: string,"id"?: string,"institute_id": string,"issued_by"?: string | null,"issued_on": string,"kind": string,"revoke_reason"?: string | null,"revoked_at"?: string | null,"snapshot": NonNullable<Json>,"student_id": string,"title": string
+                  }
+                  Update: {
+                    "body"?: string,"certificate_no"?: string,"created_at"?: string,"id"?: string,"institute_id"?: string,"issued_by"?: string | null,"issued_on"?: string,"kind"?: string,"revoke_reason"?: string | null,"revoked_at"?: string | null,"snapshot"?: NonNullable<Json>,"student_id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "certificates_institute_id_student_id_fkey"
+      columns: ["institute_id","student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "certificates_issued_by_fkey"
+      columns: ["issued_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"course_subjects": {
                   Row: {
                     "course_id": string,"created_at": string,"institute_id": string,"is_optional": boolean,"subject_id": string
@@ -1273,6 +1299,38 @@ isOneToOne: false
       referencedColumns: ["institute_id","id"]
     }
                   ]
+                },"leave_requests": {
+                  Row: {
+                    "created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"ends_on": string,"id": string,"institute_id": string,"reason": string,"requested_by": string | null,"starts_on": string,"status": string,"student_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"ends_on": string,"id"?: string,"institute_id": string,"reason": string,"requested_by"?: string | null,"starts_on": string,"status"?: string,"student_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"ends_on"?: string,"id"?: string,"institute_id"?: string,"reason"?: string,"requested_by"?: string | null,"starts_on"?: string,"status"?: string,"student_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "leave_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leave_requests_institute_id_student_id_fkey"
+      columns: ["institute_id","student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "leave_requests_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"lessons": {
                   Row: {
                     "body": string | null,"created_at": string,"id": string,"institute_id": string,"module_id": string,"position": number,"status": string,"title": string,"updated_at": string
@@ -1717,6 +1775,32 @@ isOneToOne: true
       referencedColumns: ["institute_id","user_id"]
     }
                   ]
+                },"student_cards": {
+                  Row: {
+                    "created_at": string,"id": string,"institute_id": string,"issued_by": string | null,"issued_on": string,"revoke_reason": string | null,"revoked_at": string | null,"student_id": string,"token": string,"updated_at": string,"valid_until": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"institute_id": string,"issued_by"?: string | null,"issued_on": string,"revoke_reason"?: string | null,"revoked_at"?: string | null,"student_id": string,"token"?: string,"updated_at"?: string,"valid_until": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"institute_id"?: string,"issued_by"?: string | null,"issued_on"?: string,"revoke_reason"?: string | null,"revoked_at"?: string | null,"student_id"?: string,"token"?: string,"updated_at"?: string,"valid_until"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "student_cards_institute_id_student_id_fkey"
+      columns: ["institute_id","student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "student_cards_issued_by_fkey"
+      columns: ["issued_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"student_documents": {
                   Row: {
                     "archived_at": string | null,"created_at": string,"id": string,"institute_id": string,"kind": string,"mime_type": string,"size_bytes": number,"storage_path": string,"student_id": string,"title": string,"updated_at": string,"uploaded_by": string | null,"verified_at": string | null,"verified_by": string | null
@@ -2011,6 +2095,9 @@ isOneToOne: false
 "cancel_invoice":
 { Args: { "p_invoice_id": string,"p_reason": string }; Returns: undefined
                            },
+"cancel_leave":
+{ Args: { "p_leave_id": string }; Returns: undefined
+                           },
 "change_enrollment":
 { Args: { "p_batch_id": string,"p_enrollment_id": string,"p_reason": string,"p_status": string }; Returns: undefined
                            },
@@ -2028,6 +2115,9 @@ isOneToOne: false
                            },
 "decide_application":
 { Args: { "p_application_id": string,"p_decision": string,"p_reason"?: string }; Returns: undefined
+                           },
+"decide_leave":
+{ Args: { "p_decision": string,"p_leave_id": string,"p_note"?: string }; Returns: undefined
                            },
 "enroll_student":
 { Args: { "p_batch_id": string,"p_reason": string,"p_student_id": string }; Returns: string
@@ -2069,8 +2159,14 @@ isOneToOne: false
 "issue_batch_invoices":
 { Args: { "p_batch_id": string,"p_fee_structure_id": string }; Returns: number
                            },
+"issue_certificate":
+{ Args: { "p_body": string,"p_kind": string,"p_student_id": string,"p_title": string }; Returns: string
+                           },
 "issue_invoice":
 { Args: { "p_enrollment_id": string,"p_fee_structure_id": string }; Returns: string
+                           },
+"issue_student_cards":
+{ Args: { "p_institute_id": string,"p_student_ids": (string)[],"p_valid_until": string }; Returns: number
                            },
 "list_admission_owners":
 { Args: { "p_institute_id": string }; Returns: {
@@ -2207,6 +2303,15 @@ isOneToOne: false
                            },
 "request_adjustment":
 { Args: { "p_amount": number,"p_invoice_id": string,"p_kind": string,"p_reason": string }; Returns: string
+                           },
+"request_leave":
+{ Args: { "p_ends_on": string,"p_reason": string,"p_starts_on": string,"p_student_id": string }; Returns: string
+                           },
+"revoke_certificate":
+{ Args: { "p_certificate_id": string,"p_reason": string }; Returns: undefined
+                           },
+"revoke_student_card":
+{ Args: { "p_card_id": string,"p_reason": string }; Returns: undefined
                            },
 "save_attendance":
 { Args: { "p_batch_id": string,"p_entry_id"?: string,"p_held_on": string,"p_reason"?: string,"p_records": Json,"p_subject_id": string,"p_submit"?: boolean }; Returns: string

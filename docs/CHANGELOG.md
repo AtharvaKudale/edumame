@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0 (unreleased)
+
+### Added
+
+- Student ID cards with a QR code: issued for a student or a batch, printed, shown on the phone, and blocked when lost.
+- Certificates with a number and an editable first draft. An issued certificate can be printed or revoked, not edited.
+- Leave applications by students and parents, decided by the teacher or an administrator. Approved leave is preselected as
+  excused when attendance is taken.
+- Families can see the student's photo, because it is on the card. Other documents stay closed to them.
+- Migration `20261228220000_student_services.sql` and the package `uqr` for QR codes.
+
 ## 0.5.0 (unreleased)
 
 ### Added

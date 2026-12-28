@@ -38,21 +38,29 @@ export default async function TakeAttendancePage({ searchParams }: PageProps<"/a
     .eq("batch_id", batchId)
     .eq("subject_id", subjectId)
     .eq("held_on", date);
-  const [{ data: batch }, { data: subject }, { data: taken }, enrollments] = await Promise.all([
-    supabase.from("batches").select("name, courses(name)").eq("id", batchId).maybeSingle(),
-    supabase.from("subjects").select("name").eq("id", subjectId).maybeSingle(),
-    (entryId
-      ? sessionQuery.eq("timetable_entry_id", entryId)
-      : sessionQuery.is("timetable_entry_id", null)
-    ).maybeSingle(),
-    supabase
-      .from("enrollments")
-      .select("id, students(full_name, admission_no)")
-      .eq("batch_id", batchId)
-      .lte("enrolled_on", date)
-      .or(`ended_on.is.null,ended_on.gte.${date}`)
-      .then(unwrap),
-  ]);
+  const [{ data: batch }, { data: subject }, { data: taken }, enrollments, leave] =
+    await Promise.all([
+      supabase.from("batches").select("name, courses(name)").eq("id", batchId).maybeSingle(),
+      supabase.from("subjects").select("name").eq("id", subjectId).maybeSingle(),
+      (entryId
+        ? sessionQuery.eq("timetable_entry_id", entryId)
+        : sessionQuery.is("timetable_entry_id", null)
+      ).maybeSingle(),
+      supabase
+        .from("enrollments")
+        .select("id, student_id, students(full_name, admission_no)")
+        .eq("batch_id", batchId)
+        .lte("enrolled_on", date)
+        .or(`ended_on.is.null,ended_on.gte.${date}`)
+        .then(unwrap),
+      supabase
+        .from("leave_requests")
+        .select("student_id")
+        .eq("status", "approved")
+        .lte("starts_on", date)
+        .gte("ends_on", date)
+        .then(unwrap),
+    ]);
   if (!batch || !subject) notFound();
 
   const records = new Map(taken?.attendance_records.map((row) => [row.enrollment_id, row]));
@@ -68,11 +76,13 @@ export default async function TakeAttendancePage({ searchParams }: PageProps<"/a
           .order("created_at", { ascending: false }),
       )
     : [];
+  const onLeave = new Set(leave.map(({ student_id }) => student_id));
   const students = enrollments
     .map((row) => ({
       id: row.id,
       name: row.students?.full_name ?? "",
       number: row.students?.admission_no ?? "",
+      isOnLeave: onLeave.has(row.student_id),
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
   const nameOfRecord = new Map(
@@ -123,7 +133,10 @@ export default async function TakeAttendancePage({ searchParams }: PageProps<"/a
                     <legend className="contents">
                       <span className="block min-w-48 text-sm sm:float-left">
                         <span className="block font-medium">{student.name}</span>
-                        <span className="text-xs text-muted-foreground">{student.number}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {student.number}
+                          {student.isOnLeave && ", on approved leave"}
+                        </span>
                       </span>
                     </legend>
                     <div className="flex flex-wrap gap-x-5 gap-y-2">
@@ -133,7 +146,10 @@ export default async function TakeAttendancePage({ searchParams }: PageProps<"/a
                             type="radio"
                             name={`status:${student.id}`}
                             value={status}
-                            defaultChecked={record?.status === status}
+                            defaultChecked={
+                              (record?.status ?? (student.isOnLeave ? "excused" : undefined)) ===
+                              status
+                            }
                             required
                             className="size-4 accent-primary"
                           />

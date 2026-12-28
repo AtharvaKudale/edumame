@@ -116,3 +116,7 @@ A branch or department is a label for filters and reports. Access by branch come
 
 A deposit is matched by itself only when the amount is equal, the date is near, the payment's reference has at least six
 characters and is part of the bank's text, and no other pair is possible. Everything else is left to a person.
+
+### D18. The QR code holds no personal data
+
+The code on an ID card is a random value. Only signed-in staff can turn it into a student, and a blocked card stops at once.
