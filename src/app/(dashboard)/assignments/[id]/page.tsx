@@ -18,6 +18,7 @@ import {
   saveAssignment,
   submitAssignment,
 } from "@/features/assignments/actions";
+import { getHandedIn } from "@/features/assignments/family";
 import { assignmentFields } from "@/features/assignments/forms";
 import { DOCUMENT_TYPES } from "@/features/learning/forms";
 import { requirePermission, type Session } from "@/lib/auth/session";
@@ -154,10 +155,47 @@ export default async function AssignmentPage({ params }: PageProps<"/assignments
       </Section>
       {can(session.roles, "submissions.create") ? (
         <OwnWork assignment={assignment} session={session} />
-      ) : (
+      ) : can(session.roles, "submissions.read") ? (
         <Submissions assignment={assignment} session={session} />
+      ) : (
+        <ChildrenWork assignment={assignment} />
       )}
     </>
+  );
+}
+
+/** A parent sees whether the work was handed in, not the work or its marks. */
+async function ChildrenWork({ assignment }: { assignment: Assignment }) {
+  const supabase = await createClient();
+  const [children, isHandedIn] = await Promise.all([
+    supabase
+      .from("enrollments")
+      .select("id, students(full_name)")
+      .eq("batch_id", assignment.batch_id)
+      .eq("status", "active")
+      .then(unwrap),
+    getHandedIn([assignment.id]),
+  ]);
+
+  return (
+    <Section title="Work of your children">
+      <DataTable
+        caption="Work of your children"
+        rows={children}
+        getRowKey={(row) => row.id}
+        emptyState={<EmptyState title="No child in this batch" />}
+        columns={[
+          { id: "student", header: "Student", cell: (row) => row.students?.full_name },
+          {
+            id: "status",
+            header: "Status",
+            cell: (row) => (
+              <StatusBadge status={isHandedIn(assignment.id, row.id) ? "handed_in" : "not_done"} />
+            ),
+          },
+        ]}
+      />
+    </Section>
   );
 }
 

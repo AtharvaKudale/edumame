@@ -10,6 +10,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { TablePagination } from "@/components/shared/table-pagination";
 import { getBatchOptions, getClassOptions, getSubjectOptions } from "@/features/academics/options";
 import { saveAssignment } from "@/features/assignments/actions";
+import { getHandedIn } from "@/features/assignments/family";
 import { assignmentFields } from "@/features/assignments/forms";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
@@ -23,6 +24,7 @@ export const metadata: Metadata = { title: "Assignments" };
 export default async function AssignmentsPage({ searchParams }: PageProps<"/assignments">) {
   const session = await requirePermission("assignments.read");
   const isStudent = can(session.roles, "submissions.create");
+  const isParent = !can(session.roles, "submissions.read");
   const canManage = can(session.roles, "assignments.manage");
   const params = await searchParams;
   const { page, from, to, get } = readListParams(params);
@@ -43,6 +45,17 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/assi
     );
   if (isUuid(batch)) query = query.eq("batch_id", batch);
   const result = await query.order("due_at", { ascending: false }).range(from, to);
+  const rows = unwrap(result);
+  const [children, isHandedIn] = isParent
+    ? await Promise.all([
+        supabase
+          .from("enrollments")
+          .select("id, batch_id, students(full_name)")
+          .eq("status", "active")
+          .then(unwrap),
+        getHandedIn(rows.map(({ id }) => id)),
+      ])
+    : [[], () => false];
   const names = new Map([...batches, ...subjects].map(({ value, label }) => [value, label]));
 
   return (
@@ -69,7 +82,7 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/assi
       />
       <DataTable
         caption="Assignments"
-        rows={unwrap(result)}
+        rows={rows}
         getRowKey={(row) => row.id}
         emptyState={<EmptyState title="No assignments" />}
         columns={[
@@ -96,6 +109,22 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/assi
             id: "status",
             header: isStudent ? "My work" : "Status",
             cell: (row) => {
+              if (isParent) {
+                return (
+                  <ul className="space-y-1">
+                    {children
+                      .filter(({ batch_id }) => batch_id === row.batch_id)
+                      .map((child) => (
+                        <li key={child.id} className="flex items-center gap-2">
+                          {child.students?.full_name}
+                          <StatusBadge
+                            status={isHandedIn(row.id, child.id) ? "handed_in" : "not_done"}
+                          />
+                        </li>
+                      ))}
+                  </ul>
+                );
+              }
               const handedIn = new Set(
                 row.assignment_submissions.map(({ enrollment_id }) => enrollment_id),
               ).size;

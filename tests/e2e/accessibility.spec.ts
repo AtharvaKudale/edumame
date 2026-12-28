@@ -17,7 +17,7 @@ const PAGES: Record<string, string[]> = {
   ],
   teacher: ["/dashboard", "/attendance", "/learning", "/assignments", "/question-banks", "/exams"],
   student1: ["/dashboard", "/timetable", "/learning", "/exams", "/results", "/notifications"],
-  parent1: ["/dashboard", "/attendance", "/fees", "/calendar"],
+  parent1: ["/dashboard", "/attendance", "/fees", "/calendar", "/assignments", "/exams"],
 };
 
 for (const [name, paths] of Object.entries(PAGES)) {

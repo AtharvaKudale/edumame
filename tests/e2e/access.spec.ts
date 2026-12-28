@@ -36,14 +36,17 @@ const PAGES = [
   "/enquiries",
   "/applications",
   "/students",
+  "/assignments",
+  "/exams",
+  "/question-banks",
 ];
 const ALLOWED: Record<string, string[]> = {
   admin: PAGES,
   admissions: ["/batches", "/enquiries", "/applications", "/students"],
   accountant: ["/batches", "/students"],
-  teacher: ["/batches", "/students"],
-  student1: ["/batches", "/students"],
-  parent1: ["/batches", "/students"],
+  teacher: ["/batches", "/students", "/assignments", "/exams", "/question-banks"],
+  student1: ["/batches", "/students", "/assignments", "/exams"],
+  parent1: ["/batches", "/students", "/assignments", "/exams"],
 };
 
 for (const [name, allowed] of Object.entries(ALLOWED)) {

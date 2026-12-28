@@ -1,10 +1,14 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
 import { PERMISSIONS, ROLE_PERMISSIONS } from "@/lib/permissions/catalogue";
 
-const seed = readFileSync("supabase/migrations/20261228080100_permission_seed.sql", "utf8");
+// The first seed, and the grants that later migrations add.
+const folder = "supabase/migrations";
+const seed = readdirSync(folder)
+  .map((file) => readFileSync(`${folder}/${file}`, "utf8"))
+  .join("\n");
 
 describe("permission seed", () => {
   it("grants in the database what the catalogue says", () => {

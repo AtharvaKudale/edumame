@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1 (unreleased)
+
+### Fixed
+
+- Parents can open the assignments and exams they get notices about. They see dates, instructions, attached files and
+  whether work was handed in. Questions, answers, the work itself, marks and feedback on assignments stay hidden.
+- The parent dashboard lists assignments to hand in and coming exams.
+- Migration `20261228180000_parent_view.sql`.
+
 ## 0.3.0 (unreleased)
 
 Completes the web features of the specification.
