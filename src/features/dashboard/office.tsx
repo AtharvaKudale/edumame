@@ -1,3 +1,5 @@
+import type { Route } from "next";
+
 import { StatCard } from "@/components/shared/stat-card";
 import { ReportCharts } from "@/features/reports/report-charts";
 import type { Session } from "@/lib/auth/session";
@@ -19,42 +21,52 @@ export async function OfficeOverview({ session }: { session: Session }) {
   const head = { count: "exact", head: true } as const;
   const from = new Date(Date.parse(session.today) - 180 * 86_400_000).toISOString().slice(0, 10);
 
-  const [students, enquiries, applications, adjustments, dues, absent] = await Promise.all([
-    allows("students.read")
-      ? supabase.from("students").select("id", head).eq("status", "active").then(countOf)
-      : null,
-    allows("enquiries.read")
-      ? supabase
-          .from("enquiries")
-          .select("id", head)
-          .not("status", "in", "(converted,lost,admitted)")
-          .then(countOf)
-      : null,
-    allows("applications.read")
-      ? supabase
-          .from("admission_applications")
-          .select("id", head)
-          .in("status", ["submitted", "under_review"])
-          .then(countOf)
-      : null,
-    allows("adjustments.approve")
-      ? supabase.from("fee_adjustments").select("id", head).eq("status", "pending").then(countOf)
-      : null,
-    allows("invoices.read")
-      ? supabase
-          .rpc("get_fee_totals", { p_institute_id: session.instituteId })
-          .single()
-          .then(unwrap)
-      : null,
-    allows("attendance.read")
-      ? supabase
-          .from("attendance_records")
-          .select("id, attendance_sessions!inner(held_on)", head)
-          .eq("status", "absent")
-          .eq("attendance_sessions.held_on", session.today)
-          .then(countOf)
-      : null,
-  ]);
+  const [students, enquiries, followups, applications, adjustments, dues, absent] =
+    await Promise.all([
+      allows("students.read")
+        ? supabase.from("students").select("id", head).eq("status", "active").then(countOf)
+        : null,
+      allows("enquiries.read")
+        ? supabase
+            .from("enquiries")
+            .select("id", head)
+            .not("status", "in", "(converted,lost,admitted)")
+            .then(countOf)
+        : null,
+      allows("enquiries.read")
+        ? supabase
+            .from("enquiry_followups")
+            .select("id, enquiries!inner(status)", head)
+            .is("completed_at", null)
+            .lte("next_follow_up_on", session.today)
+            .not("enquiries.status", "in", "(admitted,lost)")
+            .then(countOf)
+        : null,
+      allows("applications.read")
+        ? supabase
+            .from("admission_applications")
+            .select("id", head)
+            .in("status", ["submitted", "under_review"])
+            .then(countOf)
+        : null,
+      allows("adjustments.approve")
+        ? supabase.from("fee_adjustments").select("id", head).eq("status", "pending").then(countOf)
+        : null,
+      allows("invoices.read")
+        ? supabase
+            .rpc("get_fee_totals", { p_institute_id: session.instituteId })
+            .single()
+            .then(unwrap)
+        : null,
+      allows("attendance.read")
+        ? supabase
+            .from("attendance_records")
+            .select("id, attendance_sessions!inner(held_on)", head)
+            .eq("status", "absent")
+            .eq("attendance_sessions.held_on", session.today)
+            .then(countOf)
+        : null,
+    ]);
 
   return (
     <>
@@ -64,6 +76,13 @@ export async function OfficeOverview({ session }: { session: Session }) {
         )}
         {enquiries !== null && (
           <StatCard label="Open enquiries" value={enquiries} href="/enquiries" />
+        )}
+        {followups !== null && (
+          <StatCard
+            label="Follow-ups due"
+            value={followups}
+            href={"/enquiries?tab=followups" as Route}
+          />
         )}
         {applications !== null && (
           <StatCard label="Applications to review" value={applications} href="/applications" />

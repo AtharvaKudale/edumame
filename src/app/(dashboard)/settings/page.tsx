@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { saveInstitute, uploadLogo } from "@/features/institute/actions";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
+import { logoUrl } from "@/lib/files";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Institute settings" };
@@ -78,11 +79,7 @@ export default async function SettingsPage() {
       <Section title="Logo">
         {session.logoPath && (
           // eslint-disable-next-line @next/next/no-img-element -- a private file behind a redirect
-          <img
-            src={`/files/logo/${session.instituteId}`}
-            alt="Current logo"
-            className="mb-4 h-16 w-auto"
-          />
+          <img src={logoUrl(session)} alt="Current logo" className="mb-4 h-16 w-auto" />
         )}
         <ActionForm
           action={uploadLogo}

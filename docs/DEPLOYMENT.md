@@ -1,6 +1,6 @@
 # Deployment
 
-The code is on the branch `build/phase-1`, and Vercel builds a preview of it. The ten migrations were
+The code is on the branch `build/web-complete`, and Vercel builds a preview of it. The ten migrations were
 applied to the hosted database on 28 December 2026. Nothing has been released to production.
 
 ## Environments
@@ -45,9 +45,8 @@ applied to the hosted database on 28 December 2026. Nothing has been released to
 
    Everyone else is invited from the Users page.
 
-State on 28 December 2026: steps 1, 3, 4 and 5 are done, and so are the sign-up, password and address settings of step 2. Still open is the SMTP server. On the free plan Supabase refuses changes to the email templates without one, and its
-default templates do not fit the `/auth/confirm` page. Invitation and recovery emails therefore do not work until an SMTP
-server is set and both templates are applied.
+State on 28 December 2026: all steps are done, and email goes out through the owner's SMTP server. The hosted database has
+the first ten migrations. Version 0.3.0 adds an eleventh, which must be applied before its code is published.
 
 ## Backup and recovery
 

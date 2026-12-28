@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { AppShell } from "@/components/layout/app-shell";
 import { signOut } from "@/features/auth/actions";
 import { requireSession } from "@/lib/auth/session";
+import { logoUrl } from "@/lib/files";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <AppShell
       user={{ name: session.name, roles: session.roles }}
+      institute={{ name: session.instituteName, logo: logoUrl(session) }}
       signOutAction={signOut}
       notifications={{
         userId: session.userId,

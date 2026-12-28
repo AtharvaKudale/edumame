@@ -18,6 +18,7 @@ import {
   setLessonDone,
 } from "@/features/learning/actions";
 import { LEARNING_FILE_TYPES, lessonFields } from "@/features/learning/forms";
+import { embedUrl } from "@/features/learning/video";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { isUuid } from "@/lib/list-params";
@@ -37,7 +38,7 @@ export default async function LessonPage({ params }: PageProps<"/learning/lesson
     .from("lessons")
     .select(
       `id, title, body, position, status, learning_modules(id, title, course_id, subject_id),
-       learning_resources(id, kind, title, url), learning_progress(enrollment_id)`,
+       learning_resources(id, kind, title, url, mime_type), learning_progress(enrollment_id)`,
     )
     .eq("id", id)
     .order("created_at", { referencedTable: "learning_resources" })
@@ -118,8 +119,8 @@ export default async function LessonPage({ params }: PageProps<"/learning/lesson
                     bucket: "learning",
                     folder: `${session.instituteId}/${id}`,
                     accept: LEARNING_FILE_TYPES,
-                    maxMegabytes: 25,
-                    hint: "PDF, image, Word, PowerPoint or Excel, up to 25 MB.",
+                    maxMegabytes: 50,
+                    hint: "PDF, image, Word, PowerPoint, Excel or video (MP4, WebM), up to 50 MB.",
                   },
                 ]}
               />
@@ -128,7 +129,7 @@ export default async function LessonPage({ params }: PageProps<"/learning/lesson
                 size="sm"
                 variant="outline"
                 title="Add a video or link"
-                description="Anyone who has the address can open it outside EduMame."
+                description="YouTube and Vimeo videos play inside the lesson. Anyone who has the address can also open it outside EduMame."
                 action={addLinkResource}
                 submitLabel="Add"
                 fields={[
@@ -159,26 +160,29 @@ export default async function LessonPage({ params }: PageProps<"/learning/lesson
             {lesson.learning_resources.map((resource) => {
               const Icon = ICONS[resource.kind as keyof typeof ICONS] ?? LinkIcon;
               return (
-                <li key={resource.id} className="flex items-center gap-3 py-2 text-sm">
-                  <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                  <a
-                    href={resource.url ?? `/files/resource/${resource.id}`}
-                    {...(resource.url ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="min-w-0 flex-1 break-words text-primary hover:underline"
-                  >
-                    {resource.title}
-                  </a>
-                  {canManage && (
-                    <ActionButton
-                      action={removeResource}
-                      values={{ id: resource.id }}
-                      label="Remove"
-                      confirm={{
-                        title: "Remove this resource?",
-                        description: "Students can no longer open it here.",
-                      }}
-                    />
-                  )}
+                <li key={resource.id} className="space-y-3 py-3 text-sm">
+                  <div className="flex items-center gap-3">
+                    <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                    <a
+                      href={resource.url ?? `/files/resource/${resource.id}`}
+                      {...(resource.url ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      className="min-w-0 flex-1 break-words text-primary hover:underline"
+                    >
+                      {resource.title}
+                    </a>
+                    {canManage && (
+                      <ActionButton
+                        action={removeResource}
+                        values={{ id: resource.id }}
+                        label="Remove"
+                        confirm={{
+                          title: "Remove this resource?",
+                          description: "Students can no longer open it here.",
+                        }}
+                      />
+                    )}
+                  </div>
+                  <ResourcePlayer resource={resource} />
                 </li>
               );
             })}
@@ -186,5 +190,44 @@ export default async function LessonPage({ params }: PageProps<"/learning/lesson
         )}
       </Section>
     </>
+  );
+}
+
+type PlayerProps = {
+  resource: {
+    id: string;
+    kind: string;
+    title: string;
+    url: string | null;
+    mime_type: string | null;
+  };
+};
+
+/** Plays an uploaded video, or a YouTube or Vimeo one. Other resources open as a link. */
+function ResourcePlayer({ resource }: PlayerProps) {
+  const frame = "aspect-video w-full max-w-3xl rounded-lg border bg-black";
+  if (resource.mime_type?.startsWith("video/")) {
+    return (
+      <video
+        controls
+        preload="metadata"
+        aria-label={resource.title}
+        src={`/files/resource/${resource.id}?play`}
+        className={frame}
+      />
+    );
+  }
+  const embed = resource.kind === "video" && resource.url ? embedUrl(resource.url) : null;
+  if (!embed) return null;
+  return (
+    <iframe
+      src={embed}
+      title={resource.title}
+      loading="lazy"
+      allow="fullscreen; picture-in-picture; encrypted-media"
+      allowFullScreen
+      referrerPolicy="strict-origin-when-cross-origin"
+      className={frame}
+    />
   );
 }

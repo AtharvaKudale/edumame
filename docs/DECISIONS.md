@@ -101,3 +101,9 @@ Server Actions limit the size of a request. Storage policies check each upload i
 ### D14. Work branch
 
 Vercel publishes `main` to production, so work goes to `build/phase-1` until the owner approves a release.
+
+### D15. Video in the lesson
+
+Uploaded videos play from private storage through a signed link that lasts four hours, because a player keeps asking for
+parts of the file. The Content Security Policy allows frames from YouTube (no-cookie) and Vimeo only. Other addresses stay
+links.

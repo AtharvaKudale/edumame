@@ -1,6 +1,8 @@
+import { PaperclipIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { ActionButton } from "@/components/forms/action-button";
 import { ActionForm } from "@/components/forms/action-form";
 import { FormDialog } from "@/components/forms/form-dialog";
 import { DataTable } from "@/components/shared/data-table";
@@ -10,11 +12,14 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import {
+  addAttachment,
   evaluateSubmission,
+  removeAttachment,
   saveAssignment,
   submitAssignment,
 } from "@/features/assignments/actions";
 import { assignmentFields } from "@/features/assignments/forms";
+import { DOCUMENT_TYPES } from "@/features/learning/forms";
 import { requirePermission, type Session } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
@@ -39,14 +44,21 @@ export default async function AssignmentPage({ params }: PageProps<"/assignments
     .eq("id", id)
     .maybeSingle();
   if (!assignment) notFound();
-  const [{ data: batch }, { data: subject }] = await Promise.all([
+  const [{ data: batch }, { data: subject }, attachments] = await Promise.all([
     supabase
       .from("batches")
       .select("name, courses(name)")
       .eq("id", assignment.batch_id)
       .maybeSingle(),
     supabase.from("subjects").select("name").eq("id", assignment.subject_id).maybeSingle(),
+    supabase
+      .from("assignment_attachments")
+      .select("id, title")
+      .eq("assignment_id", id)
+      .order("created_at")
+      .then(unwrap),
   ]);
+  const canManage = can(session.roles, "assignments.manage");
 
   return (
     <>
@@ -54,7 +66,7 @@ export default async function AssignmentPage({ params }: PageProps<"/assignments
         title={assignment.title}
         description={`${subject?.name ?? ""}, ${batch?.courses?.name ?? ""} ${batch?.name ?? ""}`}
         actions={
-          can(session.roles, "assignments.manage") && (
+          canManage && (
             <FormDialog
               trigger="Edit"
               variant="outline"
@@ -65,7 +77,36 @@ export default async function AssignmentPage({ params }: PageProps<"/assignments
           )
         }
       />
-      <Section title="Task">
+      <Section
+        title="Task"
+        actions={
+          canManage && (
+            <FormDialog
+              trigger="Attach file"
+              size="sm"
+              variant="outline"
+              title="Attach a file"
+              description="Students who can open the assignment can download it."
+              action={addAttachment}
+              submitLabel="Attach"
+              fields={[
+                { type: "hidden", name: "assignment_id", value: id },
+                {
+                  type: "file",
+                  name: "file",
+                  label: "File",
+                  required: true,
+                  bucket: "learning",
+                  folder: `${session.instituteId}/${id}`,
+                  accept: DOCUMENT_TYPES,
+                  maxMegabytes: 25,
+                  hint: "PDF, image, Word, PowerPoint or Excel, up to 25 MB.",
+                },
+              ]}
+            />
+          )
+        }
+      >
         <div className="space-y-4">
           {assignment.instructions && (
             <p className="max-w-prose text-sm whitespace-pre-wrap">{assignment.instructions}</p>
@@ -83,6 +124,32 @@ export default async function AssignmentPage({ params }: PageProps<"/assignments
                   ][])),
             ]}
           />
+          {attachments.length > 0 && (
+            <ul aria-label="Attached files" className="divide-y border-t text-sm">
+              {attachments.map((file) => (
+                <li key={file.id} className="flex items-center gap-3 py-2">
+                  <PaperclipIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                  <a
+                    href={`/files/attachment/${file.id}`}
+                    className="min-w-0 flex-1 break-words text-primary hover:underline"
+                  >
+                    {file.title}
+                  </a>
+                  {canManage && (
+                    <ActionButton
+                      action={removeAttachment}
+                      values={{ id: file.id }}
+                      label="Remove"
+                      confirm={{
+                        title: "Remove this file?",
+                        description: "Students can no longer open it.",
+                      }}
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </Section>
       {can(session.roles, "submissions.create") ? (

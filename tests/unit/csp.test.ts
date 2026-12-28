@@ -8,6 +8,7 @@ describe("buildContentSecurityPolicy", () => {
     expect(csp).toContain("script-src 'self' 'nonce-abc' 'strict-dynamic';");
     expect(csp).not.toContain("unsafe-eval");
     expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain("frame-src https://www.youtube-nocookie.com https://player.vimeo.com;");
   });
 
   it("allows the Supabase origin over HTTP and WebSocket", () => {

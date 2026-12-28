@@ -1,4 +1,4 @@
-import { DownloadIcon } from "lucide-react";
+import { DownloadIcon, PrinterIcon } from "lucide-react";
 import type { Metadata, Route } from "next";
 
 import { DataTable } from "@/components/shared/data-table";
@@ -8,26 +8,18 @@ import { ListToolbar, type Filter } from "@/components/shared/list-toolbar";
 import { PageHeader } from "@/components/shared/page-header";
 import { TablePagination } from "@/components/shared/table-pagination";
 import { Button } from "@/components/ui/button";
-import { getBatchOptions } from "@/features/academics/options";
-import { readReportFilters } from "@/features/reports/filters";
+import { getBatchOptions, getCourseOptions, getSubjectOptions } from "@/features/academics/options";
+import { isNumeric, showCell } from "@/features/reports/cells";
+import { readReportFilters, reportQuery } from "@/features/reports/filters";
 import { ReportCharts } from "@/features/reports/report-charts";
-import { getReport, REPORT_KEYS, type ReportColumn } from "@/features/reports/reports";
+import { getReport, REPORT_KEYS, type ReportFilter } from "@/features/reports/reports";
 import { requirePermission } from "@/lib/auth/session";
 import type { Cell } from "@/lib/csv";
-import { formatDate, formatMoney, formatMonth } from "@/lib/format";
 import { oneOf, PAGE_SIZE, pageHref, readListParams } from "@/lib/list-params";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Reports" };
-
-function showCell(value: Cell | undefined, type: ReportColumn["type"], currency: string) {
-  if (value === null || value === undefined) return "–";
-  if (type === "money") return formatMoney(value, currency);
-  if (type === "date") return formatDate(String(value));
-  if (type === "month") return formatMonth(String(value));
-  return type === "percent" ? `${value}%` : value;
-}
 
 export default async function ReportsPage({ searchParams }: PageProps<"/reports">) {
   const session = await requirePermission(
@@ -43,28 +35,28 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
   const report = getReport(key);
   const filters = readReportFilters(get, session.today);
   const supabase = await createClient();
-  const [{ rows, total }, batches] = await Promise.all([
+  const uses = (filter: ReportFilter) => report.filters.includes(filter);
+  const [{ rows, total }, courses, batches, subjects] = await Promise.all([
     report.load(supabase, { ...filters, instituteId: session.instituteId, range: [from, to] }),
-    report.usesBatch ? getBatchOptions() : [],
+    uses("course") ? getCourseOptions() : [],
+    uses("batch") ? getBatchOptions() : [],
+    uses("subject") ? getSubjectOptions() : [],
   ]);
   const toolbar: Filter[] = [];
-  if (report.usesDates) {
+  if (uses("dates")) {
     toolbar.push(
       { type: "date", name: "from", label: "From", value: filters.from },
       { type: "date", name: "to", label: "To", value: filters.to },
     );
   }
-  if (report.usesBatch) {
-    toolbar.push({
-      type: "select",
-      name: "batch",
-      label: "Batch",
-      value: filters.batch,
-      options: batches,
-    });
+  for (const [name, label, options] of [
+    ["course", "Course", courses],
+    ["batch", "Batch", batches],
+    ["subject", "Subject", subjects],
+  ] as const) {
+    if (uses(name)) toolbar.push({ type: "select", name, label, value: filters[name], options });
   }
-  const download = new URLSearchParams({ report: key, from: filters.from, to: filters.to });
-  if (filters.batch) download.set("batch", filters.batch);
+  const query = reportQuery(key, filters);
 
   return (
     <>
@@ -72,12 +64,20 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
         title="Reports"
         actions={
           total > 0 && (
-            <Button asChild variant="outline">
-              <a href={`/reports-export?${download}`}>
-                <DownloadIcon aria-hidden />
-                Download CSV
-              </a>
-            </Button>
+            <>
+              <Button asChild variant="outline">
+                <a href={`/print/reports?${query}`} target="_blank" rel="noopener">
+                  <PrinterIcon aria-hidden />
+                  Print or save as PDF
+                </a>
+              </Button>
+              <Button asChild variant="outline">
+                <a href={`/reports-export?${query}`}>
+                  <DownloadIcon aria-hidden />
+                  Download CSV
+                </a>
+              </Button>
+            </>
           )
         }
       />
@@ -90,7 +90,16 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
           href: `/reports?report=${value}` as Route,
         }))}
       />
-      <ListToolbar action="/reports" hidden={{ report: key }} filters={toolbar} />
+      <ListToolbar
+        action="/reports"
+        hidden={{ report: key }}
+        search={
+          uses("student")
+            ? { value: filters.search ?? "", label: "Student name or admission no." }
+            : undefined
+        }
+        filters={toolbar}
+      />
       <ReportCharts
         report={key}
         instituteId={session.instituteId}
@@ -105,10 +114,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
         columns={report.columns.map((column, index) => ({
           id: column.header,
           header: column.header,
-          align:
-            column.type && column.type !== "date" && column.type !== "month"
-              ? ("end" as const)
-              : ("start" as const),
+          align: isNumeric(column) ? ("end" as const) : ("start" as const),
           cell: (row: { cells: Cell[] }) =>
             showCell(row.cells[index], column.type, session.currency),
         }))}

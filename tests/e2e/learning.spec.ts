@@ -35,6 +35,16 @@ test("learning content and an assignment go from teacher to student and back", a
     });
   await teacher.getByRole("button", { name: "Upload" }).click();
   await expect(teacher.getByRole("link", { name: "Notes" })).toBeVisible();
+  await teacher.getByRole("button", { name: "Add file" }).click();
+  await dialog.getByLabel("Title").fill("Recording");
+  await dialog.getByLabel("File").setInputFiles("tests/e2e/fixtures/lesson.webm");
+  await dialog.getByRole("button", { name: "Upload" }).click();
+  await submitDialog(
+    teacher,
+    "Add link",
+    { Title: "Explanation", Address: "https://youtu.be/dQw4w9WgXcQ" },
+    "Add",
+  );
 
   await teacher.goto("/assignments");
   await teacher.getByRole("button", { name: "Add assignment" }).click();
@@ -44,6 +54,14 @@ test("learning content and an assignment go from teacher to student and back", a
   await dialog.getByRole("button", { name: "Create" }).click();
   await expect(teacher).toHaveURL(/\/assignments\/[0-9a-f-]{36}$/);
   const assignmentUrl = teacher.url();
+  await teacher.getByRole("button", { name: "Attach file" }).click();
+  await dialog.getByLabel("File").setInputFiles({
+    name: "questions.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4 questions"),
+  });
+  await dialog.getByRole("button", { name: "Attach" }).click();
+  await expect(teacher.getByRole("link", { name: "questions.pdf" })).toBeVisible();
 
   const student = await (await browser.newContext()).newPage();
   await signedIn(student, "student1");
@@ -52,12 +70,24 @@ test("learning content and an assignment go from teacher to student and back", a
   const href = await student.getByRole("link", { name: "Notes" }).getAttribute("href");
   const file = await student.request.get(href!);
   expect(await file.text()).toContain("%PDF-1.4 demo");
+  // The uploaded video loads in the page, and a YouTube link becomes a player.
+  const video = student.getByLabel("Recording");
+  await expect
+    .poll(() => video.evaluate((element: HTMLVideoElement) => element.readyState))
+    .toBeGreaterThan(0);
+  await expect(student.locator('iframe[title="Explanation"]')).toHaveAttribute(
+    "src",
+    "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+  );
   await student.getByRole("button", { name: "Mark as done" }).click();
   await expect(student.getByRole("button", { name: "Mark as not done" })).toBeVisible();
 
   await student.goto(assignmentUrl);
+  const sheet = await student.getByRole("link", { name: "questions.pdf" }).getAttribute("href");
+  expect(await (await student.request.get(sheet!)).text()).toContain("%PDF-1.4 questions");
+  await expect(student.getByRole("button", { name: "Attach file" })).toBeHidden();
   await student.getByLabel("Answer").fill("x = 4");
-  await student.getByLabel("File").setInputFiles({
+  await student.locator('input[type="file"]').setInputFiles({
     name: "work.pdf",
     mimeType: "application/pdf",
     buffer: Buffer.from("%PDF-1.4 work"),
@@ -95,4 +125,5 @@ test("learning content and an assignment go from teacher to student and back", a
   await other.goto(assignmentUrl);
   await expect(other.getByRole("heading", { name: assignmentTitle })).toBeHidden();
   expect((await other.request.get(work!)).status()).toBe(404);
+  expect((await other.request.get(sheet!)).status()).toBe(404);
 });

@@ -57,6 +57,41 @@ export const saveAssignment = defineAction(
   },
 );
 
+export const addAttachment = defineAction(
+  {
+    permission: "assignments.manage",
+    schema: z.object({
+      assignment_id: id,
+      file_path: z.string({ error: "Choose a file" }).max(300),
+      file_name: text(200),
+    }),
+  },
+  async ({ input, session, supabase }) => {
+    unwrap(
+      await supabase
+        .from("assignment_attachments")
+        .insert({
+          institute_id: session.instituteId,
+          assignment_id: input.assignment_id,
+          title: input.file_name,
+          storage_path: input.file_path,
+        })
+        .select("id"),
+    );
+    return "File attached";
+  },
+);
+
+export const removeAttachment = defineAction(
+  { permission: "assignments.manage", schema: z.object({ id }) },
+  async ({ input, supabase }) => {
+    unwrapChanged(
+      await supabase.from("assignment_attachments").delete().eq("id", input.id).select("id"),
+    );
+    return "File removed";
+  },
+);
+
 export const submitAssignment = defineAction(
   {
     permission: "submissions.create",

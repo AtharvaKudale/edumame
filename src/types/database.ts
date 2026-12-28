@@ -191,6 +191,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"assignment_attachments": {
+                  Row: {
+                    "assignment_id": string,"created_at": string,"id": string,"institute_id": string,"storage_path": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assignment_id": string,"created_at"?: string,"id"?: string,"institute_id": string,"storage_path": string,"title": string
+                  }
+                  Update: {
+                    "assignment_id"?: string,"created_at"?: string,"id"?: string,"institute_id"?: string,"storage_path"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "assignment_attachments_institute_id_assignment_id_fkey"
+      columns: ["institute_id","assignment_id"]
+isOneToOne: false
+      referencedRelation: "assignments"
+      referencedColumns: ["institute_id","id"]
+    }
+                  ]
                 },"assignment_evaluations": {
                   Row: {
                     "created_at": string,"evaluated_by": string | null,"feedback": string | null,"id": string,"institute_id": string,"marks": number,"published_at": string | null,"submission_id": string,"updated_at": string
@@ -1099,14 +1119,14 @@ isOneToOne: false
                   ]
                 },"learning_resources": {
                   Row: {
-                    "created_at": string,"id": string,"institute_id": string,"kind": string,"lesson_id": string,"storage_path": string | null,"title": string,"url": string | null
+                    "created_at": string,"id": string,"institute_id": string,"kind": string,"lesson_id": string,"mime_type": string | null,"storage_path": string | null,"title": string,"url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"institute_id": string,"kind": string,"lesson_id": string,"storage_path"?: string | null,"title": string,"url"?: string | null
+                    "created_at"?: string,"id"?: string,"institute_id": string,"kind": string,"lesson_id": string,"mime_type"?: string | null,"storage_path"?: string | null,"title": string,"url"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"institute_id"?: string,"kind"?: string,"lesson_id"?: string,"storage_path"?: string | null,"title"?: string,"url"?: string | null
+                    "created_at"?: string,"id"?: string,"institute_id"?: string,"kind"?: string,"lesson_id"?: string,"mime_type"?: string | null,"storage_path"?: string | null,"title"?: string,"url"?: string | null
                   }
                   Relationships: [
                     {
@@ -1921,22 +1941,27 @@ isOneToOne: false
 { Args: { "p_exam_id": string,"p_reason": string }; Returns: undefined
                            },
 "report_attendance":
-{ Args: { "p_batch_id"?: string,"p_from": string,"p_institute_id": string,"p_to": string }; Returns: {
+{ Args: { "p_batch_id"?: string,"p_from": string,"p_institute_id": string,"p_search"?: string,"p_subject_id"?: string,"p_to": string }; Returns: {
               "absent": number,"admission_no": string,"batch_name": string,"classes": number,"enrollment_id": string,"excused": number,"late": number,"percentage": number,"present": number,"student_name": string
             }[]
                            },
 "report_attendance_days":
-{ Args: { "p_batch_id"?: string,"p_from": string,"p_institute_id": string,"p_to": string }; Returns: {
+{ Args: { "p_batch_id"?: string,"p_from": string,"p_institute_id": string,"p_search"?: string,"p_subject_id"?: string,"p_to": string }; Returns: {
               "absent": number,"attended": number,"held_on": string
             }[]
                            },
+"report_attendance_entries":
+{ Args: { "p_batch_id"?: string,"p_from": string,"p_institute_id": string,"p_search"?: string,"p_subject_id"?: string,"p_to": string }; Returns: {
+              "admission_no": string,"batch_name": string,"held_on": string,"remarks": string,"status": string,"student_name": string,"subject_name": string
+            }[]
+                           },
 "report_collections":
-{ Args: { "p_from": string,"p_institute_id": string,"p_to": string }; Returns: {
+{ Args: { "p_batch_id"?: string,"p_course_id"?: string,"p_from": string,"p_institute_id": string,"p_to": string }; Returns: {
               "amount": number,"method": string,"month": string,"payments": number
             }[]
                            },
 "report_dues":
-{ Args: { "p_batch_id"?: string,"p_institute_id": string }; Returns: {
+{ Args: { "p_batch_id"?: string,"p_course_id"?: string,"p_institute_id": string }; Returns: {
               "adjusted": number,"admission_no": string,"balance": number,"batch_name": string,"invoice_id": string,"invoice_no": string,"next_due_on": string,"overdue": number,"paid": number,"student_name": string,"total_amount": number
             }[]
                            },
@@ -1945,9 +1970,24 @@ isOneToOne: false
               "admitted": number,"applied": number,"enquiries": number,"month": string,"source": string
             }[]
                            },
+"report_enrollments":
+{ Args: { "p_course_id"?: string,"p_from": string,"p_institute_id": string,"p_to": string }; Returns: {
+              "active": number,"batch_name": string,"capacity": number,"completed": number,"course_name": string,"joined": number,"withdrawn": number,"year_name": string
+            }[]
+                           },
 "report_exams":
-{ Args: { "p_batch_id"?: string,"p_from": string,"p_institute_id": string,"p_to": string }; Returns: {
+{ Args: { "p_batch_id"?: string,"p_from": string,"p_institute_id": string,"p_subject_id"?: string,"p_to": string }; Returns: {
               "average": number,"batch_name": string,"exam_id": string,"highest": number,"lowest": number,"max_marks": number,"passed": number,"students": number,"subject_name": string,"title": string
+            }[]
+                           },
+"report_payments":
+{ Args: { "p_batch_id"?: string,"p_course_id"?: string,"p_from": string,"p_institute_id": string,"p_search"?: string,"p_to": string }; Returns: {
+              "admission_no": string,"amount": number,"batch_name": string,"invoice_no": string,"method": string,"paid_on": string,"receipt_no": string,"reference_no": string,"status": string,"student_name": string
+            }[]
+                           },
+"report_performance":
+{ Args: { "p_batch_id"?: string,"p_from": string,"p_institute_id": string,"p_search"?: string,"p_subject_id"?: string,"p_to": string }; Returns: {
+              "admission_no": string,"average": number,"batch_name": string,"best": number,"exams": number,"latest": number,"lowest": number,"passed": number,"student_name": string,"subject_name": string
             }[]
                            },
 "request_adjustment":

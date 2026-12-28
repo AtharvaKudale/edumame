@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReceiptSnapshot } from "@/features/finance/values";
 import { requirePermission } from "@/lib/auth/session";
 import { formatDate, formatDateTime, formatMoney, humanize } from "@/lib/format";
+import { logoUrl } from "@/lib/files";
 import { isUuid } from "@/lib/list-params";
 import { createClient } from "@/lib/supabase/server";
 
@@ -22,6 +23,7 @@ export default async function ReceiptPage({ params }: PageProps<"/print/receipt/
   if (!receipt) notFound();
 
   const details = receipt.snapshot as unknown as ReceiptSnapshot;
+  const logo = logoUrl(session);
   const isVoid = receipt.payments?.status === "voided";
   const rows: [string, string][] = [
     ["Received from", `${details.student.name} (${details.student.admission_no})`],
@@ -38,6 +40,10 @@ export default async function ReceiptPage({ params }: PageProps<"/print/receipt/
     <article className="space-y-6 border border-neutral-300 p-8">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
+          {logo && (
+            // eslint-disable-next-line @next/next/no-img-element -- a private file behind a redirect
+            <img src={logo} alt="" className="mb-2 h-14 w-auto" />
+          )}
           <p className="text-lg font-semibold">{details.institute.name}</p>
           <p className="text-sm whitespace-pre-line">
             {[details.institute.address, details.institute.phone, details.institute.email]

@@ -94,6 +94,7 @@ erDiagram
   batches ||--o{ module_batches : receives
   learning_modules ||--o{ lessons : contains
   lessons ||--o{ learning_resources : has
+  assignments ||--o{ assignment_attachments : has
   lessons ||--o{ learning_progress : tracks
   enrollments ||--o{ learning_progress : makes
   batches ||--o{ assignments : receives

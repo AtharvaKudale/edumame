@@ -4,8 +4,10 @@ import { isUuid } from "@/lib/list-params";
 import { createClient } from "@/lib/supabase/server";
 
 const LINK_SECONDS = 60;
+// A player asks for more of the same link while the video runs.
+const VIDEO_LINK_SECONDS = 4 * 3600;
 
-type StoredFile = { bucket: string; path: string; name: string };
+type StoredFile = { bucket: string; path: string; name: string; type?: string | null };
 type Client = Awaited<ReturnType<typeof createClient>>;
 
 /** Finds a stored file as the user, so RLS decides whether it exists for them. */
@@ -23,12 +25,20 @@ const LOADERS: Record<string, (supabase: Client, id: string) => Promise<StoredFi
   resource: async (supabase, id) => {
     const { data } = await supabase
       .from("learning_resources")
-      .select("storage_path, title")
+      .select("storage_path, title, mime_type")
       .eq("id", id)
       .maybeSingle();
     return data?.storage_path
-      ? { bucket: "learning", path: data.storage_path, name: data.title }
+      ? { bucket: "learning", path: data.storage_path, name: data.title, type: data.mime_type }
       : null;
+  },
+  attachment: async (supabase, id) => {
+    const { data } = await supabase
+      .from("assignment_attachments")
+      .select("storage_path, title")
+      .eq("id", id)
+      .maybeSingle();
+    return data && { bucket: "learning", path: data.storage_path, name: data.title };
   },
   submission: async (supabase, id) => {
     const { data } = await supabase
@@ -51,7 +61,7 @@ const LOADERS: Record<string, (supabase: Client, id: string) => Promise<StoredFi
 };
 
 /** Sends an authorized user to a link that expires after a minute. */
-export async function GET(_request: NextRequest, context: RouteContext<"/files/[kind]/[id]">) {
+export async function GET(request: NextRequest, context: RouteContext<"/files/[kind]/[id]">) {
   const { kind, id } = await context.params;
   const load = Object.hasOwn(LOADERS, kind) ? LOADERS[kind] : undefined;
   if (!load || !isUuid(id)) return new NextResponse("Not found", { status: 404 });
@@ -60,12 +70,21 @@ export async function GET(_request: NextRequest, context: RouteContext<"/files/[
   const file = await load(supabase, id);
   if (!file) return new NextResponse("Not found", { status: 404 });
 
-  // A download, not an inline view, so an uploaded file never runs as a page.
+  // Everything is a download, so an uploaded file never runs as a page. Only a
+  // video may play inside the lesson.
+  const isPlaying = request.nextUrl.searchParams.has("play") && file.type?.startsWith("video/");
   const { data, error } = await supabase.storage
     .from(file.bucket)
-    .createSignedUrl(file.path, LINK_SECONDS, { download: file.name });
+    .createSignedUrl(
+      file.path,
+      isPlaying ? VIDEO_LINK_SECONDS : LINK_SECONDS,
+      isPlaying ? undefined : { download: file.name },
+    );
   if (error) return new NextResponse("Not found", { status: 404 });
   const response = NextResponse.redirect(data.signedUrl);
-  response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set(
+    "Cache-Control",
+    kind === "logo" ? "private, max-age=45" : "private, no-store",
+  );
   return response;
 }

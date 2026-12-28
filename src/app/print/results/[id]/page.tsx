@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { PrintHeader } from "@/components/shared/print-header";
 import { formatScore } from "@/features/exams/values";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
@@ -32,14 +33,12 @@ export default async function ResultSheetPage({ params }: PageProps<"/print/resu
 
   return (
     <article className="space-y-6 border border-neutral-300 p-8">
-      <header className="space-y-1">
-        <p className="text-lg font-semibold">{session.instituteName}</p>
-        <h1 className="text-xl font-semibold">Result sheet</h1>
+      <PrintHeader session={session} title="Result sheet">
         <p className="text-sm">
           {student.full_name} ({student.admission_no})
         </p>
         <p className="text-sm">Printed on {formatDate(session.today)}</p>
-      </header>
+      </PrintHeader>
       <table className="w-full text-left text-sm">
         <thead>
           <tr className="border-b border-neutral-400">

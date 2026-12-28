@@ -98,7 +98,8 @@ so a balance can never disagree with the transactions.
 | `learning_modules`       | course_id, subject_id, title, position, created_by                                     |                                                                               |
 | `module_batches` †       | module_id, batch_id, published_at                                                      | PK (module_id, batch_id). Content is published to chosen batches.             |
 | `lessons`                | module_id, title, body, position, status                                               |                                                                               |
-| `learning_resources`     | lesson_id, kind (file, video, link), storage_path or url                               | Check: exactly one of path and url. Links must use https.                     |
+| `learning_resources`     | lesson_id, kind (file, video, link), storage_path or url, mime_type                    | Check: exactly one of path and url. Links must use https.                     |
+| `assignment_attachments` | assignment_id, title, storage_path                                                     | Read with the assignment; written by its teacher.                             |
 | `assignments`            | batch_id, subject_id, title, instructions, due_at, max_marks, allow_late, published_at |                                                                               |
 | `assignment_submissions` | assignment_id, enrollment_id, body, storage_path, submitted_at, is_late, attempt_no    | Unique (assignment_id, enrollment_id, attempt_no). The server sets the time.  |
 | `assignment_evaluations` | submission_id, marks, feedback, evaluated_by, published_at                             | One per submission. Marks between 0 and the maximum, checked by the function. |

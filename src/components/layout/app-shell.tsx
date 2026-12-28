@@ -1,4 +1,4 @@
-import { AppSidebar } from "@/components/layout/app-sidebar";
+import { AppSidebar, type SidebarInstitute } from "@/components/layout/app-sidebar";
 import {
   NotificationCenter,
   type NotificationCenterProps,
@@ -12,6 +12,8 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 
 type AppShellProps = {
   user: ShellUser;
+  /** Shown at the top of the menu. Left out, the product name stands there. */
+  institute?: SidebarInstitute;
   /** Left out, the breadcrumbs follow the address. */
   crumbs?: readonly Crumb[];
   children: React.ReactNode;
@@ -24,6 +26,7 @@ type AppShellProps = {
 /** Frame shared by all six portals. The user's roles decide the navigation. */
 export function AppShell({
   user,
+  institute,
   crumbs,
   children,
   signOutAction,
@@ -38,7 +41,7 @@ export function AppShell({
       >
         Skip to content
       </a>
-      <AppSidebar roles={user.roles} />
+      <AppSidebar roles={user.roles} institute={institute} />
       <SidebarInset className="min-w-0">
         <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-4">
           <SidebarTrigger />

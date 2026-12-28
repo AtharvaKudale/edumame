@@ -104,7 +104,12 @@ export const saveLesson = defineAction(
 export const addFileResource = defineAction(
   {
     permission: "content.manage",
-    schema: z.object({ lesson_id: id, title: text(), file_path: text(300) }),
+    schema: z.object({
+      lesson_id: id,
+      title: text(),
+      file_path: text(300),
+      file_type: z.string().max(100).optional(),
+    }),
   },
   async ({ input, session, supabase }) => {
     unwrap(
@@ -116,6 +121,7 @@ export const addFileResource = defineAction(
           kind: "file",
           title: input.title,
           storage_path: input.file_path,
+          mime_type: input.file_type,
         })
         .select("id"),
     );

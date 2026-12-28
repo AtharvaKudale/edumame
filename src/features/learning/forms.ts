@@ -42,8 +42,8 @@ export const lessonFields = (moduleId: string, lesson: Lesson): Field[] => [
   },
 ];
 
-/** Matches the allowed types of the "learning" bucket. */
-export const LEARNING_FILE_TYPES = [
+/** Matches the allowed types of the "learning" bucket, without the video types. */
+export const DOCUMENT_TYPES = [
   "application/pdf",
   "image/png",
   "image/jpeg",
@@ -52,3 +52,5 @@ export const LEARNING_FILE_TYPES = [
   "application/vnd.openxmlformats-officedocument.presentationml.presentation",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 ] as const;
+
+export const LEARNING_FILE_TYPES = [...DOCUMENT_TYPES, "video/mp4", "video/webm"] as const;

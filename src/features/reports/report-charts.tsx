@@ -10,7 +10,10 @@ type ReportChartsProps = {
   currency: string;
   from: string;
   to: string;
+  course?: string;
   batch?: string;
+  subject?: string;
+  search?: string;
 };
 
 function byMonth<Row extends { month: string }>(rows: readonly Row[], value: (row: Row) => number) {
@@ -28,7 +31,10 @@ export async function ReportCharts({
   currency,
   from,
   to,
+  course,
   batch,
+  subject,
+  search,
 }: ReportChartsProps) {
   const supabase = await createClient();
   const period = { p_institute_id: instituteId, p_from: from, p_to: to };
@@ -43,7 +49,13 @@ export async function ReportCharts({
     );
   }
   if (report === "collections") {
-    const rows = unwrap(await supabase.rpc("report_collections", period));
+    const rows = unwrap(
+      await supabase.rpc("report_collections", {
+        ...period,
+        p_course_id: course,
+        p_batch_id: batch,
+      }),
+    );
     return (
       <TrendChart
         title="Fees collected by month"
@@ -55,7 +67,12 @@ export async function ReportCharts({
   }
   if (report === "attendance") {
     const rows = unwrap(
-      await supabase.rpc("report_attendance_days", { ...period, p_batch_id: batch }),
+      await supabase.rpc("report_attendance_days", {
+        ...period,
+        p_batch_id: batch,
+        p_subject_id: subject,
+        p_search: search,
+      }),
     );
     return (
       <TrendChart

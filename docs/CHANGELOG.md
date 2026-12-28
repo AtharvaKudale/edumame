@@ -1,6 +1,20 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.3.0 (unreleased)
+
+Completes the web features of the specification.
+
+### Added
+
+- The institute's name and logo in every portal and on printed documents.
+- Follow-ups due on the admission dashboard.
+- Files attached to assignments.
+- A player in the lesson for uploaded videos and for YouTube and Vimeo.
+- Reports: enrollments, attendance history, payments and student performance.
+- Report filters by student, subject and course, and a print version of every report that can be saved as PDF.
+- Migration `20261228170000_complete_web.sql`.
+
+## 0.2.0 (2026-12-28)
 
 Milestones 2 to 10.
 

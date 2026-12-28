@@ -54,18 +54,36 @@ function NavigationItem({ item, pathname }: { item: NavItem; pathname: string })
   );
 }
 
-export function AppSidebar({ roles }: { roles: readonly Role[] }) {
+export type SidebarInstitute = { name: string; logo?: string };
+
+type AppSidebarProps = { roles: readonly Role[]; institute?: SidebarInstitute };
+
+export function AppSidebar({ roles, institute }: AppSidebarProps) {
   const pathname = usePathname();
 
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <div className="flex h-10 items-center gap-2 overflow-hidden px-1">
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <GraduationCapIcon className="size-4" aria-hidden />
-          </span>
-          <span className="font-semibold group-data-[collapsible=icon]:hidden">
-            {siteConfig.name}
+          {institute?.logo ? (
+            // eslint-disable-next-line @next/next/no-img-element -- a private file behind a redirect
+            <img
+              src={institute.logo}
+              alt=""
+              className="size-6 shrink-0 rounded-md bg-white object-contain"
+            />
+          ) : (
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
+              <GraduationCapIcon className="size-4" aria-hidden />
+            </span>
+          )}
+          <span className="min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
+            <span className="block truncate font-semibold" title={institute?.name}>
+              {institute?.name ?? siteConfig.name}
+            </span>
+            {institute && (
+              <span className="block text-xs text-muted-foreground">{siteConfig.name}</span>
+            )}
           </span>
         </div>
       </SidebarHeader>

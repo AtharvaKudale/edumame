@@ -25,6 +25,8 @@ export function buildContentSecurityPolicy({ nonce, isDevelopment, supabaseUrl }
       ...supabaseSocket,
       ...(isDevelopment ? ["ws:"] : []),
     ],
+    // Recorded lessons play from these two hosts only. See src/features/learning/video.ts.
+    "frame-src": ["https://www.youtube-nocookie.com", "https://player.vimeo.com"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],

@@ -65,7 +65,8 @@ Also available:
 - Learning and exams: `set_lesson_done`, `batch_progress`, `save_question`, `archive_question`, `extend_exam`,
   `cancel_exam`, `reopen_results`, `get_attempt_review`.
 - Communication: `publish_announcement`, `withdraw_announcement`.
-- Reports: `report_enquiries`, `report_attendance`, `report_attendance_days`, `report_collections`, `report_dues`,
+- Reports: `report_enquiries`, `report_attendance`, `report_attendance_days`, `report_attendance_entries`,
+  `report_enrollments`, `report_collections`, `report_payments`, `report_performance`, `report_dues`,
   `report_exams`. They run as the caller, so RLS limits their rows.
 
 Reads use tables and `security_invoker` views under RLS. Reports use functions that aggregate in the database.

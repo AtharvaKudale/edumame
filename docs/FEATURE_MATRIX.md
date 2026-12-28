@@ -6,7 +6,8 @@ All 55 features from the specification. Each acceptance criterion must hold befo
 counts as Implemented: the feature needs its database rules, server logic and interface.
 
 **Now:** 54 Tested, 1 deferred. Tested means that the database rules, server logic and interface exist and that
-automated tests pass on the local stack. A feature becomes Verified when the owner has accepted it on the hosted site.
+automated tests pass on the local stack. Features 1, 8, 19, 27, 30, 31, 40, 49 and 50 were completed in version 0.3.0,
+which is not on the hosted site yet. A feature becomes Verified when the owner has accepted it on the hosted site.
 
 ## Module A: Access and institute administration
 
