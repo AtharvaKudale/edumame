@@ -140,3 +140,8 @@ the catalogue. The librarian can only look up students until the owner chooses a
 - A lecture counts when its attendance was submitted. If two teachers share a subject, the one who took it is paid.
 - PF, tax and extras are typed in, because their rules depend on the person and change by law.
 - The accountant prepares and an administrator approves. With several administrators, nobody approves their own payslip.
+
+### D22. Live classes use the institute's own meeting account
+
+A video service inside EduMame costs money every month and needs the owner's approval. So a class carries a link to Zoom,
+Google Meet, Teams or YouTube. A service with rooms inside EduMame can replace the link later without a change to the schedule.

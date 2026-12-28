@@ -30,6 +30,7 @@ import {
   UserCheckIcon,
   UserCogIcon,
   UsersIcon,
+  VideoIcon,
   WalletIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -174,6 +175,13 @@ const NAVIGATION: readonly NavGroup[] = [
         anyOf: ["content.read"],
         milestone: 7,
         href: "/learning",
+      },
+      {
+        title: "Live classes",
+        icon: VideoIcon,
+        anyOf: ["live_classes.read"],
+        milestone: 13,
+        href: "/live-classes",
       },
       {
         title: "Assignments",

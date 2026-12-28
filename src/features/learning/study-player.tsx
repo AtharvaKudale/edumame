@@ -14,9 +14,9 @@ import {
   readPlayerTime,
   trackedUrl,
 } from "@/features/learning/video";
+import { VIDEO_FRAME, VideoFrame } from "@/features/learning/video-frame";
 
 const SAVE_EVERY_SECONDS = 10;
-const PLAYER_FRAME = "aspect-video w-full max-w-3xl rounded-lg border bg-black";
 
 type StudyPlayerProps = {
   resourceId: string;
@@ -117,17 +117,12 @@ export function StudyPlayer({ resourceId, title, embed, startSeconds, notes }: S
   return (
     <div className="space-y-3">
       {embed ? (
-        <iframe
+        <VideoFrame
           ref={frame}
           // The address is set in the browser, so the load event is never missed.
           src={isMounted ? trackedUrl(embed, start) : undefined}
           onLoad={() => isMounted && setIsLoaded(true)}
           title={title}
-          loading="lazy"
-          allow="fullscreen; picture-in-picture; encrypted-media"
-          allowFullScreen
-          referrerPolicy="strict-origin-when-cross-origin"
-          className={PLAYER_FRAME}
         />
       ) : (
         <video
@@ -145,7 +140,7 @@ export function StudyPlayer({ resourceId, title, embed, startSeconds, notes }: S
             report(event.currentTarget.currentTime, event.currentTarget.duration);
             save();
           }}
-          className={PLAYER_FRAME}
+          className={VIDEO_FRAME}
         />
       )}
       {start > 0 && (

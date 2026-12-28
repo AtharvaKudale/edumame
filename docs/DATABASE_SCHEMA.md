@@ -134,6 +134,8 @@ Reconciliation:
 | `learning_progress`      | lesson_id, enrollment_id, completed_at                                                 | Unique (lesson_id, enrollment_id).                                            |
 | `video_positions`        | user_id, resource_id, position_seconds, is_finished                                    | Private to the person.                                                        |
 | `video_notes`            | user_id, resource_id, at_seconds, body                                                 | Private to the person. A note without text is a bookmark.                     |
+| `live_classes`           | batch_id, subject_id, starts_at, ends_at, join_url, recording_url                      | `join_url` is not selectable. `open_live_class` gives it.                     |
+| `live_class_joins`       | live_class_id, enrollment_id, joined_at                                                | First time that the student opened the link.                                  |
 
 ## Examinations
 

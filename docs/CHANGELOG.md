@@ -4,6 +4,9 @@
 
 - Videos in lessons continue where the student stopped, and the dashboard lists unfinished ones. Students add private notes
   and bookmarks at a time in the video. It works for uploads, YouTube and Vimeo. Migration `20261228290000_video_tools.sql`.
+- Live classes: a teacher schedules a class with a link from the institute's own Zoom, Google Meet, Teams or YouTube
+  account. Students get the link in EduMame from 10 minutes before the start until the end, joins are recorded, and the
+  recording is added later. Migration `20261228300000_live_classes.sql`.
 
 ## 0.6.0 (unreleased)
 

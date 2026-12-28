@@ -20,6 +20,7 @@ import {
 import { LEARNING_FILE_TYPES, lessonFields } from "@/features/learning/forms";
 import { StudyPlayer } from "@/features/learning/study-player";
 import { embedUrl } from "@/features/learning/video";
+import { VIDEO_FRAME, VideoFrame } from "@/features/learning/video-frame";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { isUuid } from "@/lib/list-params";
@@ -237,7 +238,6 @@ type PlayerProps = {
 
 /** Plays an uploaded video, or a YouTube or Vimeo one. Other resources open as a link. */
 function ResourcePlayer({ resource, study }: PlayerProps) {
-  const frame = "aspect-video w-full max-w-3xl rounded-lg border bg-black";
   const isUpload = resource.mime_type?.startsWith("video/");
   const embed = resource.kind === "video" && resource.url ? embedUrl(resource.url) : null;
   if (study && (isUpload || embed)) {
@@ -250,20 +250,10 @@ function ResourcePlayer({ resource, study }: PlayerProps) {
         preload="metadata"
         aria-label={resource.title}
         src={`/files/resource/${resource.id}?play`}
-        className={frame}
+        className={VIDEO_FRAME}
       />
     );
   }
   if (!embed) return null;
-  return (
-    <iframe
-      src={embed}
-      title={resource.title}
-      loading="lazy"
-      allow="fullscreen; picture-in-picture; encrypted-media"
-      allowFullScreen
-      referrerPolicy="strict-origin-when-cross-origin"
-      className={frame}
-    />
-  );
+  return <VideoFrame src={embed} title={resource.title} />;
 }

@@ -1423,6 +1423,64 @@ isOneToOne: false
       referencedColumns: ["institute_id","id"]
     }
                   ]
+                },"live_class_joins": {
+                  Row: {
+                    "enrollment_id": string,"institute_id": string,"joined_at": string,"live_class_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "enrollment_id": string,"institute_id": string,"joined_at"?: string,"live_class_id": string
+                  }
+                  Update: {
+                    "enrollment_id"?: string,"institute_id"?: string,"joined_at"?: string,"live_class_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "live_class_joins_institute_id_enrollment_id_fkey"
+      columns: ["institute_id","enrollment_id"]
+isOneToOne: false
+      referencedRelation: "enrollments"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "live_class_joins_institute_id_live_class_id_fkey"
+      columns: ["institute_id","live_class_id"]
+isOneToOne: false
+      referencedRelation: "live_classes"
+      referencedColumns: ["institute_id","id"]
+    }
+                  ]
+                },"live_classes": {
+                  Row: {
+                    "batch_id": string,"created_at": string,"created_by": string | null,"ends_at": string,"id": string,"institute_id": string,"join_url": string,"recording_url": string | null,"starts_at": string,"status": string,"subject_id": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "batch_id": string,"created_at"?: string,"created_by"?: string | null,"ends_at": string,"id"?: string,"institute_id": string,"join_url": string,"recording_url"?: string | null,"starts_at": string,"status"?: string,"subject_id": string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "batch_id"?: string,"created_at"?: string,"created_by"?: string | null,"ends_at"?: string,"id"?: string,"institute_id"?: string,"join_url"?: string,"recording_url"?: string | null,"starts_at"?: string,"status"?: string,"subject_id"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "live_classes_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "live_classes_institute_id_batch_id_fkey"
+      columns: ["institute_id","batch_id"]
+isOneToOne: false
+      referencedRelation: "batches"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "live_classes_institute_id_subject_id_fkey"
+      columns: ["institute_id","subject_id"]
+isOneToOne: false
+      referencedRelation: "subjects"
+      referencedColumns: ["institute_id","id"]
+    }
+                  ]
                 },"membership_roles": {
                   Row: {
                     "created_at": string,"granted_by": string | null,"institute_id": string,"membership_id": string,"role_key": string
@@ -2349,11 +2407,17 @@ isOneToOne: false
 "cancel_leave":
 { Args: { "p_leave_id": string }; Returns: undefined
                            },
+"cancel_live_class":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "cancel_staff_leave":
 { Args: { "p_leave_id": string }; Returns: undefined
                            },
 "change_enrollment":
 { Args: { "p_batch_id": string,"p_enrollment_id": string,"p_reason": string,"p_status": string }; Returns: undefined
+                           },
+"change_live_class":
+{ Args: { "p_ends_at": string,"p_id": string,"p_join_url"?: string,"p_starts_at": string,"p_title": string }; Returns: undefined
                            },
 "check_in":
 { Args: { "p_accuracy_m": number,"p_latitude": number,"p_longitude": number }; Returns: string
@@ -2481,6 +2545,9 @@ isOneToOne: false
                            },
 "move_application":
 { Args: { "p_application_id": string,"p_status": string }; Returns: undefined
+                           },
+"open_live_class":
+{ Args: { "p_id": string }; Returns: string
                            },
 "prepare_invitation":
 { Args: { "p_email": string,"p_full_name": string,"p_institute_id": string,"p_kind": string,"p_role_keys": (string)[],"p_target_id": string }; Returns: Json
@@ -2620,6 +2687,9 @@ isOneToOne: false
 "scan_student_card":
 { Args: { "p_batch_id": string,"p_held_on": string,"p_subject_id": string,"p_token": string }; Returns: string
                            },
+"schedule_live_class":
+{ Args: { "p_batch_id": string,"p_ends_at": string,"p_join_url": string,"p_starts_at": string,"p_subject_id": string,"p_title": string }; Returns: string
+                           },
 "set_current_year":
 { Args: { "p_year_id": string }; Returns: undefined
                            },
@@ -2628,6 +2698,9 @@ isOneToOne: false
                            },
 "set_lesson_done":
 { Args: { "p_is_done": boolean,"p_lesson_id": string }; Returns: undefined
+                           },
+"set_live_class_recording":
+{ Args: { "p_id": string,"p_url": string }; Returns: undefined
                            },
 "set_member_roles":
 { Args: { "p_membership_id": string,"p_role_keys": (string)[] }; Returns: undefined

@@ -19,6 +19,8 @@ export const PERMISSIONS = {
   "staff_attendance.manage": "Record and view attendance of staff",
   "staff_leave.decide": "View and decide leave applications of staff",
   "staff_leave.request": "Apply for own leave as staff and view own attendance",
+  "live_classes.read": "View live classes and recordings",
+  "live_classes.manage": "Schedule live classes and add recordings",
   "recruitment.manage": "Manage job openings and applicants",
   "payroll.manage": "Set pay terms, prepare payslips and record that they were paid",
   "payroll.approve": "Approve payslips and reopen approved ones",
@@ -122,6 +124,8 @@ const everyone: Grants = {
 export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   administrator: {
     ...everyone,
+    "live_classes.read": "institute",
+    "live_classes.manage": "institute",
     "recruitment.manage": "institute",
     "payroll.manage": "institute",
     "payroll.approve": "institute",
@@ -192,6 +196,7 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   // The branch comes from the staff record. Without one, a branch manager sees no student.
   branch_manager: {
     ...everyone,
+    "live_classes.read": "branch",
     "payslips.read": "own",
     "staff_leave.request": "own",
     "academics.read": "institute",
@@ -277,6 +282,8 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   },
   teacher: {
     ...everyone,
+    "live_classes.read": "assigned",
+    "live_classes.manage": "assigned",
     "payslips.read": "own",
     "staff_leave.request": "own",
     "leave.read": "assigned",
@@ -307,6 +314,7 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   },
   student: {
     ...everyone,
+    "live_classes.read": "own",
     "check_in.create": "own",
     "student_cards.read": "own",
     "certificates.read": "own",
@@ -331,6 +339,7 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   },
   parent: {
     ...everyone,
+    "live_classes.read": "linked",
     "student_cards.read": "linked",
     "certificates.read": "linked",
     "leave.read": "linked",
