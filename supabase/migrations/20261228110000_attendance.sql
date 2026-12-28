@@ -5,14 +5,14 @@ create function app.teaching_pairs(p_permission text)
 returns table (batch_id uuid, subject_id uuid)
 language sql stable security definer set search_path = '' as $$
   select t.batch_id, t.subject_id from app.teaching() t
-  where t.institute_id = any (app.granted(p_permission, 'assigned'))
+  where t.institute_id = any ((select app.granted(p_permission, 'assigned'))::uuid[])
 $$;
 
 -- Enrollments of the user or of linked children. Teachers get nothing from this one.
 create function app.family_enrollments(p_permission text)
 returns uuid[] language sql stable security definer set search_path = '' as $$
   select coalesce(array_agg(e.id), '{}') from public.enrollments e
-  where e.student_id = any (app.family_students(p_permission))
+  where e.student_id = any ((select app.family_students(p_permission))::uuid[])
 $$;
 
 create function app.is_staff(p_institute uuid)
@@ -394,10 +394,10 @@ create policy "Read sessions" on public.attendance_sessions for select to authen
       where e.id = any ((select app.family_enrollments('attendance.read'))::uuid[]))));
 create policy "Read records" on public.attendance_records for select to authenticated
   using (institute_id = any ((select app.granted('attendance.read'))::uuid[])
-    or exists (select 1 from public.attendance_sessions s where s.id = session_id
-      and ((s.batch_id, s.subject_id) in (select p.batch_id, p.subject_id from app.teaching_pairs('attendance.read') p)
-        or (s.status = 'submitted'
-          and enrollment_id = any ((select app.family_enrollments('attendance.read'))::uuid[])))));
+    or (enrollment_id = any ((select app.family_enrollments('attendance.read'))::uuid[])
+      and exists (select 1 from public.attendance_sessions s where s.id = session_id and s.status = 'submitted'))
+    or session_id in (select s.id from public.attendance_sessions s
+      where (s.batch_id, s.subject_id) in (select p.batch_id, p.subject_id from app.teaching_pairs('attendance.read') p)));
 create policy "Read corrections" on public.attendance_corrections for select to authenticated
   using (institute_id = any ((select app.granted('attendance.read'))::uuid[])
     or exists (select 1 from public.attendance_records r join public.attendance_sessions s on s.id = r.session_id
@@ -435,7 +435,7 @@ language sql stable security definer set search_path = '' as $$
   where e.institute_id = p_institute_id
     and (p_batch_id is null or b.id = p_batch_id)
     and (not p_mine or sp.user_id = (select auth.uid()))
-    and (app.has(p_institute_id, 'timetable.read') or b.id = any (app.scope_batches('timetable.read')))
+    and (app.has(p_institute_id, 'timetable.read') or b.id = any ((select app.scope_batches('timetable.read'))::uuid[]))
   order by e.weekday, e.starts_at, 3
 $$;
 
@@ -452,6 +452,17 @@ language sql stable security definer set search_path = '' as $$
     and (app.has(p_institute_id, 'attendance.record') or app.teaches(t.batch_id, t.subject_id, 'attendance.record'))
   order by t.starts_at, t.batch_name
 $$;
+
+-- The batches and subjects the signed-in teacher holds today.
+create function public.list_my_classes()
+returns table (batch_id uuid, batch_name text, course_id uuid, course_name text, subject_id uuid, subject_name text)
+language sql stable security definer set search_path = '' as $$
+  select distinct b.id, c.name || ' ' || b.name, c.id, c.name, s.id, s.name
+  from app.teaching() t join public.batches b on b.id = t.batch_id
+  join public.courses c on c.id = b.course_id join public.subjects s on s.id = t.subject_id
+  where b.status = 'active' order by 2, 6
+$$;
+grant execute on function public.list_my_classes() to authenticated;
 
 grant execute on function public.publish_timetable(uuid), public.copy_timetable(uuid, date),
   public.save_attendance(uuid, uuid, date, jsonb, uuid, boolean, text),

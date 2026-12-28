@@ -4,7 +4,7 @@
 create function app.teaching_subjects(p_permission text)
 returns uuid[] language sql stable security definer set search_path = '' as $$
   select coalesce(array_agg(distinct t.subject_id), '{}') from app.teaching() t
-  where t.institute_id = any (app.granted(p_permission, 'assigned'))
+  where t.institute_id = any ((select app.granted(p_permission, 'assigned'))::uuid[])
 $$;
 
 create table public.question_banks (
@@ -176,8 +176,8 @@ create index on public.exam_results (enrollment_id);
 create function app.staff_exams(p_permission text)
 returns uuid[] language sql stable security definer set search_path = '' as $$
   select coalesce(array_agg(x.id), '{}') from public.exams x
-  where x.institute_id = any (app.granted(p_permission))
-    or (x.subject_id = any (app.teaching_subjects(p_permission)) and (x.created_by = (select auth.uid())
+  where x.institute_id = any ((select app.granted(p_permission))::uuid[])
+    or (x.subject_id = any ((select app.teaching_subjects(p_permission))::uuid[]) and (x.created_by = (select auth.uid())
       or exists (select 1 from public.exam_batches b where b.exam_id = x.id
         and (b.batch_id, x.subject_id) in (select batch_id, subject_id from app.teaching_pairs(p_permission)))))
 $$;
@@ -186,7 +186,7 @@ create function app.staff_attempts(p_permission text)
 returns uuid[] language sql stable security definer set search_path = '' as $$
   select coalesce(array_agg(a.id), '{}') from public.exam_attempts a
   join public.exams x on x.id = a.exam_id join public.enrollments e on e.id = a.enrollment_id
-  where a.institute_id = any (app.granted(p_permission))
+  where a.institute_id = any ((select app.granted(p_permission))::uuid[])
     or (e.batch_id, x.subject_id) in (select batch_id, subject_id from app.teaching_pairs(p_permission))
 $$;
 
@@ -194,7 +194,7 @@ $$;
 create function app.controls_exam(p_exam uuid, p_permission text)
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.exams x where x.id = p_exam and (app.has(x.institute_id, p_permission)
-    or (x.id = any (app.staff_exams(p_permission)) and not exists (
+    or (x.id = any ((select app.staff_exams(p_permission))::uuid[]) and not exists (
       select 1 from public.exam_batches b where b.exam_id = x.id
         and not app.teaches(b.batch_id, x.subject_id, p_permission)))))
 $$;
@@ -202,11 +202,11 @@ $$;
 create function app.family_exams()
 returns uuid[] language sql stable security definer set search_path = '' as $$
   select coalesce(array_agg(distinct x.id), '{}') from public.exams x
-  where x.status <> 'draft' and x.institute_id = any (app.member_institutes()) and (
+  where x.status <> 'draft' and x.institute_id = any ((select app.member_institutes())::uuid[]) and (
     exists (select 1 from public.exam_batches b where b.exam_id = x.id
-      and b.batch_id = any (app.family_batches('exams.read')))
+      and b.batch_id = any ((select app.family_batches('exams.read'))::uuid[]))
     or (x.results_published_at is not null and exists (select 1 from public.exam_results r where r.exam_id = x.id
-      and r.enrollment_id = any (app.family_enrollments('results.read')))))
+      and r.enrollment_id = any ((select app.family_enrollments('results.read'))::uuid[]))))
 $$;
 
 create function app.lock_exam_parts() returns trigger
@@ -330,7 +330,7 @@ declare
 begin
   select * into b from public.question_banks where id = p_bank_id;
   if not found or not (app.has(b.institute_id, 'questions.manage')
-      or b.subject_id = any (app.teaching_subjects('questions.manage'))) then
+      or b.subject_id = any ((select app.teaching_subjects('questions.manage'))::uuid[])) then
     perform app.fail('not_found');
   end if;
   if p_kind = 'true_false' then
@@ -397,7 +397,7 @@ begin
   select q.id, b.institute_id, b.subject_id into v from public.questions q
     join public.question_banks b on b.id = q.bank_id where q.id = p_question_id;
   if not found or not (app.has(v.institute_id, 'questions.manage')
-      or v.subject_id = any (app.teaching_subjects('questions.manage'))) then
+      or v.subject_id = any ((select app.teaching_subjects('questions.manage'))::uuid[])) then
     perform app.fail('not_found');
   end if;
   if exists (select 1 from public.exam_questions eq join public.exams x on x.id = eq.exam_id
@@ -528,7 +528,7 @@ begin
   select e.id into v_enrollment from public.exam_batches b
     join public.enrollments e on e.batch_id = b.batch_id and e.status = 'active'
     join public.students s on s.id = e.student_id and s.user_id = auth.uid()
-    where b.exam_id = x.id and s.id = any (app.family_students('exams.attempt')) order by e.enrolled_on limit 1;
+    where b.exam_id = x.id and s.id = any ((select app.family_students('exams.attempt'))::uuid[]) order by e.enrolled_on limit 1;
   if v_enrollment is null then
     perform app.fail('not_found');
   end if;
@@ -566,7 +566,7 @@ declare a public.exam_attempts;
 begin
   select * into a from public.exam_attempts t where t.id = p_attempt_id
     and exists (select 1 from public.enrollments e join public.students s on s.id = e.student_id
-      where e.id = t.enrollment_id and s.user_id = auth.uid() and s.id = any (app.family_students('exams.attempt')));
+      where e.id = t.enrollment_id and s.user_id = auth.uid() and s.id = any ((select app.family_students('exams.attempt'))::uuid[]));
   if a.id is null then
     perform app.fail('not_found');
   end if;
@@ -646,7 +646,7 @@ begin
     from public.exam_answers n join public.exam_questions eq on eq.id = n.exam_question_id
     join public.exam_attempts a on a.id = n.attempt_id join public.exams x on x.id = a.exam_id
     where n.id = p_answer_id for update of a, x;
-  if not found or not v.attempt_id = any (app.staff_attempts('exams.evaluate')) then
+  if not found or not v.attempt_id = any ((select app.staff_attempts('exams.evaluate'))::uuid[]) then
     perform app.fail('not_found');
   end if;
   if v.status = 'in_progress' then

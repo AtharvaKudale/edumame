@@ -154,7 +154,7 @@ $$;
 
 create function app.has(p_institute uuid, p_permission text, p_scope text default 'institute')
 returns boolean language sql stable security definer set search_path = '' as $$
-  select coalesce(p_institute = any (app.granted(p_permission, p_scope)), false)
+  select coalesce(p_institute = any ((select app.granted(p_permission, p_scope))::uuid[]), false)
 $$;
 
 -- Raises one of the codes documented in docs/API_CONTRACTS.md.

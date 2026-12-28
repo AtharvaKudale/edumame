@@ -7,9 +7,4 @@ export const DOCUMENT_KINDS = [
   "other",
 ] as const;
 
-export const DOCUMENT_TYPES: ("application/pdf" | "image/png" | "image/jpeg" | "image/webp")[] = [
-  "application/pdf",
-  "image/png",
-  "image/jpeg",
-  "image/webp",
-];
+export const DOCUMENT_TYPES = ["application/pdf", "image/png", "image/jpeg", "image/webp"] as const;

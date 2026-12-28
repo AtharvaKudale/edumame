@@ -1,0 +1,98 @@
+import { expect, test } from "@playwright/test";
+
+import { signedIn, submitDialog, unique } from "./helpers";
+
+test("learning content and an assignment go from teacher to student and back", async ({
+  browser,
+  isMobile,
+}) => {
+  test.skip(isMobile, "One viewport is enough for the workflow");
+  const moduleTitle = unique("Algebra");
+  const assignmentTitle = unique("Worksheet");
+
+  const teacher = await (await browser.newContext()).newPage();
+  await signedIn(teacher, "teacher");
+  await teacher.goto("/learning");
+  await teacher.getByRole("button", { name: "Add module" }).click();
+  const dialog = teacher.getByRole("dialog");
+  await dialog.getByLabel("Course and subject").selectOption({ label: "Science 11: Mathematics" });
+  await dialog.getByLabel("Title").fill(moduleTitle);
+  await dialog.getByRole("button", { name: "Create" }).click();
+  await expect(teacher).toHaveURL(/\/learning\/[0-9a-f-]{36}$/);
+  const moduleUrl = teacher.url();
+  await submitDialog(teacher, "Add lesson", { Title: "Linear equations", Text: "Solve for x." });
+  await submitDialog(teacher, "Publish to a batch", { Batch: "Science 11 A" }, "Publish");
+  await teacher.getByRole("link", { name: /Linear equations/ }).click();
+  await teacher.getByRole("button", { name: "Add file" }).click();
+  await teacher.getByRole("dialog").getByLabel("Title").fill("Notes");
+  await teacher
+    .getByRole("dialog")
+    .getByLabel("File")
+    .setInputFiles({
+      name: "notes.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.4 demo"),
+    });
+  await teacher.getByRole("button", { name: "Upload" }).click();
+  await expect(teacher.getByRole("link", { name: "Notes" })).toBeVisible();
+
+  await teacher.goto("/assignments");
+  await teacher.getByRole("button", { name: "Add assignment" }).click();
+  await dialog.getByLabel("Batch and subject").selectOption({ label: "Science 11 A: Mathematics" });
+  await dialog.getByLabel("Title").fill(assignmentTitle);
+  await dialog.getByLabel("Due at").fill("2099-01-01T10:00");
+  await dialog.getByRole("button", { name: "Create" }).click();
+  await expect(teacher).toHaveURL(/\/assignments\/[0-9a-f-]{36}$/);
+  const assignmentUrl = teacher.url();
+
+  const student = await (await browser.newContext()).newPage();
+  await signedIn(student, "student1");
+  await student.goto(moduleUrl);
+  await student.getByRole("link", { name: /Linear equations/ }).click();
+  const href = await student.getByRole("link", { name: "Notes" }).getAttribute("href");
+  const file = await student.request.get(href!);
+  expect(await file.text()).toContain("%PDF-1.4 demo");
+  await student.getByRole("button", { name: "Mark as done" }).click();
+  await expect(student.getByRole("button", { name: "Mark as not done" })).toBeVisible();
+
+  await student.goto(assignmentUrl);
+  await student.getByLabel("Answer").fill("x = 4");
+  await student.getByLabel("File").setInputFiles({
+    name: "work.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4 work"),
+  });
+  await student.getByRole("button", { name: "Hand in" }).click();
+  await expect(student.getByRole("link", { name: "work.pdf" })).toBeVisible();
+
+  await teacher.reload();
+  await expect(teacher.getByRole("heading", { name: /^Work: 1 of \d+ handed in$/ })).toBeVisible();
+  const work = await teacher.getByRole("link", { name: "work.pdf" }).getAttribute("href");
+  expect(await (await teacher.request.get(work!)).text()).toContain("%PDF-1.4 work");
+  await teacher.getByRole("button", { name: "Mark", exact: true }).click();
+  await teacher
+    .getByRole("dialog")
+    .getByLabel(/^Marks/)
+    .fill("8.5");
+  await teacher
+    .getByRole("dialog")
+    .getByLabel(/^Feedback/)
+    .fill("Show the steps");
+  await teacher.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+  await expect(teacher.getByRole("dialog")).toBeHidden();
+  await teacher.goto("/learning?tab=progress");
+  const science = teacher.locator("option", { hasText: "Science 11 A" });
+  await teacher.getByLabel("Batch").selectOption(await science.getAttribute("value"));
+  await teacher.getByRole("button", { name: "Apply" }).click();
+  await expect(teacher.getByRole("row", { name: /Aarav Demo/ })).toContainText(/(\d+) of \1/);
+
+  await student.reload();
+  await expect(student.getByRole("heading", { name: "Marks: 8.5 of 10" })).toBeVisible();
+
+  // Another batch reaches neither page nor file.
+  const other = await (await browser.newContext()).newPage();
+  await signedIn(other, "teacher2");
+  await other.goto(assignmentUrl);
+  await expect(other.getByRole("heading", { name: assignmentTitle })).toBeHidden();
+  expect((await other.request.get(work!)).status()).toBe(404);
+});

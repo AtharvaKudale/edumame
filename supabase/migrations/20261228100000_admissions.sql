@@ -220,11 +220,11 @@ create function app.family_students(p_permission text)
 returns uuid[] language sql stable security definer set search_path = '' as $$
   select coalesce(array_agg(distinct x.id), '{}') from (
     select s.id from public.students s
-    where s.user_id = (select auth.uid()) and s.institute_id = any (app.granted(p_permission, 'own'))
+    where s.user_id = (select auth.uid()) and s.institute_id = any ((select app.granted(p_permission, 'own'))::uuid[])
     union all
     select sg.student_id from public.guardians g
     join public.student_guardians sg on sg.guardian_id = g.id and sg.has_portal_access
-    where g.user_id = (select auth.uid()) and g.institute_id = any (app.granted(p_permission, 'linked'))
+    where g.user_id = (select auth.uid()) and g.institute_id = any ((select app.granted(p_permission, 'linked'))::uuid[])
   ) x
 $$;
 
@@ -232,19 +232,19 @@ create or replace function app.scope_batches(p_permission text)
 returns uuid[] language sql stable security definer set search_path = '' as $$
   select coalesce(array_agg(distinct x.batch_id), '{}') from (
     select t.batch_id from app.teaching() t
-    where t.institute_id = any (app.granted(p_permission, 'assigned'))
+    where t.institute_id = any ((select app.granted(p_permission, 'assigned'))::uuid[])
     union all
     select e.batch_id from public.enrollments e
-    where e.student_id = any (app.family_students(p_permission)) and e.status <> 'withdrawn'
+    where e.student_id = any ((select app.family_students(p_permission))::uuid[]) and e.status <> 'withdrawn'
   ) x
 $$;
 
 create function app.scope_enrollments(p_permission text)
 returns uuid[] language sql stable security definer set search_path = '' as $$
   select coalesce(array_agg(distinct e.id), '{}') from public.enrollments e
-  where e.student_id = any (app.family_students(p_permission))
+  where e.student_id = any ((select app.family_students(p_permission))::uuid[])
     or e.batch_id in (select t.batch_id from app.teaching() t
-      where t.institute_id = any (app.granted(p_permission, 'assigned')))
+      where t.institute_id = any ((select app.granted(p_permission, 'assigned'))::uuid[]))
 $$;
 
 create function app.scope_students(p_permission text)
@@ -252,7 +252,7 @@ returns uuid[] language sql stable security definer set search_path = '' as $$
   select coalesce(array_agg(distinct e.student_id), '{}') || app.family_students(p_permission)
   from public.enrollments e
   where e.batch_id in (select t.batch_id from app.teaching() t
-    where t.institute_id = any (app.granted(p_permission, 'assigned')))
+    where t.institute_id = any ((select app.granted(p_permission, 'assigned'))::uuid[]))
 $$;
 
 -- ---------------------------------------------------------------------------

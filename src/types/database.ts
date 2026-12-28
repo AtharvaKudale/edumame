@@ -139,6 +139,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"announcement_batches": {
+                  Row: {
+                    "announcement_id": string,"batch_id": string,"institute_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "announcement_id": string,"batch_id": string,"institute_id": string
+                  }
+                  Update: {
+                    "announcement_id"?: string,"batch_id"?: string,"institute_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "announcement_batches_institute_id_announcement_id_fkey"
+      columns: ["institute_id","announcement_id"]
+isOneToOne: false
+      referencedRelation: "announcements"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "announcement_batches_institute_id_batch_id_fkey"
+      columns: ["institute_id","batch_id"]
+isOneToOne: false
+      referencedRelation: "batches"
+      referencedColumns: ["institute_id","id"]
+    }
+                  ]
+                },"announcements": {
+                  Row: {
+                    "audience_roles": (string)[],"body": string,"created_at": string,"created_by": string | null,"expires_on": string | null,"id": string,"institute_id": string,"title": string,"updated_at": string,"withdrawn_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "audience_roles"?: (string)[],"body": string,"created_at"?: string,"created_by"?: string | null,"expires_on"?: string | null,"id"?: string,"institute_id": string,"title": string,"updated_at"?: string,"withdrawn_at"?: string | null
+                  }
+                  Update: {
+                    "audience_roles"?: (string)[],"body"?: string,"created_at"?: string,"created_by"?: string | null,"expires_on"?: string | null,"id"?: string,"institute_id"?: string,"title"?: string,"updated_at"?: string,"withdrawn_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "announcements_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "announcements_institute_id_fkey"
+      columns: ["institute_id"]
+isOneToOne: false
+      referencedRelation: "institutes"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"assignment_evaluations": {
                   Row: {
                     "created_at": string,"evaluated_by": string | null,"feedback": string | null,"id": string,"institute_id": string,"marks": number,"published_at": string | null,"submission_id": string,"updated_at": string
@@ -1155,6 +1207,52 @@ isOneToOne: false
       referencedColumns: ["id","course_id"]
     }
                   ]
+                },"notification_preferences": {
+                  Row: {
+                    "is_enabled": boolean,"kind": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "is_enabled": boolean,"kind": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "is_enabled"?: boolean,"kind"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_preferences_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notifications": {
+                  Row: {
+                    "body": string | null,"created_at": string,"dedupe_key": string,"id": string,"institute_id": string,"kind": string,"link": string | null,"read_at": string | null,"title": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string | null,"created_at"?: string,"dedupe_key": string,"id"?: string,"institute_id": string,"kind": string,"link"?: string | null,"read_at"?: string | null,"title": string,"user_id": string
+                  }
+                  Update: {
+                    "body"?: string | null,"created_at"?: string,"dedupe_key"?: string,"id"?: string,"institute_id"?: string,"kind"?: string,"link"?: string | null,"read_at"?: string | null,"title"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_institute_id_fkey"
+      columns: ["institute_id"]
+isOneToOne: false
+      referencedRelation: "institutes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"number_sequences": {
                   Row: {
                     "institute_id": string,"kind": string,"next_value": number,"period": string
@@ -1754,6 +1852,11 @@ isOneToOne: false
 "get_attempt_review":
 { Args: { "p_attempt_id": string }; Returns: Json
                            },
+"get_fee_totals":
+{ Args: { "p_institute_id": string }; Returns: {
+              "collected_this_month": number,"outstanding": number,"overdue": number
+            }[]
+                           },
 "get_my_context":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -1778,6 +1881,11 @@ isOneToOne: false
               "assignment_id": string,"batch_id": string,"ends_on": string,"full_name": string,"staff_id": string,"starts_on": string,"subject_id": string,"subject_name": string
             }[]
                            },
+"list_my_classes":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "batch_id": string,"batch_name": string,"course_id": string,"course_name": string,"subject_id": string,"subject_name": string
+            }[]
+                           },
 "list_teachers":
 { Args: { "p_institute_id": string }; Returns: {
               "employee_no": string,"full_name": string,"staff_id": string
@@ -1794,6 +1902,9 @@ isOneToOne: false
 "prepare_invitation":
 { Args: { "p_email": string,"p_full_name": string,"p_institute_id": string,"p_kind": string,"p_role_keys": (string)[],"p_target_id": string }; Returns: Json
                            },
+"publish_announcement":
+{ Args: { "p_batch_ids": (string)[],"p_body": string,"p_expires_on": string,"p_institute_id": string,"p_roles": (string)[],"p_title": string }; Returns: string
+                           },
 "publish_exam":
 { Args: { "p_exam_id": string }; Returns: undefined
                            },
@@ -1808,6 +1919,36 @@ isOneToOne: false
                            },
 "reopen_results":
 { Args: { "p_exam_id": string,"p_reason": string }; Returns: undefined
+                           },
+"report_attendance":
+{ Args: { "p_batch_id"?: string,"p_from": string,"p_institute_id": string,"p_to": string }; Returns: {
+              "absent": number,"admission_no": string,"batch_name": string,"classes": number,"enrollment_id": string,"excused": number,"late": number,"percentage": number,"present": number,"student_name": string
+            }[]
+                           },
+"report_attendance_days":
+{ Args: { "p_batch_id"?: string,"p_from": string,"p_institute_id": string,"p_to": string }; Returns: {
+              "absent": number,"attended": number,"held_on": string
+            }[]
+                           },
+"report_collections":
+{ Args: { "p_from": string,"p_institute_id": string,"p_to": string }; Returns: {
+              "amount": number,"method": string,"month": string,"payments": number
+            }[]
+                           },
+"report_dues":
+{ Args: { "p_batch_id"?: string,"p_institute_id": string }; Returns: {
+              "adjusted": number,"admission_no": string,"balance": number,"batch_name": string,"invoice_id": string,"invoice_no": string,"next_due_on": string,"overdue": number,"paid": number,"student_name": string,"total_amount": number
+            }[]
+                           },
+"report_enquiries":
+{ Args: { "p_from": string,"p_institute_id": string,"p_to": string }; Returns: {
+              "admitted": number,"applied": number,"enquiries": number,"month": string,"source": string
+            }[]
+                           },
+"report_exams":
+{ Args: { "p_batch_id"?: string,"p_from": string,"p_institute_id": string,"p_to": string }; Returns: {
+              "average": number,"batch_name": string,"exam_id": string,"highest": number,"lowest": number,"max_marks": number,"passed": number,"students": number,"subject_name": string,"title": string
+            }[]
                            },
 "request_adjustment":
 { Args: { "p_amount": number,"p_invoice_id": string,"p_kind": string,"p_reason": string }; Returns: string
@@ -1853,6 +1994,9 @@ isOneToOne: false
                            },
 "void_payment":
 { Args: { "p_payment_id": string,"p_reason": string }; Returns: undefined
+                           },
+"withdraw_announcement":
+{ Args: { "p_announcement_id": string }; Returns: undefined
                            }
           }
           Enums: {

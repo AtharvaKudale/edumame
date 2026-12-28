@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { FamilyAttendance } from "@/features/attendance/family-attendance";
+import { getClassOptions } from "@/features/academics/options";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { formatDate, formatTime } from "@/lib/format";
@@ -36,7 +37,7 @@ export default async function AttendancePage({ searchParams }: PageProps<"/atten
   const requested = get("date");
   const date = isIsoDate(requested) && requested <= session.today ? requested : session.today;
   const supabase = await createClient();
-  const [classes, extra, batches, holidays] = await Promise.all([
+  const [classes, extra, holidays] = await Promise.all([
     supabase
       .rpc("list_attendance_classes", { p_institute_id: session.instituteId, p_on: date })
       .then(unwrap),
@@ -47,12 +48,6 @@ export default async function AttendancePage({ searchParams }: PageProps<"/atten
       .is("timetable_entry_id", null)
       .then(unwrap),
     supabase
-      .from("batches")
-      .select("id, name, courses(name, course_subjects(subjects(id, name)))")
-      .eq("status", "active")
-      .order("name")
-      .then(unwrap),
-    supabase
       .from("academic_events")
       .select("title")
       .eq("kind", "holiday")
@@ -60,24 +55,7 @@ export default async function AttendancePage({ searchParams }: PageProps<"/atten
       .gte("ends_on", date)
       .then(unwrap),
   ]);
-  const taught = session.roles.includes("administrator")
-    ? null
-    : new Set(
-        unwrap(
-          await supabase
-            .from("teacher_assignments")
-            .select("batch_id, subject_id")
-            .or(`ends_on.is.null,ends_on.gte.${session.today}`),
-        ).map((row) => `${row.batch_id}|${row.subject_id}`),
-      );
-  const pairs = batches.flatMap((batch) =>
-    (batch.courses?.course_subjects ?? []).flatMap(({ subjects }) => {
-      const value = `${batch.id}|${subjects?.id}`;
-      return subjects && (!taught || taught.has(value))
-        ? [{ value, label: `${batch.courses?.name} ${batch.name}: ${subjects.name}` }]
-        : [];
-    }),
-  );
+  const pairs = await getClassOptions(session.roles.includes("administrator"));
 
   const rows = [
     ...classes.map((row) => ({

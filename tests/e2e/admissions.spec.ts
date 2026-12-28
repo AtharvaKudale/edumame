@@ -75,7 +75,7 @@ test("students and parents see only their own records", async ({ page }) => {
 test("an administrator of another institute sees nothing here", async ({ page }) => {
   await signedIn(page, "other-admin");
   await page.goto("/students");
-  await expect(page.getByText("No students found")).toBeVisible();
+  await expect(page.locator("#content").getByText("No students found")).toBeVisible();
   await page.goto("/audit-log");
   await expect(page.getByText("Demo Institute")).toHaveCount(0);
 });

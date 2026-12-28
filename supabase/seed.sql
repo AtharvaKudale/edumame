@@ -32,7 +32,7 @@ declare
   t uuid; t2 uuid; u uuid; s uuid; g uuid;
   y0 int := extract(year from now() - interval '3 months')::int;
   names text[] := array['Aarav Demo', 'Diya Demo', 'Kabir Demo', 'Meera Demo', 'Rohan Demo', 'Sara Demo'];
-  n int;
+  n int; bank uuid; q uuid; q2 uuid; o uuid; x uuid; a uuid;
 begin
   perform pg_temp.person('admin@example.test', 'Asha Admin');
   i := app.bootstrap_institute('Demo Institute', 'demo', 'admin@example.test');
@@ -95,4 +95,29 @@ begin
       update guardians set user_id = u where id = g;
     end if;
   end loop;
+
+  -- An exam that is closed and waits for marking.
+  insert into question_banks (institute_id, subject_id, name) values (i, m, 'Demo bank') returning id into bank;
+  insert into questions (institute_id, bank_id, kind, prompt, topic, default_marks)
+    values (i, bank, 'single', 'What is 7 times 8?', 'Arithmetic', 2) returning id into q;
+  insert into question_options (institute_id, question_id, body, position)
+    values (i, q, '54', 1), (i, q, '64', 3);
+  insert into question_options (institute_id, question_id, body, position) values (i, q, '56', 2) returning id into o;
+  insert into question_answer_keys (institute_id, question_id, correct_option_ids) values (i, q, array[o]);
+  insert into questions (institute_id, bank_id, kind, prompt, topic, default_marks)
+    values (i, bank, 'short', 'Explain what a prime number is.', 'Numbers', 3) returning id into q2;
+  insert into question_answer_keys (institute_id, question_id, model_answer)
+    values (i, q2, 'A whole number above 1 with no divisors except 1 and itself.');
+  insert into exams (institute_id, subject_id, title, opens_at, closes_at, duration_minutes, pass_marks)
+    values (i, m, 'Demo quiz', now() - interval '3 days', now() - interval '2 days', 30, 2) returning id into x;
+  insert into exam_batches (institute_id, exam_id, batch_id) values (i, x, b);
+  insert into exam_questions (institute_id, exam_id, question_id, position, marks) values (i, x, q, 1, 2), (i, x, q2, 2, 3);
+  update exams set status = 'published' where id = x;
+  insert into exam_attempts (institute_id, exam_id, enrollment_id, attempt_no, started_at, expires_at)
+    select i, x, en.id, 1, now() - interval '3 days', now() - interval '3 days' + interval '30 minutes'
+    from enrollments en join students st on st.id = en.student_id where st.full_name = 'Aarav Demo' returning id into a;
+  insert into exam_answers (institute_id, attempt_id, exam_question_id, selected_option_ids, answer_text)
+    select i, a, eq.id, case when eq.question_id = q then array[o] else '{}' end,
+      case when eq.question_id = q2 then 'It has only two divisors.' end from exam_questions eq where eq.exam_id = x;
+  perform app.close_attempt(a);
 end $$;

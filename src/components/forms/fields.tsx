@@ -42,7 +42,19 @@ export type Field =
     })
   | (Shared & { type: "checkbox"; defaultChecked?: boolean })
   | (Shared & { type: "checkboxes"; options: readonly Option[]; defaultValues?: readonly string[] })
-  | (Shared & { type: "file"; accept: string });
+  | (Shared & { type: "file" } & UploadTarget);
+
+/**
+ * The browser sends the file straight to Supabase Storage, where the bucket's
+ * policies and limits apply. The action receives name_path, name_type,
+ * name_size and name_name instead of the file.
+ */
+export type UploadTarget = {
+  bucket: "institute-assets" | "student-documents" | "learning" | "submissions";
+  folder: string;
+  accept: readonly string[];
+  maxMegabytes: number;
+};
 
 export function FormField({ field, error }: { field: Field; error?: string }) {
   const id = useId();
@@ -131,7 +143,7 @@ export function FormField({ field, error }: { field: Field; error?: string }) {
           ))}
         </NativeSelect>
       ) : field.type === "file" ? (
-        <Input {...shared} type="file" accept={field.accept} />
+        <Input {...shared} type="file" accept={field.accept.join(",")} />
       ) : (
         <Input
           {...shared}

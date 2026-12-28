@@ -52,8 +52,20 @@ const NAVIGATION: readonly NavGroup[] = [
         milestone: 2,
         href: "/dashboard",
       },
-      { title: "Announcements", icon: MegaphoneIcon, anyOf: ["announcements.read"], milestone: 9 },
-      { title: "Notifications", icon: BellIcon, anyOf: ["notifications.read"], milestone: 9 },
+      {
+        title: "Announcements",
+        icon: MegaphoneIcon,
+        anyOf: ["announcements.read"],
+        milestone: 9,
+        href: "/announcements",
+      },
+      {
+        title: "Notifications",
+        icon: BellIcon,
+        anyOf: ["notifications.read"],
+        milestone: 9,
+        href: "/notifications",
+      },
     ],
   },
   {
@@ -125,10 +137,41 @@ const NAVIGATION: readonly NavGroup[] = [
   {
     title: "Learning",
     items: [
-      { title: "Learning content", icon: BookOpenIcon, anyOf: ["content.read"], milestone: 7 },
-      { title: "Assignments", icon: FileTextIcon, anyOf: ["assignments.read"], milestone: 7 },
-      { title: "Examinations", icon: FileQuestionIcon, anyOf: ["exams.read"], milestone: 8 },
-      { title: "Results", icon: TrophyIcon, anyOf: ["results.read"], milestone: 8 },
+      {
+        title: "Learning content",
+        icon: BookOpenIcon,
+        anyOf: ["content.read"],
+        milestone: 7,
+        href: "/learning",
+      },
+      {
+        title: "Assignments",
+        icon: FileTextIcon,
+        anyOf: ["assignments.read"],
+        milestone: 7,
+        href: "/assignments",
+      },
+      {
+        title: "Examinations",
+        icon: FileQuestionIcon,
+        anyOf: ["exams.read"],
+        milestone: 8,
+        href: "/exams",
+      },
+      {
+        title: "Question bank",
+        icon: LibraryIcon,
+        anyOf: ["questions.manage"],
+        milestone: 8,
+        href: "/question-banks",
+      },
+      {
+        title: "Results",
+        icon: TrophyIcon,
+        anyOf: ["results.read"],
+        milestone: 8,
+        href: "/results",
+      },
     ],
   },
   {
@@ -158,6 +201,7 @@ const NAVIGATION: readonly NavGroup[] = [
         icon: ChartColumnIcon,
         anyOf: ["reports.admissions", "reports.attendance", "reports.finance", "reports.academics"],
         milestone: 10,
+        href: "/reports",
       },
       { title: "Staff", icon: UsersIcon, anyOf: ["staff.read"], milestone: 2, href: "/staff" },
       {

@@ -51,3 +51,42 @@ export async function getBatchOptions({ courseId, yearId }: BatchFilter = {}): P
     label: `${courses?.name ?? ""} ${name} (${academic_years?.name ?? ""})`.trim(),
   }));
 }
+
+/** Batch and subject pairs as "batch id|subject id": every pair, or only the teacher's own. */
+export async function getClassOptions(isEverything: boolean): Promise<Option[]> {
+  const supabase = await createClient();
+  if (!isEverything) {
+    return unwrap(await supabase.rpc("list_my_classes")).map((row) => ({
+      value: `${row.batch_id}|${row.subject_id}`,
+      label: `${row.batch_name}: ${row.subject_name}`,
+    }));
+  }
+  const batches = unwrap(
+    await supabase
+      .from("batches")
+      .select("id, name, courses(name, course_subjects(subjects(id, name)))")
+      .eq("status", "active")
+      .order("name"),
+  );
+  return batches.flatMap((batch) =>
+    (batch.courses?.course_subjects ?? []).flatMap(({ subjects }) =>
+      subjects
+        ? [
+            {
+              value: `${batch.id}|${subjects.id}`,
+              label: `${batch.courses?.name} ${batch.name}: ${subjects.name}`,
+            },
+          ]
+        : [],
+    ),
+  );
+}
+
+/** Subjects the user may set questions and exams for. */
+export async function getTaughtSubjectOptions(isEverything: boolean): Promise<Option[]> {
+  if (isEverything) return getSubjectOptions();
+  const supabase = await createClient();
+  const rows = unwrap(await supabase.rpc("list_my_classes"));
+  const subjects = new Map(rows.map((row) => [row.subject_id, row.subject_name]));
+  return [...subjects].map(([value, label]) => ({ value, label }));
+}

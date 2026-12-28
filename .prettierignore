@@ -8,3 +8,8 @@ next-env.d.ts
 src/components/ui
 src/types/database.ts
 supabase/.temp
+
+# Installed by `npx skills add`
+.agents
+.claude
+skills-lock.json

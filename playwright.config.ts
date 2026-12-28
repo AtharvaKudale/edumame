@@ -7,6 +7,9 @@ const port = 3100;
 // one that `npx playwright install chromium` downloads.
 export default defineConfig({
   testDir: "tests/e2e",
+  // One workflow drives several signed-in people, each with a browser window.
+  timeout: 60_000,
+  workers: process.env.CI ? 2 : 4,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {

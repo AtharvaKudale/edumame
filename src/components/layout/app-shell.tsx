@@ -1,5 +1,8 @@
 import { AppSidebar } from "@/components/layout/app-sidebar";
-import { NotificationCenter } from "@/components/layout/notification-center";
+import {
+  NotificationCenter,
+  type NotificationCenterProps,
+} from "@/components/layout/notification-center";
 import { PageBreadcrumbs, type Crumb } from "@/components/layout/page-breadcrumbs";
 import { PathBreadcrumbs } from "@/components/layout/path-breadcrumbs";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -13,6 +16,7 @@ type AppShellProps = {
   crumbs?: readonly Crumb[];
   children: React.ReactNode;
   signOutAction?: () => Promise<void>;
+  notifications?: NotificationCenterProps;
   /** Taken from the sidebar_state cookie, so the first paint matches. */
   defaultSidebarOpen?: boolean;
 };
@@ -23,6 +27,7 @@ export function AppShell({
   crumbs,
   children,
   signOutAction,
+  notifications,
   defaultSidebarOpen = true,
 }: AppShellProps) {
   return (
@@ -41,7 +46,7 @@ export function AppShell({
           <div className="min-w-0 flex-1">
             {crumbs ? <PageBreadcrumbs crumbs={crumbs} /> : <PathBreadcrumbs roles={user.roles} />}
           </div>
-          <NotificationCenter />
+          <NotificationCenter {...notifications} />
           <ThemeToggle />
           <UserMenu user={user} signOutAction={signOutAction} />
         </header>

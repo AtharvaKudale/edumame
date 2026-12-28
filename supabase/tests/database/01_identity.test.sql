@@ -16,7 +16,7 @@ select is((select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.
   'every security definer function pins its search_path');
 select is((select count(*)::int from information_schema.tables t
   where table_schema = 'public' and table_type = 'BASE TABLE'
-    and table_name not in ('institutes', 'profiles', 'roles', 'permissions', 'role_permissions')
+    and table_name not in ('institutes', 'profiles', 'notification_preferences', 'roles', 'permissions', 'role_permissions')
     and not exists (select 1 from information_schema.columns c where c.table_schema = 'public'
       and c.table_name = t.table_name and c.column_name = 'institute_id')), 0,
   'every tenant table carries institute_id');

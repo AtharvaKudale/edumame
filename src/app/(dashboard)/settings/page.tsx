@@ -76,6 +76,14 @@ export default async function SettingsPage() {
         />
       </Section>
       <Section title="Logo">
+        {session.logoPath && (
+          // eslint-disable-next-line @next/next/no-img-element -- a private file behind a redirect
+          <img
+            src={`/files/logo/${session.instituteId}`}
+            alt="Current logo"
+            className="mb-4 h-16 w-auto"
+          />
+        )}
         <ActionForm
           action={uploadLogo}
           submitLabel="Upload logo"
@@ -85,7 +93,10 @@ export default async function SettingsPage() {
               name: "logo",
               label: "Image",
               required: true,
-              accept: "image/png,image/jpeg,image/webp",
+              bucket: "institute-assets",
+              folder: `${session.instituteId}/logo`,
+              accept: ["image/png", "image/jpeg", "image/webp"],
+              maxMegabytes: 1,
               hint: "PNG, JPEG or WebP, up to 1 MB.",
             },
           ]}

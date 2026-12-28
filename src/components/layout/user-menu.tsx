@@ -25,7 +25,12 @@ export function UserMenu({ user, signOutAction }: UserMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="rounded-full" aria-label="Account menu">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="rounded-full"
+          aria-label={`${getInitials(user.name)}, account menu`}
+        >
           <Avatar className="size-7">
             <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
           </Avatar>

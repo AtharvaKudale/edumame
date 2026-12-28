@@ -5,12 +5,12 @@ create function app.teaching_course_subjects(p_permission text)
 returns table (course_id uuid, subject_id uuid)
 language sql stable security definer set search_path = '' as $$
   select distinct b.course_id, t.subject_id from app.teaching() t join public.batches b on b.id = t.batch_id
-  where t.institute_id = any (app.granted(p_permission, 'assigned'))
+  where t.institute_id = any ((select app.granted(p_permission, 'assigned'))::uuid[])
 $$;
 create function app.family_batches(p_permission text)
 returns uuid[] language sql stable security definer set search_path = '' as $$
   select coalesce(array_agg(distinct e.batch_id), '{}') from public.enrollments e
-  where e.student_id = any (app.family_students(p_permission)) and e.status <> 'withdrawn'
+  where e.student_id = any ((select app.family_students(p_permission))::uuid[]) and e.status <> 'withdrawn'
 $$;
 
 create table public.learning_modules (
@@ -93,19 +93,19 @@ create index on public.learning_progress (enrollment_id);
 create function app.staff_modules(p_permission text)
 returns uuid[] language sql stable security definer set search_path = '' as $$
   select coalesce(array_agg(m.id), '{}') from public.learning_modules m
-  where m.institute_id = any (app.granted(p_permission))
+  where m.institute_id = any ((select app.granted(p_permission))::uuid[])
     or (m.course_id, m.subject_id) in (select course_id, subject_id from app.teaching_course_subjects(p_permission))
 $$;
 create function app.family_modules(p_permission text)
 returns uuid[] language sql stable security definer set search_path = '' as $$
   select coalesce(array_agg(distinct mb.module_id), '{}') from public.module_batches mb
   join public.learning_modules m on m.id = mb.module_id and m.archived_at is null
-  where mb.batch_id = any (app.family_batches(p_permission))
+  where mb.batch_id = any ((select app.family_batches(p_permission))::uuid[])
 $$;
 -- Lets policies on children ask about a parent without recursion.
 create function app.staff_lessons(p_permission text)
 returns uuid[] language sql stable security definer set search_path = '' as $$
-  select coalesce(array_agg(l.id), '{}') from public.lessons l where l.module_id = any (app.staff_modules(p_permission))
+  select coalesce(array_agg(l.id), '{}') from public.lessons l where l.module_id = any ((select app.staff_modules(p_permission))::uuid[])
 $$;
 
 select app.setup_table('learning_modules', true);
@@ -175,7 +175,7 @@ begin
   join public.enrollments e on e.batch_id = mb.batch_id and e.status = 'active'
   join public.students s on s.id = e.student_id and s.user_id = auth.uid()
   where l.id = p_lesson_id and l.status = 'published'
-    and l.module_id = any (app.family_modules('content.read')) limit 1;
+    and l.module_id = any ((select app.family_modules('content.read'))::uuid[]) limit 1;
   if not found then
     perform app.fail('not_found');
   end if;
@@ -201,7 +201,7 @@ language sql stable security definer set search_path = '' as $$
   left join public.learning_progress p on p.lesson_id = l.id and p.enrollment_id = e.id
   where mb.batch_id = p_batch_id
     and (app.has(mb.institute_id, 'progress.read') or app.teaches(mb.batch_id, m.subject_id, 'progress.read')
-      or e.id = any (app.family_enrollments('progress.read')))
+      or e.id = any ((select app.family_enrollments('progress.read'))::uuid[]))
   group by e.id, st.full_name, s.id, s.name order by st.full_name, s.name
 $$;
 
@@ -286,7 +286,7 @@ returns uuid language sql stable security definer set search_path = '' as $$
   join public.enrollments e on e.batch_id = a.batch_id and e.status = 'active'
   where a.id = p_assignment and a.published_at is not null
     and e.student_id in (select s.id from public.students s where s.user_id = (select auth.uid()))
-    and e.student_id = any (app.family_students('submissions.create')) limit 1
+    and e.student_id = any ((select app.family_students('submissions.create'))::uuid[]) limit 1
 $$;
 
 create function public.submit_assignment(p_assignment_id uuid, p_body text, p_storage_path text, p_file_name text)

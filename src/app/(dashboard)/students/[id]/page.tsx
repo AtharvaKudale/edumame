@@ -128,7 +128,9 @@ export default async function StudentPage({ params }: PageProps<"/students/[id]"
       {can(session.roles, "guardians.read") && (
         <Guardians studentId={id} canManage={can(session.roles, "guardians.manage")} />
       )}
-      {can(session.roles, "student_documents.read") && <Documents studentId={id} />}
+      {can(session.roles, "student_documents.read") && (
+        <Documents studentId={id} instituteId={session.instituteId} />
+      )}
     </>
   );
 }
@@ -413,7 +415,7 @@ async function Guardians({ studentId, canManage }: PartProps) {
   );
 }
 
-async function Documents({ studentId }: { studentId: string }) {
+async function Documents({ studentId, instituteId }: { studentId: string; instituteId: string }) {
   const supabase = await createClient();
   const documents = unwrap(
     await supabase
@@ -448,7 +450,10 @@ async function Documents({ studentId }: { studentId: string }) {
               name: "file",
               label: "File",
               required: true,
-              accept: DOCUMENT_TYPES.join(","),
+              bucket: "student-documents",
+              folder: `${instituteId}/${studentId}`,
+              accept: DOCUMENT_TYPES,
+              maxMegabytes: 10,
               hint: "PDF or image, up to 10 MB.",
             },
           ]}

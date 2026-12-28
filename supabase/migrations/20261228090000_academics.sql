@@ -135,7 +135,7 @@ language sql stable security definer set search_path = '' as $$
   join public.teacher_assignments a on a.staff_id = s.id
   where s.user_id = (select auth.uid())
     and s.employment_status = 'active'
-    and s.institute_id = any (app.member_institutes())
+    and s.institute_id = any ((select app.member_institutes())::uuid[])
     and app.today(a.institute_id) >= a.starts_on
     and (a.ends_on is null or app.today(a.institute_id) <= a.ends_on)
 $$;
@@ -144,20 +144,20 @@ create function app.teaches(p_batch uuid, p_subject uuid, p_permission text)
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from app.teaching() t
     where t.batch_id = p_batch and (p_subject is null or t.subject_id = p_subject)
-      and t.institute_id = any (app.granted(p_permission, 'assigned')))
+      and t.institute_id = any ((select app.granted(p_permission, 'assigned'))::uuid[]))
 $$;
 
 -- Batches reached without the institute scope. Milestone 4 adds students and parents.
 create function app.scope_batches(p_permission text)
 returns uuid[] language sql stable security definer set search_path = '' as $$
   select coalesce(array_agg(distinct t.batch_id), '{}') from app.teaching() t
-  where t.institute_id = any (app.granted(p_permission, 'assigned'))
+  where t.institute_id = any ((select app.granted(p_permission, 'assigned'))::uuid[])
 $$;
 
 create function app.scope_courses(p_permission text)
 returns uuid[] language sql stable security definer set search_path = '' as $$
   select coalesce(array_agg(distinct b.course_id), '{}') from public.batches b
-  where b.id = any (app.scope_batches(p_permission))
+  where b.id = any ((select app.scope_batches(p_permission))::uuid[])
 $$;
 
 -- ---------------------------------------------------------------------------
@@ -269,7 +269,7 @@ language sql stable security definer set search_path = '' as $$
   join public.profiles p on p.id = s.user_id
   join public.subjects sb on sb.id = a.subject_id
   where a.batch_id = any (p_batch_ids)
-    and (app.has(a.institute_id, 'batches.read') or a.batch_id = any (app.scope_batches('batches.read')))
+    and (app.has(a.institute_id, 'batches.read') or a.batch_id = any ((select app.scope_batches('batches.read'))::uuid[]))
   order by sb.name, p.full_name
 $$;
 

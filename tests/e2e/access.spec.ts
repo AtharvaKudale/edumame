@@ -18,7 +18,7 @@ test("sign-in returns to the requested page and sign-out ends the session", asyn
   await page.getByLabel("Password").fill("Demo-pass-2026");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/batches\?page=1$/);
-  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("button", { name: /account menu/i }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/batches");

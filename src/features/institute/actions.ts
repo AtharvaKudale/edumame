@@ -3,7 +3,7 @@
 import { z } from "zod";
 
 import { defineAction } from "@/lib/actions/define-action";
-import { unwrap, unwrapChanged } from "@/lib/errors";
+import { ActionError, unwrapChanged } from "@/lib/errors";
 import {
   integer,
   optionalEmail,
@@ -47,24 +47,16 @@ export const saveInstitute = defineAction(
 export const uploadLogo = defineAction(
   {
     permission: "institute.manage",
-    schema: z.object({
-      logo: z
-        .file({ error: "Choose an image" })
-        .max(1_048_576, "Use an image under 1 MB")
-        .mime(["image/png", "image/jpeg", "image/webp"], "Use a PNG, JPEG or WebP image"),
-    }),
+    schema: z.object({ logo_path: text(300) }),
   },
   async ({ input, session, supabase }) => {
-    const path = `${session.instituteId}/logo/${crypto.randomUUID()}`;
-    unwrap(
-      await supabase.storage
-        .from("institute-assets")
-        .upload(path, input.logo, { contentType: input.logo.type }),
-    );
+    if (!input.logo_path.startsWith(`${session.instituteId}/logo/`)) {
+      throw new ActionError("Choose an image");
+    }
     unwrapChanged(
       await supabase
         .from("institute_settings")
-        .update({ logo_path: path })
+        .update({ logo_path: input.logo_path })
         .eq("institute_id", session.instituteId)
         .select("institute_id"),
     );

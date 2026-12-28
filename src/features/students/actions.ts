@@ -176,28 +176,23 @@ export const uploadDocument = defineAction(
       student_id: id,
       kind: z.enum(DOCUMENT_KINDS),
       title: text(),
-      file: z
-        .file({ error: "Choose a file" })
-        .max(10_485_760, "Use a file under 10 MB")
-        .mime(DOCUMENT_TYPES, "Use a PDF, PNG, JPEG or WebP file"),
+      file_path: text(300),
+      file_type: z.enum(DOCUMENT_TYPES),
+      file_size: z.coerce.number().int().positive(),
     }),
   },
-  async ({ input: { file, ...values }, session, supabase }) => {
-    const storage_path = `${session.instituteId}/${values.student_id}/${crypto.randomUUID()}`;
-    unwrap(
-      await supabase.storage
-        .from("student-documents")
-        .upload(storage_path, file, { contentType: file.type }),
-    );
+  async ({ input, session, supabase }) => {
     unwrap(
       await supabase
         .from("student_documents")
         .insert({
-          ...values,
           institute_id: session.instituteId,
-          storage_path,
-          mime_type: file.type,
-          size_bytes: file.size,
+          student_id: input.student_id,
+          kind: input.kind,
+          title: input.title,
+          storage_path: input.file_path,
+          mime_type: input.file_type,
+          size_bytes: input.file_size,
         })
         .select("id"),
     );
