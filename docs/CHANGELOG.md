@@ -12,6 +12,8 @@
   Present, and the teacher still submits the sheet. Blocked and expired cards are refused.
 - GPS check-in: an administrator sets a place and a distance, and a student near it presses "I am here". The teacher
   sees the time on the attendance sheet. Only the distance is stored. It is off until a place is added.
+- Staff attendance by day with a monthly summary, and leave applications of staff. With more than one administrator,
+  nobody decides about their own leave. Migration `20261228250000_staff_attendance.sql`.
 - Families can see the student's photo, because it is on the card. Other documents stay closed to them.
 - Migrations `20261228220000_student_services.sql`, `20261228230000_card_scan.sql` and
   `20261228240000_check_in.sql`, and the packages `uqr` (draws QR

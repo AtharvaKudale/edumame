@@ -67,15 +67,17 @@ note says otherwise.
 | `enrollment_history`     | enrollment_id, from_batch_id, to_batch_id, from_status, to_status, reason, changed_by                                       | Append-only, written by the function that makes the change.                                                |
 | `student_documents`      | student_id, kind, storage_path, mime_type, size_bytes, verified_by, archived_at                                             | File in a private bucket. Unique storage_path.                                                             |
 
-Student services:
+Student and staff services:
 
-| Table               | Main columns                                   | Rules                                                                              |
-| ------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `student_cards`     | student_id, token, valid_until, revoked_at     | One working card for each student. The QR code holds only the random token.        |
-| `certificates`      | certificate_no, student_id, kind, title, body  | Never edited. Revoking needs a reason.                                             |
-| `leave_requests`    | student_id, starts_on, ends_on, reason, status | Open or approved requests of a student do not overlap. Only functions change them. |
-| `check_in_places`   | name, latitude, longitude, radius_m            | Only administrators set them.                                                      |
-| `student_check_ins` | student_id, place_id, held_on, distance_m      | One a day, written only by `check_in`.                                             |
+| Table                  | Main columns                                   | Rules                                                                              |
+| ---------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `student_cards`        | student_id, token, valid_until, revoked_at     | One working card for each student. The QR code holds only the random token.        |
+| `certificates`         | certificate_no, student_id, kind, title, body  | Never edited. Revoking needs a reason.                                             |
+| `leave_requests`       | student_id, starts_on, ends_on, reason, status | Open or approved requests of a student do not overlap. Only functions change them. |
+| `check_in_places`      | name, latitude, longitude, radius_m            | Only administrators set them.                                                      |
+| `student_check_ins`    | student_id, place_id, held_on, distance_m      | One a day, written only by `check_in`.                                             |
+| `staff_attendance`     | staff_id, held_on, status, remarks             | One row for each person and day. Only administrators write it.                     |
+| `staff_leave_requests` | staff_id, kind, starts_on, ends_on, status     | Open or approved requests of a person do not overlap.                              |
 
 ## Attendance
 

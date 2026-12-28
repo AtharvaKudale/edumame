@@ -16,6 +16,9 @@ export const PERMISSIONS = {
   "users.manage": "Invite, disable and assign roles to users",
   "staff.read": "View staff profiles",
   "staff.manage": "Create and edit staff profiles",
+  "staff_attendance.manage": "Record and view attendance of staff",
+  "staff_leave.decide": "View and decide leave applications of staff",
+  "staff_leave.request": "Apply for own leave as staff and view own attendance",
   "audit.read": "View audit logs",
 
   "academics.read": "View years, terms, courses and subjects",
@@ -115,6 +118,9 @@ const everyone: Grants = {
 export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   administrator: {
     ...everyone,
+    "staff_attendance.manage": "institute",
+    "staff_leave.decide": "institute",
+    "staff_leave.request": "own",
     "check_in.manage": "institute",
     "student_cards.read": "institute",
     "student_cards.manage": "institute",
@@ -177,6 +183,7 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   },
   admission_staff: {
     ...everyone,
+    "staff_leave.request": "own",
     "student_cards.read": "institute",
     "student_cards.manage": "institute",
     "certificates.read": "institute",
@@ -201,6 +208,7 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   },
   accountant: {
     ...everyone,
+    "staff_leave.request": "own",
     "academics.read": "institute",
     "batches.read": "institute",
     "students.read": "institute",
@@ -218,6 +226,7 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   },
   teacher: {
     ...everyone,
+    "staff_leave.request": "own",
     "leave.read": "assigned",
     "leave.decide": "assigned",
     "academics.read": "institute",

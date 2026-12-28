@@ -95,6 +95,8 @@ const PAGES = [
   "/profile",
   "/users",
   "/staff",
+  "/staff-attendance",
+  "/staff-leave",
   "/settings",
   "/audit-log",
   "/branches",
@@ -116,6 +118,7 @@ const ALLOWED: Record<string, string[]> = {
   admin: PAGES,
   admissions: [
     "/profile",
+    "/staff-leave",
     "/id-cards",
     "/certificates",
     "/certificates/new",
@@ -124,9 +127,10 @@ const ALLOWED: Record<string, string[]> = {
     "/applications",
     "/students",
   ],
-  accountant: ["/profile", "/reconciliation", "/batches", "/students"],
+  accountant: ["/profile", "/staff-leave", "/reconciliation", "/batches", "/students"],
   teacher: [
     "/profile",
+    "/staff-leave",
     "/leave",
     "/batches",
     "/students",

@@ -32,6 +32,9 @@ Some grants are defaults that wait for confirmation. See [DECISIONS.md](DECISION
 | `users.manage`               | Invite, disable and assign roles to users            | institute     |                 |            |           |           |           |
 | `staff.read`                 | View staff profiles                                  | institute     |                 |            |           |           |           |
 | `staff.manage`               | Create and edit staff profiles                       | institute     |                 |            |           |           |           |
+| `staff_attendance.manage`    | Record and view attendance of staff                  | institute     |                 |            |           |           |           |
+| `staff_leave.decide`         | View and decide leave applications of staff          | institute     |                 |            |           |           |           |
+| `staff_leave.request`        | Apply for own leave as staff and view own attendance | own           | own             | own        | own       |           |           |
 | `audit.read`                 | View audit logs                                      | institute     |                 |            |           |           |           |
 | `academics.read`             | View years, terms, courses and subjects              | institute     | institute       | institute  | institute | own       | linked    |
 | `academics.manage`           | Edit years, terms, courses and subjects              | institute     |                 |            |           |           |           |

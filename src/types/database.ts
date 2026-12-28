@@ -1757,6 +1757,58 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"staff_attendance": {
+                  Row: {
+                    "created_at": string,"held_on": string,"id": string,"institute_id": string,"marked_by": string | null,"remarks": string | null,"staff_id": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"held_on": string,"id"?: string,"institute_id": string,"marked_by"?: string | null,"remarks"?: string | null,"staff_id": string,"status": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"held_on"?: string,"id"?: string,"institute_id"?: string,"marked_by"?: string | null,"remarks"?: string | null,"staff_id"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "staff_attendance_institute_id_staff_id_fkey"
+      columns: ["institute_id","staff_id"]
+isOneToOne: false
+      referencedRelation: "staff_profiles"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "staff_attendance_marked_by_fkey"
+      columns: ["marked_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"staff_leave_requests": {
+                  Row: {
+                    "created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"ends_on": string,"id": string,"institute_id": string,"kind": string,"reason": string,"staff_id": string,"starts_on": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"ends_on": string,"id"?: string,"institute_id": string,"kind": string,"reason": string,"staff_id": string,"starts_on": string,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"ends_on"?: string,"id"?: string,"institute_id"?: string,"kind"?: string,"reason"?: string,"staff_id"?: string,"starts_on"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "staff_leave_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "staff_leave_requests_institute_id_staff_id_fkey"
+      columns: ["institute_id","staff_id"]
+isOneToOne: false
+      referencedRelation: "staff_profiles"
+      referencedColumns: ["institute_id","id"]
+    }
+                  ]
                 },"staff_profiles": {
                   Row: {
                     "branch_id": string | null,"created_at": string,"department_id": string | null,"designation": string | null,"employee_no": string,"employment_status": string,"id": string,"institute_id": string,"joined_on": string | null,"left_on": string | null,"updated_at": string,"user_id": string
@@ -2144,6 +2196,9 @@ isOneToOne: false
 "cancel_leave":
 { Args: { "p_leave_id": string }; Returns: undefined
                            },
+"cancel_staff_leave":
+{ Args: { "p_leave_id": string }; Returns: undefined
+                           },
 "change_enrollment":
 { Args: { "p_batch_id": string,"p_enrollment_id": string,"p_reason": string,"p_status": string }; Returns: undefined
                            },
@@ -2166,6 +2221,9 @@ isOneToOne: false
 { Args: { "p_application_id": string,"p_decision": string,"p_reason"?: string }; Returns: undefined
                            },
 "decide_leave":
+{ Args: { "p_decision": string,"p_leave_id": string,"p_note"?: string }; Returns: undefined
+                           },
+"decide_staff_leave":
 { Args: { "p_decision": string,"p_leave_id": string,"p_note"?: string }; Returns: undefined
                            },
 "enroll_student":
@@ -2356,6 +2414,9 @@ isOneToOne: false
 "request_leave":
 { Args: { "p_ends_on": string,"p_reason": string,"p_starts_on": string,"p_student_id": string }; Returns: string
                            },
+"request_staff_leave":
+{ Args: { "p_ends_on": string,"p_institute_id": string,"p_kind": string,"p_reason": string,"p_starts_on": string }; Returns: string
+                           },
 "revoke_certificate":
 { Args: { "p_certificate_id": string,"p_reason": string }; Returns: undefined
                            },
@@ -2377,6 +2438,9 @@ isOneToOne: false
 "save_staff":
 { Args: { "p_branch_id"?: string,"p_department_id"?: string,"p_designation": string,"p_employee_no": string,"p_employment_status": string,"p_joined_on": string,"p_left_on": string,"p_membership_id": string }; Returns: string
                            },
+"save_staff_attendance":
+{ Args: { "p_held_on": string,"p_institute_id": string,"p_records": Json }; Returns: number
+                           },
 "scan_student_card":
 { Args: { "p_batch_id": string,"p_held_on": string,"p_subject_id": string,"p_token": string }; Returns: string
                            },
@@ -2394,6 +2458,11 @@ isOneToOne: false
                            },
 "set_member_status":
 { Args: { "p_membership_id": string,"p_status": string }; Returns: undefined
+                           },
+"staff_attendance_summary":
+{ Args: { "p_from": string,"p_institute_id": string,"p_to": string }; Returns: {
+              "absent": number,"half_day": number,"on_leave": number,"present": number,"staff_id": string
+            }[]
                            },
 "start_exam_attempt":
 { Args: { "p_exam_id": string }; Returns: string
