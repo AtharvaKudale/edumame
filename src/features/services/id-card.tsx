@@ -1,5 +1,6 @@
 import { renderSVG } from "uqr";
 
+import { CARD_PREFIX } from "@/features/services/card-code";
 import type { Session } from "@/lib/auth/session";
 import { logoUrl } from "@/lib/files";
 import { formatDate } from "@/lib/format";
@@ -14,9 +15,6 @@ export type CardData = {
   /** The id of the photo among the student's documents. */
   photoId?: string;
 };
-
-/** Marks the code as an EduMame card for the scanner. */
-export const CARD_PREFIX = "EDUMAME:";
 
 /** One card, 86 by 54 mm like a bank card. It keeps its light colors on paper and in dark mode. */
 export function IdCard({ card, session }: { card: CardData; session: Session }) {

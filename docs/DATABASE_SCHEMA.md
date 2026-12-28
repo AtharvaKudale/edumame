@@ -69,11 +69,13 @@ note says otherwise.
 
 Student services:
 
-| Table            | Main columns                                   | Rules                                                                              |
-| ---------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `student_cards`  | student_id, token, valid_until, revoked_at     | One working card for each student. The QR code holds only the random token.        |
-| `certificates`   | certificate_no, student_id, kind, title, body  | Never edited. Revoking needs a reason.                                             |
-| `leave_requests` | student_id, starts_on, ends_on, reason, status | Open or approved requests of a student do not overlap. Only functions change them. |
+| Table               | Main columns                                   | Rules                                                                              |
+| ------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `student_cards`     | student_id, token, valid_until, revoked_at     | One working card for each student. The QR code holds only the random token.        |
+| `certificates`      | certificate_no, student_id, kind, title, body  | Never edited. Revoking needs a reason.                                             |
+| `leave_requests`    | student_id, starts_on, ends_on, reason, status | Open or approved requests of a student do not overlap. Only functions change them. |
+| `check_in_places`   | name, latitude, longitude, radius_m            | Only administrators set them.                                                      |
+| `student_check_ins` | student_id, place_id, held_on, distance_m      | One a day, written only by `check_in`.                                             |
 
 ## Attendance
 

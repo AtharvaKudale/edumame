@@ -8,6 +8,7 @@ import { ListToolbar } from "@/components/shared/list-toolbar";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
+import { CheckInCard } from "@/features/attendance/check-in-card";
 import { FamilyAttendance } from "@/features/attendance/family-attendance";
 import { getClassOptions } from "@/features/academics/options";
 import { requirePermission } from "@/lib/auth/session";
@@ -28,6 +29,7 @@ export default async function AttendancePage({ searchParams }: PageProps<"/atten
           title="Attendance"
           description="Late counts as attended. Excused classes are left out."
         />
+        {can(session.roles, "check_in.create") && <CheckInCard session={session} />}
         <FamilyAttendance />
       </>
     );

@@ -24,10 +24,10 @@ Run on Windows 11 with Node.js 24 on 28 December 2026, against the local stack:
 | Check                                                       | Result                                                           |
 | ----------------------------------------------------------- | ---------------------------------------------------------------- |
 | `npm run format:check`, `npm run lint`, `npm run typecheck` | Passed                                                           |
-| `npm test`                                                  | 84 of 84 passed                                                  |
-| Database tests                                              | 518 of 518 passed, 12 files                                      |
+| `npm test`                                                  | 86 of 86 passed                                                  |
+| Database tests                                              | 556 of 556 passed, 13 files                                      |
 | `npm run build`                                             | Passed                                                           |
-| `npm run test:e2e` (Chrome, desktop and phone)              | 69 passed, 19 skipped because one screen size is enough for them |
+| `npm run test:e2e` (Chrome, desktop and phone)              | 71 passed, 21 skipped because one screen size is enough for them |
 | Accessibility, WCAG A and AA, 25 pages                      | No violation found by axe                                        |
 | `npm audit`                                                 | 0 known vulnerabilities                                          |
 | Backup and restore on the local stack                       | All rows and rules matched                                       |

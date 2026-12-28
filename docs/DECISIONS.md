@@ -120,3 +120,9 @@ characters and is part of the bank's text, and no other pair is possible. Everyt
 ### D18. The QR code holds no personal data
 
 The code on an ID card is a random value. Only signed-in staff can turn it into a student, and a blocked card stops at once.
+A scan does not save anything: someone could hold up a photo of a card, so the teacher checks the sheet and submits it.
+
+### D19. A GPS check-in is a hint, not attendance
+
+A phone can report a false location, so a check-in only appears next to the name on the teacher's sheet. The students are
+mostly minors, so EduMame stores the distance from the institute and not where the student was.

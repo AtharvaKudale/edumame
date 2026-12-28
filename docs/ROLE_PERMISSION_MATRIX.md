@@ -66,6 +66,8 @@ Some grants are defaults that wait for confirmation. See [DECISIONS.md](DECISION
 | `attendance.read`            | View attendance                                      | institute     |                 |            | assigned  | own       | linked    |
 | `attendance.record`          | Record and submit attendance                         | institute     |                 |            | assigned  |           |           |
 | `attendance.correct`         | Correct submitted attendance after the edit window   | institute     |                 |            |           |           |           |
+| `check_in.manage`            | Set the places where students can check in           | institute     |                 |            |           |           |           |
+| `check_in.create`            | Check in at the institute with the phone             |               |                 |            |           | own       |           |
 | `fee_structures.read`        | View fee structures                                  | institute     | institute       | institute  |           |           |           |
 | `fee_structures.manage`      | Edit fee structures                                  |               |                 | institute  |           |           |           |
 | `invoices.read`              | View invoices and dues                               | institute     |                 | institute  |           | own       | linked    |

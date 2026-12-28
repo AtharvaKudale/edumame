@@ -8,8 +8,18 @@
 - Certificates with a number and an editable first draft. An issued certificate can be printed or revoked, not edited.
 - Leave applications by students and parents, decided by the teacher or an administrator. Approved leave is preselected as
   excused when attendance is taken.
+- QR attendance: on the attendance sheet, a teacher scans ID cards with the camera or a USB reader. Each scan ticks
+  Present, and the teacher still submits the sheet. Blocked and expired cards are refused.
+- GPS check-in: an administrator sets a place and a distance, and a student near it presses "I am here". The teacher
+  sees the time on the attendance sheet. Only the distance is stored. It is off until a place is added.
 - Families can see the student's photo, because it is on the card. Other documents stay closed to them.
-- Migration `20261228220000_student_services.sql` and the package `uqr` for QR codes.
+- Migrations `20261228220000_student_services.sql`, `20261228230000_card_scan.sql` and
+  `20261228240000_check_in.sql`, and the packages `uqr` (draws QR
+  codes) and `jsqr` (reads them).
+
+### Changed
+
+- The `Permissions-Policy` header lets our own pages ask for the camera and the location. Other sites in a frame still cannot.
 
 ## 0.5.0 (unreleased)
 

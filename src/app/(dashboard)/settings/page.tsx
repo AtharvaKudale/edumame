@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ActionForm } from "@/components/forms/action-form";
 import { Section } from "@/components/shared/details";
 import { PageHeader } from "@/components/shared/page-header";
+import { CheckInPlaces } from "@/features/attendance/check-in-places";
 import { saveFeeReminders, saveInstitute, uploadLogo } from "@/features/institute/actions";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
@@ -124,6 +125,7 @@ export default async function SettingsPage() {
           ]}
         />
       </Section>
+      <CheckInPlaces />
     </>
   );
 }

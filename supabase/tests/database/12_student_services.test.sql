@@ -75,6 +75,28 @@ select lives_ok($$ select cancel_leave(tests.id('leave2')) $$, 'a pending one ca
 select lives_ok($$ select request_leave(tests.id('s1'), current_date + 10, current_date + 11, 'Wedding') $$, 'and sent again');
 select throws_ok($$ update leave_requests set status = 'approved' $$, '42501', null, 'no direct edits');
 
+-- Scanning a card for attendance
+select tests.login('admissions');
+select tests.keep('token1', (select token from student_cards where student_id = tests.id('s1') and revoked_at is null));
+select tests.keep('blocked', (select token from student_cards where id = tests.id('card1')));
+select tests.keep('token2', (select token from student_cards where student_id = tests.id('s2')));
+select throws_ok($$ select scan_student_card(tests.id('token1'), tests.id('batchA'), tests.id('maths'), current_date) $$, 'P0001', 'not_permitted', 'the office takes no attendance');
+select tests.login('teacher');
+select is(scan_student_card(tests.id('token1'), tests.id('batchA'), tests.id('maths'), current_date), tests.id('e1'), 'the teacher finds the student');
+select is_empty($$ select 1 from student_cards $$, 'but cannot list cards');
+select throws_ok($$ select scan_student_card(tests.id('blocked'), tests.id('batchA'), tests.id('maths'), current_date) $$, 'P0001', 'invalid_state', 'a blocked card does not work');
+select throws_ok($$ select scan_student_card(tests.id('token2'), tests.id('batchA'), tests.id('maths'), current_date) $$, 'P0001', 'invalid_input', 'a student of another batch');
+select throws_ok($$ select scan_student_card(gen_random_uuid(), tests.id('batchA'), tests.id('maths'), current_date) $$, 'P0001', 'not_found', 'an unknown code');
+select throws_ok($$ select scan_student_card(tests.id('token1'), tests.id('batchA'), tests.id('physics'), current_date) $$, 'P0001', 'not_permitted', 'not for a subject of someone else');
+select tests.login('student');
+select throws_ok($$ select scan_student_card(tests.id('token1'), tests.id('batchA'), tests.id('maths'), current_date) $$, 'P0001', 'not_permitted', 'a student cannot scan');
+select tests.login('outsider');
+select throws_ok($$ select scan_student_card(tests.id('token1'), tests.id('batchA'), tests.id('maths'), current_date) $$, 'P0001', 'not_permitted', 'nor can another institute');
+select tests.logout();
+update student_cards set issued_on = current_date - 9, valid_until = current_date - 1 where token = tests.id('token1');
+select tests.login('teacher');
+select throws_ok($$ select scan_student_card(tests.id('token1'), tests.id('batchA'), tests.id('maths'), current_date) $$, 'P0001', 'invalid_state', 'an expired card does not work');
+
 select tests.logout();
 set local role anon;
 select throws_ok($$ select 1 from student_cards $$, '42501', null, 'a visitor reads no cards');

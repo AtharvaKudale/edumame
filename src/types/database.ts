@@ -573,6 +573,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"check_in_places": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"id": string,"institute_id": string,"latitude": number,"longitude": number,"name": string,"radius_m": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"institute_id": string,"latitude": number,"longitude": number,"name": string,"radius_m"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"institute_id"?: string,"latitude"?: number,"longitude"?: number,"name"?: string,"radius_m"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "check_in_places_institute_id_fkey"
+      columns: ["institute_id"]
+isOneToOne: false
+      referencedRelation: "institutes"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"course_subjects": {
                   Row: {
                     "course_id": string,"created_at": string,"institute_id": string,"is_optional": boolean,"subject_id": string
@@ -1801,6 +1821,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"student_check_ins": {
+                  Row: {
+                    "created_at": string,"distance_m": number,"held_on": string,"id": string,"institute_id": string,"place_id": string,"student_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"distance_m": number,"held_on": string,"id"?: string,"institute_id": string,"place_id": string,"student_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"distance_m"?: number,"held_on"?: string,"id"?: string,"institute_id"?: string,"place_id"?: string,"student_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "student_check_ins_institute_id_place_id_fkey"
+      columns: ["institute_id","place_id"]
+isOneToOne: false
+      referencedRelation: "check_in_places"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "student_check_ins_institute_id_student_id_fkey"
+      columns: ["institute_id","student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["institute_id","id"]
+    }
+                  ]
                 },"student_documents": {
                   Row: {
                     "archived_at": string | null,"created_at": string,"id": string,"institute_id": string,"kind": string,"mime_type": string,"size_bytes": number,"storage_path": string,"student_id": string,"title": string,"updated_at": string,"uploaded_by": string | null,"verified_at": string | null,"verified_by": string | null
@@ -2101,6 +2147,9 @@ isOneToOne: false
 "change_enrollment":
 { Args: { "p_batch_id": string,"p_enrollment_id": string,"p_reason": string,"p_status": string }; Returns: undefined
                            },
+"check_in":
+{ Args: { "p_accuracy_m": number,"p_latitude": number,"p_longitude": number }; Returns: string
+                           },
 "complete_invitation":
 { Args: { "p_actor_id": string,"p_institute_id": string,"p_kind": string,"p_role_keys": (string)[],"p_target_id": string,"p_user_id": string }; Returns: undefined
                            },
@@ -2327,6 +2376,9 @@ isOneToOne: false
                            },
 "save_staff":
 { Args: { "p_branch_id"?: string,"p_department_id"?: string,"p_designation": string,"p_employee_no": string,"p_employment_status": string,"p_joined_on": string,"p_left_on": string,"p_membership_id": string }; Returns: string
+                           },
+"scan_student_card":
+{ Args: { "p_batch_id": string,"p_held_on": string,"p_subject_id": string,"p_token": string }; Returns: string
                            },
 "set_current_year":
 { Args: { "p_year_id": string }; Returns: undefined

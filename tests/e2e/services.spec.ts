@@ -1,4 +1,6 @@
 import { type Browser, expect, test } from "@playwright/test";
+import jsQR from "jsqr";
+import sharp from "sharp";
 
 import { signedIn, submitDialog, unique } from "./helpers";
 
@@ -99,4 +101,73 @@ test("approved leave is preselected when attendance is taken", async ({ browser 
 
   await parent.goto("/notifications");
   await expect(parent.getByText("Leave approved").first()).toBeVisible();
+});
+
+test("a scanned card marks the student present on the sheet", async ({ browser }) => {
+  const office = await open(browser, "admissions");
+  await office.goto("/id-cards?q=Kabir");
+  const issue = office.getByRole("button", { name: "Issue", exact: true });
+  if (await issue.count()) {
+    await submitDialog(office, "Issue", { "Valid until": "2027-03-31" }, "Issue");
+  }
+  await office.getByRole("link", { name: "Print", exact: true }).click();
+  const png = await office
+    .getByRole("img", { name: "QR code" })
+    .screenshot({ scale: "css", style: "svg { shape-rendering: crispEdges }" });
+  const { data, info } = await sharp(png)
+    .resize(600, 600, { kernel: "nearest" })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const code = jsQR(new Uint8ClampedArray(data), info.width, info.height)?.data ?? "";
+  expect(code).toMatch(/^EDUMAME:/);
+
+  const teacher = await open(browser, "teacher");
+  await teacher.goto("/attendance");
+  await teacher
+    .getByLabel("Batch and subject")
+    .selectOption({ label: "Science 11 A: Mathematics" });
+  await teacher.getByRole("button", { name: "Apply" }).last().click();
+  await teacher.getByRole("button", { name: "Scan ID cards" }).click();
+  const input = teacher.getByLabel("Card code");
+  await input.fill("https://example.test");
+  await input.press("Enter");
+  await expect(teacher.getByText("This is not an EduMame card")).toBeVisible();
+  await input.fill(code);
+  await input.press("Enter");
+  await expect(teacher.getByText("Kabir Demo is present")).toBeVisible();
+  const group = teacher.getByRole("group", { name: /Kabir Demo/ });
+  await expect(group.getByLabel("Present")).toBeChecked();
+  await expect(teacher).toHaveURL(/attendance\/take/);
+});
+
+test("a student near the institute checks in and the teacher sees it", async ({ browser }) => {
+  const admin = await open(browser, "admin");
+  await admin.goto("/settings");
+  await submitDialog(admin, "Add place", {
+    Name: unique("Main building"),
+    Location: "18.520000, 73.850000",
+  });
+
+  const student = await open(browser, "student1");
+  await student.goto("/attendance");
+  await student.context().grantPermissions(["geolocation"]);
+  await student.context().setGeolocation({ latitude: 18.6, longitude: 73.85, accuracy: 10 });
+  await student.getByRole("button", { name: "I am here" }).click();
+  await expect(student.getByText(/You are too far from/)).toBeVisible();
+  await student.context().setGeolocation({ latitude: 18.5203, longitude: 73.85, accuracy: 10 });
+  await student.getByRole("button", { name: "I am here" }).click();
+  await expect(student.getByText(/You checked in/)).toBeVisible();
+
+  const parent = await open(browser, "parent1");
+  await parent.goto("/attendance");
+  await expect(parent.getByRole("button", { name: "I am here" })).toHaveCount(0);
+
+  const teacher = await open(browser, "teacher");
+  await teacher.goto("/attendance");
+  await teacher
+    .getByLabel("Batch and subject")
+    .selectOption({ label: "Science 11 A: Mathematics" });
+  await teacher.getByRole("button", { name: "Apply" }).last().click();
+  await expect(teacher.getByRole("group", { name: /Aarav Demo/ })).toContainText("checked in");
 });

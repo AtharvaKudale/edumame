@@ -55,6 +55,8 @@ export const PERMISSIONS = {
   "attendance.read": "View attendance",
   "attendance.record": "Record and submit attendance",
   "attendance.correct": "Correct submitted attendance after the edit window",
+  "check_in.manage": "Set the places where students can check in",
+  "check_in.create": "Check in at the institute with the phone",
 
   "fee_structures.read": "View fee structures",
   "fee_structures.manage": "Edit fee structures",
@@ -113,6 +115,7 @@ const everyone: Grants = {
 export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   administrator: {
     ...everyone,
+    "check_in.manage": "institute",
     "student_cards.read": "institute",
     "student_cards.manage": "institute",
     "certificates.read": "institute",
@@ -243,6 +246,7 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   },
   student: {
     ...everyone,
+    "check_in.create": "own",
     "student_cards.read": "own",
     "certificates.read": "own",
     "leave.read": "own",
