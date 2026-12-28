@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionButton } from "@/components/forms/action-button";
+import type { Field } from "@/components/forms/fields";
 import { FormDialog } from "@/components/forms/form-dialog";
 import { DataTable } from "@/components/shared/data-table";
 import { DetailList, Section } from "@/components/shared/details";
@@ -14,19 +15,31 @@ import { getBatchOptions } from "@/features/academics/options";
 import {
   addExamBatch,
   addExamQuestions,
+  addExamSection,
   cancelExam,
   extendExam,
+  pickQuestions,
   publishExam,
   publishResults,
   removeExamBatch,
   removeExamQuestion,
+  removeExamSection,
   reopenResults,
   saveExam,
   startAttempt,
   updateExamQuestion,
+  updateExamSection,
 } from "@/features/exams/actions";
-import { examFields } from "@/features/exams/forms";
-import { examState, formatScore, QUESTION_KINDS, type QuestionKind } from "@/features/exams/values";
+import { examFields, toOptions } from "@/features/exams/forms";
+import { QuestionImage } from "@/features/exams/question-image";
+import {
+  DIFFICULTIES,
+  examState,
+  formatScore,
+  QUESTION_KINDS,
+  type Difficulty,
+  type QuestionKind,
+} from "@/features/exams/values";
 import { requirePermission, type Session } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { formatDateTime, isoToZoned, sumAmounts } from "@/lib/format";
@@ -66,6 +79,17 @@ export default async function ExamPage({ params }: PageProps<"/exams/[id]">) {
               ["Duration", `${exam.duration_minutes} minutes`],
               ["Attempts allowed", String(exam.max_attempts)],
               ["Pass marks", String(exam.pass_marks)],
+              ["Written", exam.is_on_paper ? "on paper" : "online"],
+              ...(canManage
+                ? [
+                    [
+                      "Different order for each student",
+                      [exam.shuffle_questions && "questions", exam.shuffle_options && "options"]
+                        .filter(Boolean)
+                        .join(" and ") || "no",
+                    ] satisfies [string, string],
+                  ]
+                : []),
             ]}
           />
           {exam.instructions && (
@@ -75,6 +99,8 @@ export default async function ExamPage({ params }: PageProps<"/exams/[id]">) {
       </Section>
       {canManage ? (
         <>
+          <Sections exam={exam} session={session} state={state} />
+          {(exam.status === "draft" || exam.is_on_paper) && <Prints exam={exam} />}
           <Paper exam={exam} session={session} state={state} />
           <Batches exam={exam} session={session} state={state} />
           {exam.status !== "draft" && <Attempts exam={exam} session={session} state={state} />}
@@ -174,27 +200,189 @@ function ManagerActions({ exam, session, state }: PartProps) {
   );
 }
 
+function Prints({ exam }: { exam: Exam }) {
+  const links: [string, string][] = [
+    ["Print question paper", `/print/question-paper/${exam.id}`],
+    ["Print answer key", `/print/question-paper/${exam.id}?key=1`],
+    ...(exam.is_on_paper && exam.status === "published"
+      ? ([["Answer sheets", `/exams/${exam.id}/sheets`]] as [string, string][])
+      : []),
+  ];
+  return (
+    <Section title="Paper">
+      <div className="flex flex-wrap gap-2">
+        {links.map(([label, href]) => (
+          <Button key={href} asChild size="sm" variant="outline">
+            <Link href={href as Route}>{label}</Link>
+          </Button>
+        ))}
+      </div>
+      {exam.is_on_paper && exam.status === "draft" && (
+        <p className="mt-3 text-sm text-muted-foreground">
+          Publish the exam to print the answer sheets.
+        </p>
+      )}
+    </Section>
+  );
+}
+
+const sectionFields = (section?: {
+  title: string;
+  position: number;
+  minutes: number | null;
+}): Field[] => [
+  {
+    type: "text",
+    name: "title",
+    label: "Title",
+    required: true,
+    wide: true,
+    defaultValue: section?.title,
+  },
+  {
+    type: "number",
+    name: "position",
+    label: "Number",
+    required: true,
+    min: 1,
+    max: 100,
+    defaultValue: section?.position ?? 1,
+  },
+  {
+    type: "number",
+    name: "minutes",
+    label: "Minutes",
+    min: 1,
+    max: 600,
+    hint: "With minutes, sections open one after the other. Together they must equal the duration.",
+    defaultValue: section?.minutes,
+  },
+];
+
+const getSections = async (examId: string) => {
+  const supabase = await createClient();
+  return unwrap(
+    await supabase
+      .from("exam_sections")
+      .select("id, title, position, minutes")
+      .eq("exam_id", examId)
+      .order("position"),
+  );
+};
+
+async function Sections({ exam, state }: PartProps) {
+  const isDraft = state === "draft";
+  const sections = await getSections(exam.id);
+  if (!isDraft && sections.length === 0) return null;
+  return (
+    <Section
+      title="Sections"
+      actions={
+        isDraft && (
+          <FormDialog
+            trigger="Add section"
+            size="sm"
+            title="Add a section"
+            action={addExamSection}
+            submitLabel="Add"
+            fields={[
+              { type: "hidden", name: "exam_id", value: exam.id },
+              ...sectionFields({
+                title: "",
+                position: (sections.at(-1)?.position ?? 0) + 1,
+                minutes: null,
+              }),
+            ]}
+          />
+        )
+      }
+    >
+      {sections.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          This exam has one part. Add sections to split it.
+        </p>
+      ) : (
+        <ul className="divide-y text-sm">
+          {sections.map((section) => (
+            <li key={section.id} className="flex items-center justify-between gap-3 py-2">
+              {section.position}. {section.title}
+              {section.minutes !== null && `, ${section.minutes} minutes`}
+              {isDraft && (
+                <span className="flex gap-2">
+                  <FormDialog
+                    trigger="Edit"
+                    size="sm"
+                    variant="outline"
+                    title="Edit section"
+                    action={updateExamSection}
+                    fields={[
+                      { type: "hidden", name: "id", value: section.id },
+                      ...sectionFields(section),
+                    ]}
+                  />
+                  <ActionButton
+                    action={removeExamSection}
+                    values={{ id: section.id }}
+                    label="Remove"
+                  />
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
+  );
+}
+
 async function Paper({ exam, state }: PartProps) {
   const isDraft = state === "draft";
   const supabase = await createClient();
-  const [rows, bank] = await Promise.all([
+  const [found, bank, banks, sections] = await Promise.all([
     supabase
       .from("exam_questions")
-      .select("id, question_id, position, marks, negative_marks, questions(kind, prompt)")
+      .select(
+        "id, question_id, position, marks, negative_marks, section_id, questions(kind, prompt, difficulty, image_path)",
+      )
       .eq("exam_id", exam.id)
       .order("position")
       .then(unwrap),
     isDraft
       ? supabase
           .from("questions")
-          .select("id, prompt, topic, question_banks!inner(name, subject_id)")
+          .select("id, prompt, topic, difficulty, question_banks!inner(name, subject_id)")
           .eq("question_banks.subject_id", exam.subject_id)
           .is("archived_at", null)
           .order("created_at", { ascending: false })
           .limit(500)
           .then(unwrap)
       : [],
+    isDraft
+      ? supabase
+          .from("question_banks")
+          .select("id, name")
+          .eq("subject_id", exam.subject_id)
+          .order("name")
+          .then(unwrap)
+      : [],
+    getSections(exam.id),
   ]);
+  const order = new Map(sections.map((section, index) => [section.id, index]));
+  const place = (sectionId: string | null) => order.get(sectionId ?? "") ?? -1;
+  const rows = found.sort((a, b) => place(a.section_id) - place(b.section_id));
+  const sectionField = (value?: string | null): Field[] =>
+    sections.length === 0
+      ? []
+      : [
+          {
+            type: "select",
+            name: "section_id",
+            label: "Section",
+            required: true,
+            options: sections.map(({ id, title }) => ({ value: id, label: title })),
+            defaultValue: value,
+          },
+        ];
   const used = new Set(rows.map(({ question_id }) => question_id));
   const total = sumAmounts(rows.map(({ marks }) => marks));
 
@@ -203,37 +391,99 @@ async function Paper({ exam, state }: PartProps) {
       title={`Questions: ${rows.length}, ${total} marks`}
       actions={
         isDraft && (
-          <FormDialog
-            trigger="Add questions"
-            size="sm"
-            title="Add questions"
-            description="Lists the question bank of the subject. Marks can be changed afterwards."
-            action={addExamQuestions}
-            submitLabel="Add"
-            fields={[
-              { type: "hidden", name: "exam_id", value: exam.id },
-              {
-                type: "checkboxes",
-                name: "question_ids",
-                label: "Questions",
-                options: bank
-                  .filter((question) => !used.has(question.id))
-                  .map((question) => ({
-                    value: question.id,
-                    label: [question.topic, question.prompt.slice(0, 120)]
-                      .filter(Boolean)
-                      .join(": "),
-                  })),
-              },
-              {
-                type: "amount",
-                name: "negative_marks",
-                label: "Marks taken off for a wrong answer",
-                required: true,
-                defaultValue: 0,
-              },
-            ]}
-          />
+          <>
+            <FormDialog
+              trigger="Pick automatically"
+              size="sm"
+              variant="outline"
+              title="Pick questions automatically"
+              description="Takes questions by chance from the question bank of the subject. Repeat it for each part of the paper, such as 10 easy and 5 hard."
+              action={pickQuestions}
+              submitLabel="Pick"
+              fields={[
+                { type: "hidden", name: "exam_id", value: exam.id },
+                {
+                  type: "number",
+                  name: "count",
+                  label: "How many",
+                  required: true,
+                  min: 1,
+                  max: 200,
+                  defaultValue: 10,
+                },
+                {
+                  type: "select",
+                  name: "difficulty",
+                  label: "Difficulty",
+                  emptyLabel: "Any",
+                  options: toOptions(DIFFICULTIES),
+                },
+                {
+                  type: "select",
+                  name: "topic",
+                  label: "Topic",
+                  emptyLabel: "Any",
+                  options: [...new Set(bank.flatMap(({ topic }) => topic ?? []))]
+                    .sort()
+                    .map((value) => ({ value, label: value })),
+                },
+                {
+                  type: "select",
+                  name: "kind",
+                  label: "Type",
+                  emptyLabel: "Any",
+                  options: toOptions(QUESTION_KINDS),
+                },
+                {
+                  type: "select",
+                  name: "bank_id",
+                  label: "Question bank",
+                  emptyLabel: "Any",
+                  options: banks.map(({ id, name }) => ({ value: id, label: name })),
+                },
+                {
+                  type: "amount",
+                  name: "negative_marks",
+                  label: "Marks taken off for a wrong answer",
+                  required: true,
+                  defaultValue: 0,
+                },
+                ...sectionField(),
+              ]}
+            />
+            <FormDialog
+              trigger="Add questions"
+              size="sm"
+              title="Add questions"
+              description="Lists the question bank of the subject. Marks can be changed afterwards."
+              action={addExamQuestions}
+              submitLabel="Add"
+              fields={[
+                { type: "hidden", name: "exam_id", value: exam.id },
+                {
+                  type: "checkboxes",
+                  name: "question_ids",
+                  label: "Questions",
+                  options: bank
+                    .filter((question) => !used.has(question.id))
+                    .map((question) => ({
+                      value: question.id,
+                      label: [question.topic, question.prompt.slice(0, 120)]
+                        .filter(Boolean)
+                        .join(": "),
+                    })),
+                },
+                {
+                  type: "amount",
+                  name: "negative_marks",
+                  label: "Marks taken off for a wrong answer",
+                  required: true,
+                  defaultValue: 0,
+                },
+                ...sectionField(),
+              ]}
+            />
+          </>
         )
       }
     >
@@ -248,9 +498,15 @@ async function Paper({ exam, state }: PartProps) {
             id: "prompt",
             header: "Question",
             cell: (row) => (
-              <span className="line-clamp-2 max-w-xl whitespace-normal">
-                {row.questions?.prompt}
-              </span>
+              <div className="max-w-xl space-y-1 whitespace-normal">
+                <p className="line-clamp-2">{row.questions?.prompt}</p>
+                {row.questions?.image_path && (
+                  <details className="text-xs">
+                    <summary className="cursor-pointer">Picture</summary>
+                    <QuestionImage questionId={row.question_id} number={row.position} />
+                  </details>
+                )}
+              </div>
             ),
           },
           {
@@ -258,6 +514,21 @@ async function Paper({ exam, state }: PartProps) {
             header: "Type",
             cell: (row) => QUESTION_KINDS[row.questions?.kind as QuestionKind],
           },
+          {
+            id: "difficulty",
+            header: "Difficulty",
+            cell: (row) => DIFFICULTIES[row.questions?.difficulty as Difficulty],
+          },
+          ...(sections.length > 0
+            ? [
+                {
+                  id: "section",
+                  header: "Section",
+                  cell: (row: (typeof rows)[number]) =>
+                    sections.find(({ id }) => id === row.section_id)?.title ?? "–",
+                },
+              ]
+            : []),
           { id: "marks", header: "Marks", align: "end", cell: (row) => row.marks },
           { id: "negative", header: "If wrong", align: "end", cell: (row) => -row.negative_marks },
           {
@@ -297,6 +568,7 @@ async function Paper({ exam, state }: PartProps) {
                         required: true,
                         defaultValue: row.negative_marks,
                       },
+                      ...sectionField(row.section_id),
                     ]}
                   />
                   <ActionButton
@@ -491,7 +763,8 @@ async function OwnAttempts({ exam, session, state }: PartProps) {
   const running = attempts.find(
     (row) => row.status === "in_progress" && Date.parse(row.expires_at) > now,
   );
-  const canStart = state === "open" && (running || attempts.length < exam.max_attempts);
+  const canStart =
+    !exam.is_on_paper && state === "open" && (running || attempts.length < exam.max_attempts);
 
   return (
     <Section
@@ -521,7 +794,15 @@ async function OwnAttempts({ exam, session, state }: PartProps) {
         rows={attempts}
         getRowKey={(row) => row.id}
         emptyState={
-          <EmptyState title={state === "open" ? "You have not started yet" : "No attempts"} />
+          <EmptyState
+            title={
+              exam.is_on_paper
+                ? "This exam is on paper"
+                : state === "open"
+                  ? "You have not started yet"
+                  : "No attempts"
+            }
+          />
         }
         columns={[
           { id: "attempt", header: "Attempt", cell: (row) => row.attempt_no },

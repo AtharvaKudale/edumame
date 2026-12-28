@@ -1,9 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Section } from "@/components/shared/details";
 import { PageHeader } from "@/components/shared/page-header";
 import { OptionList } from "@/features/exams/option-list";
+import { QuestionImage } from "@/features/exams/question-image";
 import type { ReviewItem } from "@/features/exams/values";
 import { requirePermission } from "@/lib/auth/session";
 import { isUuid } from "@/lib/list-params";
@@ -30,8 +32,19 @@ export default async function MarkedPaperPage({ params }: PageProps<"/results/[i
         >
           <div className="space-y-3 text-sm">
             <p className="font-medium whitespace-pre-wrap">{item.prompt}</p>
+            {item.image_question_id && (
+              <QuestionImage questionId={item.image_question_id} number={index + 1} />
+            )}
             <OptionList options={item.options} />
-            {item.options.length === 0 && (
+            {item.has_file && (
+              <Link
+                href={`/marking/answer/${item.answer_id}` as Route}
+                className="block text-primary hover:underline"
+              >
+                See the marks on your handwritten answer
+              </Link>
+            )}
+            {item.options.length === 0 && (item.answer_text || !item.has_file) && (
               <p className="rounded-md bg-muted p-3 whitespace-pre-wrap">
                 {item.answer_text || "No answer"}
               </p>

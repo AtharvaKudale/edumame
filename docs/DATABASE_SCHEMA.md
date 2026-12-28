@@ -140,6 +140,8 @@ Reconciliation:
 | `discussion_replies`     | topic_id, body, author_id, hidden_at                                                   | Hidden posts stay visible to moderators.                                      |
 | `student_mentors`        | student_id, staff_id, ended_at                                                         | One mentor at a time.                                                         |
 | `mentor_notes`           | student_id, met_on, body, is_shared                                                    | The family reads shared notes only.                                           |
+| `exam_sections`          | exam_id, title, position, minutes                                                      | With minutes, the database opens one section after the other.                 |
+| `pen_marks`              | submission_id or answer_id, page, marks                                                | Reached through `get_marking` and `save_pen_marks` only.                      |
 
 ## Examinations
 

@@ -871,14 +871,14 @@ isOneToOne: false
                   ]
                 },"exam_answers": {
                   Row: {
-                    "answer_text": string | null,"attempt_id": string,"exam_question_id": string,"id": string,"institute_id": string,"saved_at": string | null,"selected_option_ids": (string)[]
+                    "answer_text": string | null,"attempt_id": string,"exam_question_id": string,"file_path": string | null,"file_type": string | null,"id": string,"institute_id": string,"saved_at": string | null,"selected_option_ids": (string)[]
                   }
                   ComputedFields: never
                   Insert: {
-                    "answer_text"?: string | null,"attempt_id": string,"exam_question_id": string,"id"?: string,"institute_id": string,"saved_at"?: string | null,"selected_option_ids"?: (string)[]
+                    "answer_text"?: string | null,"attempt_id": string,"exam_question_id": string,"file_path"?: string | null,"file_type"?: string | null,"id"?: string,"institute_id": string,"saved_at"?: string | null,"selected_option_ids"?: (string)[]
                   }
                   Update: {
-                    "answer_text"?: string | null,"attempt_id"?: string,"exam_question_id"?: string,"id"?: string,"institute_id"?: string,"saved_at"?: string | null,"selected_option_ids"?: (string)[]
+                    "answer_text"?: string | null,"attempt_id"?: string,"exam_question_id"?: string,"file_path"?: string | null,"file_type"?: string | null,"id"?: string,"institute_id"?: string,"saved_at"?: string | null,"selected_option_ids"?: (string)[]
                   }
                   Relationships: [
                     {
@@ -975,17 +975,23 @@ isOneToOne: false
                   ]
                 },"exam_questions": {
                   Row: {
-                    "exam_id": string,"id": string,"institute_id": string,"marks": number,"negative_marks": number,"position": number,"question_id": string
+                    "exam_id": string,"id": string,"institute_id": string,"marks": number,"negative_marks": number,"position": number,"question_id": string,"section_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "exam_id": string,"id"?: string,"institute_id": string,"marks": number,"negative_marks"?: number,"position": number,"question_id": string
+                    "exam_id": string,"id"?: string,"institute_id": string,"marks": number,"negative_marks"?: number,"position": number,"question_id": string,"section_id"?: string | null
                   }
                   Update: {
-                    "exam_id"?: string,"id"?: string,"institute_id"?: string,"marks"?: number,"negative_marks"?: number,"position"?: number,"question_id"?: string
+                    "exam_id"?: string,"id"?: string,"institute_id"?: string,"marks"?: number,"negative_marks"?: number,"position"?: number,"question_id"?: string,"section_id"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "exam_questions_exam_id_section_id_fkey"
+      columns: ["exam_id","section_id"]
+isOneToOne: false
+      referencedRelation: "exam_sections"
+      referencedColumns: ["exam_id","id"]
+    },{
       foreignKeyName: "exam_questions_institute_id_exam_id_fkey"
       columns: ["institute_id","exam_id"]
 isOneToOne: false
@@ -1031,16 +1037,36 @@ isOneToOne: false
       referencedColumns: ["institute_id","id"]
     }
                   ]
-                },"exams": {
+                },"exam_sections": {
                   Row: {
-                    "closes_at": string,"created_at": string,"created_by": string | null,"duration_minutes": number,"id": string,"institute_id": string,"instructions": string | null,"max_attempts": number,"opens_at": string,"pass_marks": number,"results_published_at": string | null,"status": string,"subject_id": string,"title": string,"updated_at": string
+                    "exam_id": string,"id": string,"institute_id": string,"minutes": number | null,"position": number,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "closes_at": string,"created_at"?: string,"created_by"?: string | null,"duration_minutes": number,"id"?: string,"institute_id": string,"instructions"?: string | null,"max_attempts"?: number,"opens_at": string,"pass_marks"?: number,"results_published_at"?: string | null,"status"?: string,"subject_id": string,"title": string,"updated_at"?: string
+                    "exam_id": string,"id"?: string,"institute_id": string,"minutes"?: number | null,"position": number,"title": string
                   }
                   Update: {
-                    "closes_at"?: string,"created_at"?: string,"created_by"?: string | null,"duration_minutes"?: number,"id"?: string,"institute_id"?: string,"instructions"?: string | null,"max_attempts"?: number,"opens_at"?: string,"pass_marks"?: number,"results_published_at"?: string | null,"status"?: string,"subject_id"?: string,"title"?: string,"updated_at"?: string
+                    "exam_id"?: string,"id"?: string,"institute_id"?: string,"minutes"?: number | null,"position"?: number,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "exam_sections_institute_id_exam_id_fkey"
+      columns: ["institute_id","exam_id"]
+isOneToOne: false
+      referencedRelation: "exams"
+      referencedColumns: ["institute_id","id"]
+    }
+                  ]
+                },"exams": {
+                  Row: {
+                    "closes_at": string,"created_at": string,"created_by": string | null,"duration_minutes": number,"id": string,"institute_id": string,"instructions": string | null,"is_on_paper": boolean,"max_attempts": number,"opens_at": string,"pass_marks": number,"results_published_at": string | null,"shuffle_options": boolean,"shuffle_questions": boolean,"status": string,"subject_id": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closes_at": string,"created_at"?: string,"created_by"?: string | null,"duration_minutes": number,"id"?: string,"institute_id": string,"instructions"?: string | null,"is_on_paper"?: boolean,"max_attempts"?: number,"opens_at": string,"pass_marks"?: number,"results_published_at"?: string | null,"shuffle_options"?: boolean,"shuffle_questions"?: boolean,"status"?: string,"subject_id": string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "closes_at"?: string,"created_at"?: string,"created_by"?: string | null,"duration_minutes"?: number,"id"?: string,"institute_id"?: string,"instructions"?: string | null,"is_on_paper"?: boolean,"max_attempts"?: number,"opens_at"?: string,"pass_marks"?: number,"results_published_at"?: string | null,"shuffle_options"?: boolean,"shuffle_questions"?: boolean,"status"?: string,"subject_id"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1829,6 +1855,38 @@ isOneToOne: false
       referencedColumns: ["institute_id","id"]
     }
                   ]
+                },"pen_marks": {
+                  Row: {
+                    "answer_id": string | null,"id": string,"institute_id": string,"marks": NonNullable<Json>,"page": number,"submission_id": string | null,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer_id"?: string | null,"id"?: string,"institute_id": string,"marks": NonNullable<Json>,"page": number,"submission_id"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "answer_id"?: string | null,"id"?: string,"institute_id"?: string,"marks"?: NonNullable<Json>,"page"?: number,"submission_id"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pen_marks_institute_id_answer_id_fkey"
+      columns: ["institute_id","answer_id"]
+isOneToOne: false
+      referencedRelation: "exam_answers"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "pen_marks_institute_id_submission_id_fkey"
+      columns: ["institute_id","submission_id"]
+isOneToOne: false
+      referencedRelation: "assignment_submissions"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "pen_marks_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"permissions": {
                   Row: {
                     "description": string,"key": string
@@ -1925,14 +1983,14 @@ isOneToOne: false
                   ]
                 },"questions": {
                   Row: {
-                    "archived_at": string | null,"bank_id": string,"created_at": string,"default_marks": number,"id": string,"institute_id": string,"kind": string,"prompt": string,"supersedes_id": string | null,"topic": string | null,"updated_at": string
+                    "archived_at": string | null,"bank_id": string,"created_at": string,"default_marks": number,"difficulty": string,"id": string,"image_path": string | null,"institute_id": string,"kind": string,"prompt": string,"supersedes_id": string | null,"topic": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"bank_id": string,"created_at"?: string,"default_marks": number,"id"?: string,"institute_id": string,"kind": string,"prompt": string,"supersedes_id"?: string | null,"topic"?: string | null,"updated_at"?: string
+                    "archived_at"?: string | null,"bank_id": string,"created_at"?: string,"default_marks": number,"difficulty"?: string,"id"?: string,"image_path"?: string | null,"institute_id": string,"kind": string,"prompt": string,"supersedes_id"?: string | null,"topic"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"bank_id"?: string,"created_at"?: string,"default_marks"?: number,"id"?: string,"institute_id"?: string,"kind"?: string,"prompt"?: string,"supersedes_id"?: string | null,"topic"?: string | null,"updated_at"?: string
+                    "archived_at"?: string | null,"bank_id"?: string,"created_at"?: string,"default_marks"?: number,"difficulty"?: string,"id"?: string,"image_path"?: string | null,"institute_id"?: string,"kind"?: string,"prompt"?: string,"supersedes_id"?: string | null,"topic"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -2518,6 +2576,12 @@ isOneToOne: false
 "archive_question":
 { Args: { "p_question_id": string }; Returns: undefined
                            },
+"attach_exam_file":
+{ Args: { "p_attempt_id": string,"p_exam_question_id": string,"p_path": string,"p_type": string }; Returns: undefined
+                           },
+"attach_paper_scan":
+{ Args: { "p_answer_id": string,"p_path": string,"p_type": string }; Returns: undefined
+                           },
 "batch_progress":
 { Args: { "p_batch_id": string }; Returns: {
               "completed": number,"enrollment_id": string,"lessons": number,"student_name": string,"subject_id": string,"subject_name": string
@@ -2577,6 +2641,11 @@ isOneToOne: false
 "evaluate_submission":
 { Args: { "p_feedback": string,"p_marks": number,"p_publish": boolean,"p_submission_id": string }; Returns: undefined
                            },
+"exam_answer_file":
+{ Args: { "p_answer_id": string }; Returns: {
+              "path": string,"type": string
+            }[]
+                           },
 "extend_exam":
 { Args: { "p_closes_at": string,"p_exam_id": string }; Returns: undefined
                            },
@@ -2584,6 +2653,9 @@ isOneToOne: false
 { Args: { "p_except"?: string,"p_institute_id": string,"p_phone": string }; Returns: {
               "id": string,"prospect_name": string,"status": string
             }[]
+                           },
+"get_answer_sheets":
+{ Args: { "p_exam_id": string }; Returns: Json
                            },
 "get_attempt_paper":
 { Args: { "p_attempt_id": string }; Returns: Json
@@ -2596,6 +2668,9 @@ isOneToOne: false
               "collected_this_month": number,"outstanding": number,"overdue": number
             }[]
                            },
+"get_marking":
+{ Args: { "p_answer_id": string,"p_submission_id": string }; Returns: Json
+                           },
 "get_my_context":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -2607,6 +2682,9 @@ isOneToOne: false
                            },
 "import_bank_statement":
 { Args: { "p_account_name": string,"p_file_name": string,"p_institute_id": string,"p_lines": Json }; Returns: Json
+                           },
+"import_questions":
+{ Args: { "p_bank_id": string,"p_questions": Json }; Returns: number
                            },
 "issue_batch_invoices":
 { Args: { "p_batch_id": string,"p_fee_structure_id": string }; Returns: number
@@ -2677,6 +2755,9 @@ isOneToOne: false
 "open_live_class":
 { Args: { "p_id": string }; Returns: string
                            },
+"pick_questions":
+{ Args: { "p_bank_id"?: string,"p_count": number,"p_difficulty"?: string,"p_exam_id": string,"p_kind"?: string,"p_negative_marks": number,"p_section_id"?: string,"p_topic"?: string }; Returns: number
+                           },
 "prepare_invitation":
 { Args: { "p_email": string,"p_full_name": string,"p_institute_id": string,"p_kind": string,"p_role_keys": (string)[],"p_target_id": string }; Returns: Json
                            },
@@ -2694,6 +2775,9 @@ isOneToOne: false
                            },
 "publish_timetable":
 { Args: { "p_timetable_id": string }; Returns: undefined
+                           },
+"question_image":
+{ Args: { "p_question_id": string }; Returns: string
                            },
 "reconciliation_summary":
 { Args: { "p_institute_id": string }; Returns: {
@@ -2788,6 +2872,9 @@ isOneToOne: false
 "revoke_student_card":
 { Args: { "p_card_id": string,"p_reason": string }; Returns: undefined
                            },
+"save_answer_sheet":
+{ Args: { "p_answers": Json,"p_enrollment_id": string,"p_exam_id": string,"p_replace"?: boolean }; Returns: string
+                           },
 "save_attendance":
 { Args: { "p_batch_id": string,"p_entry_id"?: string,"p_held_on": string,"p_reason"?: string,"p_records": Json,"p_subject_id": string,"p_submit"?: boolean }; Returns: string
                            },
@@ -2803,8 +2890,11 @@ isOneToOne: false
 "save_payslip":
 { Args: { "p_allowance": number,"p_lecture_count": number,"p_note"?: string,"p_other_deduction": number,"p_payslip_id": string,"p_provident_fund": number,"p_tax": number }; Returns: undefined
                            },
+"save_pen_marks":
+{ Args: { "p_answer_id": string,"p_marks": Json,"p_page": number,"p_submission_id": string }; Returns: undefined
+                           },
 "save_question":
-{ Args: { "p_bank_id": string,"p_explanation": string,"p_kind": string,"p_marks": number,"p_model_answer": string,"p_options": Json,"p_prompt": string,"p_question_id": string,"p_topic": string }; Returns: string
+{ Args: { "p_bank_id": string,"p_difficulty"?: string,"p_explanation": string,"p_image_path"?: string,"p_kind": string,"p_marks": number,"p_model_answer": string,"p_options": Json,"p_prompt": string,"p_question_id": string,"p_topic": string }; Returns: string
                            },
 "save_staff":
 { Args: { "p_branch_id"?: string,"p_department_id"?: string,"p_designation": string,"p_employee_no": string,"p_employment_status": string,"p_joined_on": string,"p_left_on": string,"p_membership_id": string }; Returns: string

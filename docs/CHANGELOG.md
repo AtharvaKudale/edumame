@@ -10,6 +10,14 @@
 - Doubts between a student and the teachers of the subject, discussions for a batch, and hiding of posts. A post can carry a
   photo or PDF. An administrator gives a student a mentor, who writes private or shared notes.
   Migration `20261228310000_discussions.sql`.
+- Question import from Excel, Word, PDF, CSV and text files with a preview, difficulty levels, pictures in questions,
+  automatic choice of questions, a different order for each student, and sections with their own time. The file is read
+  in the browser and nothing is stored before the teacher confirms. Migration `20261228320000_exam_tools.sql`. New
+  packages: `fflate` (opens Office files) and `pdfjs-dist` (reads PDF files).
+- Exams on paper: printed question paper, answer key and answer sheets with a code for each student. Photos or scans of
+  the filled sheets are read in the browser, and the teacher checks them before they count.
+- Photos of handwritten answers in exams, and marking with a pen on them and on handed in assignments. The student sees
+  the pen marks once the marks are published. Migration `20261228330000_paper_exams.sql`.
 
 ## 0.6.0 (unreleased)
 

@@ -58,7 +58,9 @@ export type UploadTarget = {
     | "learning"
     | "submissions"
     | "recruitment"
-    | "discussions";
+    | "discussions"
+    | "questions"
+    | "exam-answers";
   folder: string;
   accept: readonly string[];
   maxMegabytes: number;
