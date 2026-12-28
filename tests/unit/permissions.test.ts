@@ -19,7 +19,7 @@ describe("role permissions", () => {
     expect(scopesOf("student")).not.toContain("assigned");
     expect(scopesOf("student")).not.toContain("linked");
     expect(scopesOf("parent")).not.toContain("assigned");
-    const shared = ["institute.read", "calendar.read"];
+    const shared = ["institute.read", "calendar.read", "current_affairs.read"];
     for (const role of ["student", "parent"] as const) {
       const wide = Object.entries(ROLE_PERMISSIONS[role]).filter(([, s]) => s === "institute");
       expect(wide.map(([permission]) => permission).sort()).toEqual([...shared].sort());

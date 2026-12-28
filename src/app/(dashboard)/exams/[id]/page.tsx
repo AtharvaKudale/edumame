@@ -103,6 +103,7 @@ export default async function ExamPage({ params }: PageProps<"/exams/[id]">) {
           {(exam.status === "draft" || exam.is_on_paper) && <Prints exam={exam} />}
           <Paper exam={exam} session={session} state={state} />
           <Batches exam={exam} session={session} state={state} />
+          {state === "results_out" && <Analysis exam={exam} />}
           {exam.status !== "draft" && <Attempts exam={exam} session={session} state={state} />}
         </>
       ) : (
@@ -745,6 +746,46 @@ async function Attempts({ exam, session }: PartProps) {
           ]}
         />
       </div>
+    </Section>
+  );
+}
+
+/** Hard questions first, so the teacher knows what to teach again. */
+async function Analysis({ exam }: { exam: Exam }) {
+  const supabase = await createClient();
+  const rows = unwrap(await supabase.rpc("exam_question_analysis", { p_exam_id: exam.id }));
+  return (
+    <Section title="Question analysis">
+      <DataTable
+        caption="Question analysis"
+        rows={rows.sort((a, b) => a.percentage - b.percentage)}
+        getRowKey={(row) => String(row.number)}
+        emptyState={<EmptyState title="Nobody wrote this exam" />}
+        columns={[
+          { id: "number", header: "No.", cell: (row) => row.number },
+          {
+            id: "prompt",
+            header: "Question",
+            cell: (row) => (
+              <span className="line-clamp-2 max-w-md whitespace-normal">{row.prompt}</span>
+            ),
+          },
+          { id: "topic", header: "Topic", cell: (row) => row.topic ?? "–" },
+          {
+            id: "answered",
+            header: "Answered",
+            align: "end",
+            cell: (row) => `${row.answered} of ${row.students}`,
+          },
+          {
+            id: "full",
+            header: "Full marks",
+            align: "end",
+            cell: (row) => `${row.full_marks} of ${row.students}`,
+          },
+          { id: "score", header: "Score", align: "end", cell: (row) => `${row.percentage}%` },
+        ]}
+      />
     </Section>
   );
 }

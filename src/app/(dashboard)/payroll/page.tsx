@@ -19,11 +19,12 @@ import {
   savePayslip,
   savePayTerms,
 } from "@/features/payroll/actions";
-import { PAY_METHODS, recentMonths } from "@/features/payroll/values";
+import { PAY_METHODS } from "@/features/payroll/values";
 import { requirePermission, type Session } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { formatDate, formatMoney, formatMonth } from "@/lib/format";
 import { oneOf, readListParams } from "@/lib/list-params";
+import { recentMonths } from "@/lib/months";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 

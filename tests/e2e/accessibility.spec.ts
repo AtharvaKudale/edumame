@@ -27,6 +27,9 @@ const PAGES: Record<string, string[]> = {
   ],
   manager: ["/dashboard", "/students", "/staff", "/attendance", "/fees", "/timetable"],
   teacher: [
+    "/leaderboard",
+    "/current-affairs",
+    "/helpdesk",
     "/discussions",
     "/mentoring",
     "/dashboard",
@@ -38,6 +41,9 @@ const PAGES: Record<string, string[]> = {
     "/exams",
   ],
   student1: [
+    "/planner",
+    "/leaderboard",
+    "/helpdesk",
     "/dashboard",
     "/profile",
     "/timetable",

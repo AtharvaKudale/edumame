@@ -18,6 +18,14 @@
   the filled sheets are read in the browser, and the teacher checks them before they count.
 - Photos of handwritten answers in exams, and marking with a pen on them and on handed in assignments. The student sees
   the pen marks once the marks are published. Migration `20261228330000_paper_exams.sql`.
+- Rank, rank in the batch and percentile in published results, a progress page with the topics to work on for each student,
+  and an analysis of each question for teachers.
+- Badges for a place among the first three, full marks, attendance and work on time, and a monthly leaderboard for each
+  batch. Families see the first ten with their points, and an administrator can hide it in the settings.
+- A study planner for students, which parents can read, and current affairs written by teachers.
+  Migration `20261228340000_progress.sql`.
+- Helpdesk: students, parents and staff open tickets, and an administrator or the reception answers, assigns and solves
+  them. Notes for the office stay in the office. Migration `20261228350000_helpdesk.sql`.
 
 ## 0.6.0 (unreleased)
 

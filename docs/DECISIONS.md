@@ -127,13 +127,13 @@ A scan does not save anything: someone could hold up a photo of a card, so the t
 A phone can report a false location, so a check-in only appears next to the name on the teacher's sheet. The students are
 mostly minors, so EduMame stores the distance from the institute and not where the student was.
 
-### D20. A branch manager sees one branch (waits for the owner's confirmation)
+### D20. A branch manager sees one branch (confirmed by the owner on 28 December 2026)
 
 The scope `branch` covers the batches and staff of the branch in the manager's own staff record. Only an administrator can
 change that record. The role reads, and decides about student leave. To widen it, change its rows in `role_permissions` and in
 the catalogue. The librarian can only look up students until the owner chooses a library module.
 
-### D21. How pay is calculated (waits for the owner's confirmation)
+### D21. How pay is calculated (confirmed by the owner on 28 December 2026)
 
 - Salary pay = monthly salary × (days employed − unpaid days) ÷ calendar days of the month.
 - Unpaid days are absent days, half of each half day, and approved leave of the type unpaid. A day without a mark is paid.
@@ -145,3 +145,9 @@ the catalogue. The librarian can only look up students until the owner chooses a
 
 A video service inside EduMame costs money every month and needs the owner's approval. So a class carries a link to Zoom,
 Google Meet, Teams or YouTube. A service with rooms inside EduMame can replace the link later without a change to the schedule.
+
+### D23. Percentile, weak topics and leaderboard points
+
+The percentile is the share of students with the same or fewer marks, as entrance exams in India use it. A topic is weak below
+50% of the marks in at least 3 questions. The leaderboard counts exams 60, attendance 20 and work on time 20, and leaves out
+a part that has no records in that month. An absent student gets 0 for that exam. Families see only the points of others.

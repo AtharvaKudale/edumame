@@ -645,6 +645,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"current_affairs": {
+                  Row: {
+                    "body": string,"category": string,"created_at": string,"created_by": string | null,"happened_on": string,"id": string,"institute_id": string,"source_url": string | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"category": string,"created_at"?: string,"created_by"?: string | null,"happened_on": string,"id"?: string,"institute_id": string,"source_url"?: string | null,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "body"?: string,"category"?: string,"created_at"?: string,"created_by"?: string | null,"happened_on"?: string,"id"?: string,"institute_id"?: string,"source_url"?: string | null,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "current_affairs_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "current_affairs_institute_id_fkey"
+      columns: ["institute_id"]
+isOneToOne: false
+      referencedRelation: "institutes"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"departments": {
                   Row: {
                     "archived_at": string | null,"code": string,"created_at": string,"head_staff_id": string | null,"id": string,"institute_id": string,"name": string,"updated_at": string
@@ -1007,14 +1033,14 @@ isOneToOne: false
                   ]
                 },"exam_results": {
                   Row: {
-                    "attempt_id": string,"enrollment_id": string,"exam_id": string,"grade": string | null,"id": string,"institute_id": string,"is_passed": boolean,"max_marks": number,"published_at": string,"total_marks": number
+                    "attempt_id": string,"batch_rank": number | null,"enrollment_id": string,"exam_id": string,"grade": string | null,"id": string,"institute_id": string,"is_passed": boolean,"max_marks": number,"percentile": number | null,"published_at": string,"rank": number | null,"students": number | null,"total_marks": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempt_id": string,"enrollment_id": string,"exam_id": string,"grade"?: string | null,"id"?: string,"institute_id": string,"is_passed": boolean,"max_marks": number,"published_at"?: string,"total_marks": number
+                    "attempt_id": string,"batch_rank"?: number | null,"enrollment_id": string,"exam_id": string,"grade"?: string | null,"id"?: string,"institute_id": string,"is_passed": boolean,"max_marks": number,"percentile"?: number | null,"published_at"?: string,"rank"?: number | null,"students"?: number | null,"total_marks": number
                   }
                   Update: {
-                    "attempt_id"?: string,"enrollment_id"?: string,"exam_id"?: string,"grade"?: string | null,"id"?: string,"institute_id"?: string,"is_passed"?: boolean,"max_marks"?: number,"published_at"?: string,"total_marks"?: number
+                    "attempt_id"?: string,"batch_rank"?: number | null,"enrollment_id"?: string,"exam_id"?: string,"grade"?: string | null,"id"?: string,"institute_id"?: string,"is_passed"?: boolean,"max_marks"?: number,"percentile"?: number | null,"published_at"?: string,"rank"?: number | null,"students"?: number | null,"total_marks"?: number
                   }
                   Relationships: [
                     {
@@ -1251,6 +1277,64 @@ isOneToOne: true
       referencedColumns: ["institute_id","user_id"]
     }
                   ]
+                },"help_replies": {
+                  Row: {
+                    "author_id": string | null,"author_name": string,"body": string,"created_at": string,"id": string,"institute_id": string,"is_internal": boolean,"is_office": boolean,"ticket_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"author_name": string,"body": string,"created_at"?: string,"id"?: string,"institute_id": string,"is_internal"?: boolean,"is_office": boolean,"ticket_id": string
+                  }
+                  Update: {
+                    "author_id"?: string | null,"author_name"?: string,"body"?: string,"created_at"?: string,"id"?: string,"institute_id"?: string,"is_internal"?: boolean,"is_office"?: boolean,"ticket_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "help_replies_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "help_replies_institute_id_ticket_id_fkey"
+      columns: ["institute_id","ticket_id"]
+isOneToOne: false
+      referencedRelation: "help_tickets"
+      referencedColumns: ["institute_id","id"]
+    }
+                  ]
+                },"help_tickets": {
+                  Row: {
+                    "assigned_name": string | null,"assigned_to": string | null,"author_id": string | null,"author_name": string,"body": string,"category": string,"created_at": string,"id": string,"institute_id": string,"last_reply_at": string,"priority": string,"solved_at": string | null,"status": string,"ticket_no": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_name"?: string | null,"assigned_to"?: string | null,"author_id"?: string | null,"author_name": string,"body": string,"category": string,"created_at"?: string,"id"?: string,"institute_id": string,"last_reply_at"?: string,"priority"?: string,"solved_at"?: string | null,"status"?: string,"ticket_no": string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "assigned_name"?: string | null,"assigned_to"?: string | null,"author_id"?: string | null,"author_name"?: string,"body"?: string,"category"?: string,"created_at"?: string,"id"?: string,"institute_id"?: string,"last_reply_at"?: string,"priority"?: string,"solved_at"?: string | null,"status"?: string,"ticket_no"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "help_tickets_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "help_tickets_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "help_tickets_institute_id_fkey"
+      columns: ["institute_id"]
+isOneToOne: false
+      referencedRelation: "institutes"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"institute_memberships": {
                   Row: {
                     "created_at": string,"id": string,"institute_id": string,"status": string,"updated_at": string,"user_id": string
@@ -1279,14 +1363,14 @@ isOneToOne: false
                   ]
                 },"institute_settings": {
                   Row: {
-                    "address": string | null,"attendance_edit_hours": number,"created_at": string,"currency": string,"email": string | null,"fee_reminder_days_after": (number)[],"fee_reminder_days_before": (number)[],"institute_id": string,"logo_path": string | null,"phone": string | null,"time_zone": string,"updated_at": string,"website": string | null
+                    "address": string | null,"attendance_edit_hours": number,"created_at": string,"currency": string,"email": string | null,"fee_reminder_days_after": (number)[],"fee_reminder_days_before": (number)[],"institute_id": string,"logo_path": string | null,"phone": string | null,"show_leaderboard": boolean,"time_zone": string,"updated_at": string,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"attendance_edit_hours"?: number,"created_at"?: string,"currency"?: string,"email"?: string | null,"fee_reminder_days_after"?: (number)[],"fee_reminder_days_before"?: (number)[],"institute_id": string,"logo_path"?: string | null,"phone"?: string | null,"time_zone"?: string,"updated_at"?: string,"website"?: string | null
+                    "address"?: string | null,"attendance_edit_hours"?: number,"created_at"?: string,"currency"?: string,"email"?: string | null,"fee_reminder_days_after"?: (number)[],"fee_reminder_days_before"?: (number)[],"institute_id": string,"logo_path"?: string | null,"phone"?: string | null,"show_leaderboard"?: boolean,"time_zone"?: string,"updated_at"?: string,"website"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"attendance_edit_hours"?: number,"created_at"?: string,"currency"?: string,"email"?: string | null,"fee_reminder_days_after"?: (number)[],"fee_reminder_days_before"?: (number)[],"institute_id"?: string,"logo_path"?: string | null,"phone"?: string | null,"time_zone"?: string,"updated_at"?: string,"website"?: string | null
+                    "address"?: string | null,"attendance_edit_hours"?: number,"created_at"?: string,"currency"?: string,"email"?: string | null,"fee_reminder_days_after"?: (number)[],"fee_reminder_days_before"?: (number)[],"institute_id"?: string,"logo_path"?: string | null,"phone"?: string | null,"show_leaderboard"?: boolean,"time_zone"?: string,"updated_at"?: string,"website"?: string | null
                   }
                   Relationships: [
                     {
@@ -2157,6 +2241,26 @@ isOneToOne: true
       referencedColumns: ["institute_id","user_id"]
     }
                   ]
+                },"student_badges": {
+                  Row: {
+                    "detail": string,"earned_at": string,"id": string,"institute_id": string,"kind": string,"period": string,"student_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "detail": string,"earned_at"?: string,"id"?: string,"institute_id": string,"kind": string,"period": string,"student_id": string
+                  }
+                  Update: {
+                    "detail"?: string,"earned_at"?: string,"id"?: string,"institute_id"?: string,"kind"?: string,"period"?: string,"student_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "student_badges_institute_id_student_id_fkey"
+      columns: ["institute_id","student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["institute_id","id"]
+    }
+                  ]
                 },"student_cards": {
                   Row: {
                     "created_at": string,"id": string,"institute_id": string,"issued_by": string | null,"issued_on": string,"revoke_reason": string | null,"revoked_at": string | null,"student_id": string,"token": string,"updated_at": string,"valid_until": string
@@ -2349,6 +2453,32 @@ isOneToOne: false
 isOneToOne: true
       referencedRelation: "institute_memberships"
       referencedColumns: ["institute_id","user_id"]
+    }
+                  ]
+                },"study_tasks": {
+                  Row: {
+                    "created_at": string,"done_at": string | null,"id": string,"institute_id": string,"minutes": number | null,"planned_on": string,"student_id": string,"subject_id": string | null,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"done_at"?: string | null,"id"?: string,"institute_id": string,"minutes"?: number | null,"planned_on": string,"student_id": string,"subject_id"?: string | null,"title": string
+                  }
+                  Update: {
+                    "created_at"?: string,"done_at"?: string | null,"id"?: string,"institute_id"?: string,"minutes"?: number | null,"planned_on"?: string,"student_id"?: string,"subject_id"?: string | null,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "study_tasks_institute_id_student_id_fkey"
+      columns: ["institute_id","student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "study_tasks_institute_id_subject_id_fkey"
+      columns: ["institute_id","subject_id"]
+isOneToOne: false
+      referencedRelation: "subjects"
+      referencedColumns: ["institute_id","id"]
     }
                   ]
                 },"subjects": {
@@ -2646,6 +2776,11 @@ isOneToOne: false
               "path": string,"type": string
             }[]
                            },
+"exam_question_analysis":
+{ Args: { "p_exam_id": string }; Returns: {
+              "answered": number,"difficulty": string,"full_marks": number,"number": number,"percentage": number,"prompt": string,"students": number,"topic": string
+            }[]
+                           },
 "extend_exam":
 { Args: { "p_closes_at": string,"p_exam_id": string }; Returns: undefined
                            },
@@ -2698,6 +2833,11 @@ isOneToOne: false
 "issue_student_cards":
 { Args: { "p_institute_id": string,"p_student_ids": (string)[],"p_valid_until": string }; Returns: number
                            },
+"leaderboard":
+{ Args: { "p_batch_id": string,"p_month": string }; Returns: {
+              "attendance": number,"exams": number,"is_own": boolean,"on_time": number,"place": number,"points": number,"student_id": string,"student_name": string
+            }[]
+                           },
 "list_admission_owners":
 { Args: { "p_institute_id": string }; Returns: {
               "full_name": string,"user_id": string
@@ -2721,6 +2861,11 @@ isOneToOne: false
 "list_handed_in":
 { Args: { "p_assignment_ids": (string)[] }; Returns: {
               "assignment_id": string,"enrollment_id": string
+            }[]
+                           },
+"list_helpdesk_staff":
+{ Args: { "p_institute_id": string }; Returns: {
+              "full_name": string,"user_id": string
             }[]
                            },
 "list_my_classes":
@@ -2754,6 +2899,9 @@ isOneToOne: false
                            },
 "open_live_class":
 { Args: { "p_id": string }; Returns: string
+                           },
+"open_ticket":
+{ Args: { "p_body": string,"p_category": string,"p_institute_id": string,"p_title": string }; Returns: string
                            },
 "pick_questions":
 { Args: { "p_bank_id"?: string,"p_count": number,"p_difficulty"?: string,"p_exam_id": string,"p_kind"?: string,"p_negative_marks": number,"p_section_id"?: string,"p_topic"?: string }; Returns: number
@@ -2798,6 +2946,9 @@ isOneToOne: false
                            },
 "reopen_results":
 { Args: { "p_exam_id": string,"p_reason": string }; Returns: undefined
+                           },
+"reply_to_ticket":
+{ Args: { "p_body": string,"p_is_internal"?: boolean,"p_ticket_id": string }; Returns: undefined
                            },
 "reply_to_topic":
 { Args: { "p_body": string,"p_storage_path"?: string,"p_topic_id": string }; Returns: undefined
@@ -2935,6 +3086,9 @@ isOneToOne: false
 "set_topic_solved":
 { Args: { "p_is_solved": boolean,"p_topic_id": string }; Returns: undefined
                            },
+"solve_own_ticket":
+{ Args: { "p_ticket_id": string }; Returns: undefined
+                           },
 "staff_attendance_summary":
 { Args: { "p_from": string,"p_institute_id": string,"p_to": string }; Returns: {
               "absent": number,"half_day": number,"on_leave": number,"present": number,"staff_id": string
@@ -2946,6 +3100,11 @@ isOneToOne: false
 "start_topic":
 { Args: { "p_batch_id": string,"p_body": string,"p_kind": string,"p_storage_path"?: string,"p_subject_id": string,"p_title": string }; Returns: string
                            },
+"student_topics":
+{ Args: { "p_student_id": string }; Returns: {
+              "marks": number,"max_marks": number,"percentage": number,"questions": number,"subject_name": string,"topic": string
+            }[]
+                           },
 "submit_assignment":
 { Args: { "p_assignment_id": string,"p_body": string,"p_file_name": string,"p_storage_path": string }; Returns: string
                            },
@@ -2956,6 +3115,9 @@ isOneToOne: false
 { Args: { "p_line_id": string,"p_search"?: string }; Returns: {
               "amount": number,"invoice_no": string,"method": string,"paid_on": string,"payment_id": string,"reference_no": string,"student_name": string
             }[]
+                           },
+"update_ticket":
+{ Args: { "p_assigned_to": string,"p_priority": string,"p_status": string,"p_ticket_id": string }; Returns: undefined
                            },
 "verify_student_document":
 { Args: { "p_document_id": string }; Returns: undefined

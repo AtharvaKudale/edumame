@@ -92,6 +92,10 @@ test("an administrator sets the reminder days and searches staff and exams", asy
 
 // Which pages each role may open. Every other page answers "Page not found".
 const PAGES = [
+  "/leaderboard",
+  "/planner",
+  "/current-affairs",
+  "/helpdesk",
   "/profile",
   "/users",
   "/staff",
@@ -121,8 +125,10 @@ const PAGES = [
   "/question-banks",
 ];
 const ALLOWED: Record<string, string[]> = {
-  admin: PAGES,
+  // Only a student and the parents have a study plan.
+  admin: PAGES.filter((path) => path !== "/planner"),
   admissions: [
+    "/helpdesk",
     "/profile",
     "/staff-leave",
     "/payslips",
@@ -135,6 +141,7 @@ const ALLOWED: Record<string, string[]> = {
     "/students",
   ],
   manager: [
+    "/helpdesk",
     "/live-classes",
     "/profile",
     "/staff",
@@ -145,6 +152,7 @@ const ALLOWED: Record<string, string[]> = {
     "/students",
   ],
   reception: [
+    "/helpdesk",
     "/profile",
     "/staff-leave",
     "/payslips",
@@ -153,8 +161,9 @@ const ALLOWED: Record<string, string[]> = {
     "/applications",
     "/students",
   ],
-  librarian: ["/profile", "/staff-leave", "/payslips", "/batches", "/students"],
+  librarian: ["/helpdesk", "/profile", "/staff-leave", "/payslips", "/batches", "/students"],
   accountant: [
+    "/helpdesk",
     "/profile",
     "/staff-leave",
     "/payslips",
@@ -164,6 +173,9 @@ const ALLOWED: Record<string, string[]> = {
     "/students",
   ],
   teacher: [
+    "/leaderboard",
+    "/current-affairs",
+    "/helpdesk",
     "/discussions",
     "/mentoring",
     "/live-classes",
@@ -178,6 +190,10 @@ const ALLOWED: Record<string, string[]> = {
     "/question-banks",
   ],
   student1: [
+    "/leaderboard",
+    "/planner",
+    "/current-affairs",
+    "/helpdesk",
     "/discussions",
     "/mentoring",
     "/live-classes",
@@ -191,6 +207,10 @@ const ALLOWED: Record<string, string[]> = {
     "/exams",
   ],
   parent1: [
+    "/leaderboard",
+    "/planner",
+    "/current-affairs",
+    "/helpdesk",
     "/mentoring",
     "/live-classes",
     "/profile",

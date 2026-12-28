@@ -4,7 +4,12 @@ import { ActionForm } from "@/components/forms/action-form";
 import { Section } from "@/components/shared/details";
 import { PageHeader } from "@/components/shared/page-header";
 import { CheckInPlaces } from "@/features/attendance/check-in-places";
-import { saveFeeReminders, saveInstitute, uploadLogo } from "@/features/institute/actions";
+import {
+  saveFeeReminders,
+  saveLeaderboard,
+  saveInstitute,
+  uploadLogo,
+} from "@/features/institute/actions";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { logoUrl } from "@/lib/files";
@@ -101,6 +106,21 @@ export default async function SettingsPage() {
         <p className="mt-4 text-sm text-muted-foreground">
           Students and parents get these in their notifications each morning.
         </p>
+      </Section>
+      <Section title="Leaderboard">
+        <ActionForm
+          action={saveLeaderboard}
+          submitLabel="Save"
+          fields={[
+            {
+              type: "checkbox",
+              name: "show_leaderboard",
+              label: "Show the leaderboard to students and parents",
+              hint: "They see the first ten names of their batch with points, and their own place.",
+              defaultChecked: settings.show_leaderboard,
+            },
+          ]}
+        />
       </Section>
       <Section title="Logo">
         {session.logoPath && (

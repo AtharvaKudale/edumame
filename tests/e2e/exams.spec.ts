@@ -82,7 +82,7 @@ test("marking and publishing shows the result to the family", async ({ browser, 
 
   await parent.reload();
   await expect(parent.getByRole("cell", { name: "4.5 of 5 (90%)" })).toBeVisible();
-  await parent.getByRole("link", { name: "Aarav Demo" }).click();
+  await parent.getByRole("link", { name: "Aarav Demo", exact: true }).click();
   await expect(parent.getByRole("heading", { name: "Result sheet" })).toBeVisible();
 
   const student = await (await browser.newContext()).newPage();

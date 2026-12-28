@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { recentMonths } from "@/features/payroll/values";
+import { recentMonths } from "@/lib/months";
 
 describe("payroll months", () => {
   it("counts back over the new year", () => {

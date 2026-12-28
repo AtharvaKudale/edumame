@@ -101,6 +101,15 @@ export const PERMISSIONS = {
   "results.read": "View results",
   "results.publish": "Publish results",
 
+  "planner.read": "View a study plan",
+  "planner.write": "Write the own study plan",
+  "current_affairs.read": "Read current affairs",
+  "current_affairs.manage": "Write current affairs",
+  "leaderboards.read": "View badges and leaderboards",
+
+  "helpdesk.use": "Open help tickets and follow the own ones",
+  "helpdesk.manage": "Answer and assign every help ticket",
+
   "announcements.read": "View announcements addressed to the user",
   "announcements.publish": "Publish announcements",
   "notifications.read": "View own notifications",
@@ -120,6 +129,7 @@ const everyone: Grants = {
   "calendar.read": "institute",
   "announcements.read": "own",
   "notifications.read": "own",
+  "helpdesk.use": "own",
 };
 
 /**
@@ -130,6 +140,10 @@ const everyone: Grants = {
 export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   administrator: {
     ...everyone,
+    "current_affairs.read": "institute",
+    "current_affairs.manage": "institute",
+    "leaderboards.read": "institute",
+    "helpdesk.manage": "institute",
     "discussions.read": "institute",
     "discussions.write": "institute",
     "discussions.moderate": "institute",
@@ -225,6 +239,7 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   },
   receptionist: {
     ...everyone,
+    "helpdesk.manage": "institute",
     "payslips.read": "own",
     "staff_leave.request": "own",
     "academics.read": "institute",
@@ -293,6 +308,9 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   },
   teacher: {
     ...everyone,
+    "current_affairs.read": "institute",
+    "current_affairs.manage": "institute",
+    "leaderboards.read": "assigned",
     "discussions.read": "assigned",
     "discussions.write": "assigned",
     "discussions.moderate": "assigned",
@@ -330,6 +348,10 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   },
   student: {
     ...everyone,
+    "planner.read": "own",
+    "planner.write": "own",
+    "current_affairs.read": "institute",
+    "leaderboards.read": "own",
     "discussions.read": "own",
     "discussions.write": "own",
     "mentoring.read": "own",
@@ -358,6 +380,9 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   },
   parent: {
     ...everyone,
+    "planner.read": "linked",
+    "current_affairs.read": "institute",
+    "leaderboards.read": "linked",
     "mentoring.read": "linked",
     "live_classes.read": "linked",
     "student_cards.read": "linked",

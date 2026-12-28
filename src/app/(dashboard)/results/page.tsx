@@ -25,7 +25,7 @@ export default async function ResultsPage({ searchParams }: PageProps<"/results"
   const [batches, subjects] = await Promise.all([getBatchOptions(), getSubjectOptions()]);
   const supabase = await createClient();
   let query = supabase.from("exam_results").select(
-    `id, total_marks, max_marks, is_passed, published_at, exams!inner(title, subject_id),
+    `id, total_marks, max_marks, is_passed, rank, students, percentile, published_at, exams!inner(title, subject_id),
        enrollments!inner(batch_id, students!inner(id, full_name))`,
     { count: "exact" },
   );
@@ -77,6 +77,30 @@ export default async function ResultsPage({ searchParams }: PageProps<"/results"
             id: "result",
             header: "Result",
             cell: (row) => (row.is_passed ? "Passed" : "Not passed"),
+          },
+          {
+            id: "rank",
+            header: "Rank",
+            align: "end",
+            cell: (row) => `${row.rank} of ${row.students}`,
+          },
+          {
+            id: "percentile",
+            header: "Percentile",
+            align: "end",
+            cell: (row) => row.percentile,
+          },
+          {
+            id: "progress",
+            header: "Progress",
+            cell: (row) => (
+              <Link
+                href={`/results/student/${row.enrollments.students.id}` as Route}
+                className="text-primary hover:underline"
+              >
+                Topics<span className="sr-only"> of {row.enrollments.students.full_name}</span>
+              </Link>
+            ),
           },
         ]}
       />
