@@ -18,6 +18,7 @@ import {
   setLessonDone,
 } from "@/features/learning/actions";
 import { LEARNING_FILE_TYPES, lessonFields } from "@/features/learning/forms";
+import { StudyPlayer } from "@/features/learning/study-player";
 import { embedUrl } from "@/features/learning/video";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
@@ -52,6 +53,21 @@ export default async function LessonPage({ params }: PageProps<"/learning/lesson
     unwrap(await supabase.rpc("list_my_classes")).some(
       (row) => row.course_id === parent.course_id && row.subject_id === parent.subject_id,
     );
+  const [positions, notes] = isStudent
+    ? await Promise.all([
+        supabase
+          .from("video_positions")
+          .select("resource_id, position_seconds, is_finished, learning_resources!inner(lesson_id)")
+          .eq("learning_resources.lesson_id", id)
+          .then(unwrap),
+        supabase
+          .from("video_notes")
+          .select("id, resource_id, at_seconds, body, learning_resources!inner(lesson_id)")
+          .eq("learning_resources.lesson_id", id)
+          .order("at_seconds")
+          .then(unwrap),
+      ])
+    : [[], []];
   const isDone = isStudent && lesson.learning_progress.length > 0;
 
   return (
@@ -182,7 +198,21 @@ export default async function LessonPage({ params }: PageProps<"/learning/lesson
                       />
                     )}
                   </div>
-                  <ResourcePlayer resource={resource} />
+                  <ResourcePlayer
+                    resource={resource}
+                    study={
+                      isStudent
+                        ? {
+                            // A finished video starts again from the beginning.
+                            startSeconds:
+                              positions.find(
+                                (row) => row.resource_id === resource.id && !row.is_finished,
+                              )?.position_seconds ?? 0,
+                            notes: notes.filter((row) => row.resource_id === resource.id),
+                          }
+                        : undefined
+                    }
+                  />
                 </li>
               );
             })}
@@ -201,12 +231,19 @@ type PlayerProps = {
     url: string | null;
     mime_type: string | null;
   };
+  /** Given for students, who get notes and continue where they stopped. */
+  study?: Pick<React.ComponentProps<typeof StudyPlayer>, "startSeconds" | "notes">;
 };
 
 /** Plays an uploaded video, or a YouTube or Vimeo one. Other resources open as a link. */
-function ResourcePlayer({ resource }: PlayerProps) {
+function ResourcePlayer({ resource, study }: PlayerProps) {
   const frame = "aspect-video w-full max-w-3xl rounded-lg border bg-black";
-  if (resource.mime_type?.startsWith("video/")) {
+  const isUpload = resource.mime_type?.startsWith("video/");
+  const embed = resource.kind === "video" && resource.url ? embedUrl(resource.url) : null;
+  if (study && (isUpload || embed)) {
+    return <StudyPlayer resourceId={resource.id} title={resource.title} embed={embed} {...study} />;
+  }
+  if (isUpload) {
     return (
       <video
         controls
@@ -217,7 +254,6 @@ function ResourcePlayer({ resource }: PlayerProps) {
       />
     );
   }
-  const embed = resource.kind === "video" && resource.url ? embedUrl(resource.url) : null;
   if (!embed) return null;
   return (
     <iframe

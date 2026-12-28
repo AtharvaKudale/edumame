@@ -2223,6 +2223,58 @@ isOneToOne: false
       referencedColumns: ["institute_id","id"]
     }
                   ]
+                },"video_notes": {
+                  Row: {
+                    "at_seconds": number,"body": string | null,"created_at": string,"id": string,"institute_id": string,"resource_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at_seconds": number,"body"?: string | null,"created_at"?: string,"id"?: string,"institute_id": string,"resource_id": string,"user_id"?: string
+                  }
+                  Update: {
+                    "at_seconds"?: number,"body"?: string | null,"created_at"?: string,"id"?: string,"institute_id"?: string,"resource_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "video_notes_institute_id_resource_id_fkey"
+      columns: ["institute_id","resource_id"]
+isOneToOne: false
+      referencedRelation: "learning_resources"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "video_notes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"video_positions": {
+                  Row: {
+                    "duration_seconds": number | null,"institute_id": string,"is_finished": boolean | null,"position_seconds": number,"resource_id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "duration_seconds"?: number | null,"institute_id": string,"is_finished"?: never,"position_seconds": number,"resource_id": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "duration_seconds"?: number | null,"institute_id"?: string,"is_finished"?: never,"position_seconds"?: number,"resource_id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "video_positions_institute_id_resource_id_fkey"
+      columns: ["institute_id","resource_id"]
+isOneToOne: false
+      referencedRelation: "learning_resources"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "video_positions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -2561,6 +2613,9 @@ isOneToOne: false
                            },
 "save_staff_attendance":
 { Args: { "p_held_on": string,"p_institute_id": string,"p_records": Json }; Returns: number
+                           },
+"save_video_position":
+{ Args: { "p_duration"?: number,"p_position": number,"p_resource_id": string }; Returns: undefined
                            },
 "scan_student_card":
 { Args: { "p_batch_id": string,"p_held_on": string,"p_subject_id": string,"p_token": string }; Returns: string

@@ -172,3 +172,31 @@ export const setLessonDone = defineAction(
     return input.done === "yes" ? "Marked as done" : "Marked as not done";
   },
 );
+
+export const addVideoNote = defineAction(
+  {
+    permission: "content.read",
+    schema: z.object({
+      resource_id: id,
+      at_seconds: integer(0, 86_400),
+      body: optionalText(2000),
+    }),
+  },
+  async ({ input, session, supabase }) => {
+    unwrap(
+      await supabase
+        .from("video_notes")
+        .insert({ ...input, institute_id: session.instituteId })
+        .select("id"),
+    );
+    return input.body ? "Note saved" : "Bookmark saved";
+  },
+);
+
+export const removeVideoNote = defineAction(
+  { permission: "content.read", schema: z.object({ id }) },
+  async ({ input, supabase }) => {
+    unwrapChanged(await supabase.from("video_notes").delete().eq("id", input.id).select("id"));
+    return "Removed";
+  },
+);

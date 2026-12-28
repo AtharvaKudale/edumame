@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0, unreleased
+
+- Videos in lessons continue where the student stopped, and the dashboard lists unfinished ones. Students add private notes
+  and bookmarks at a time in the video. It works for uploads, YouTube and Vimeo. Migration `20261228290000_video_tools.sql`.
+
 ## 0.6.0 (unreleased)
 
 ### Added

@@ -132,6 +132,8 @@ Reconciliation:
 | `assignment_submissions` | assignment_id, enrollment_id, body, storage_path, submitted_at, is_late, attempt_no    | Unique (assignment_id, enrollment_id, attempt_no). The server sets the time.  |
 | `assignment_evaluations` | submission_id, marks, feedback, evaluated_by, published_at                             | One per submission. Marks between 0 and the maximum, checked by the function. |
 | `learning_progress`      | lesson_id, enrollment_id, completed_at                                                 | Unique (lesson_id, enrollment_id).                                            |
+| `video_positions`        | user_id, resource_id, position_seconds, is_finished                                    | Private to the person.                                                        |
+| `video_notes`            | user_id, resource_id, at_seconds, body                                                 | Private to the person. A note without text is a bookmark.                     |
 
 ## Examinations
 

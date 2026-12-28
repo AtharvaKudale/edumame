@@ -11,6 +11,7 @@ import { TablePagination } from "@/components/shared/table-pagination";
 import { Progress } from "@/components/ui/progress";
 import { getBatchOptions, getSubjectOptions } from "@/features/academics/options";
 import { createModule } from "@/features/learning/actions";
+import { ContinueWatching } from "@/features/learning/continue-watching";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import {
@@ -84,7 +85,14 @@ export default async function LearningPage({ searchParams }: PageProps<"/learnin
           { value: "progress", label: "Progress", href: "/learning?tab=progress" },
         ]}
       />
-      {tab === "progress" ? <BatchProgress params={params} /> : <Modules params={params} />}
+      {tab === "progress" ? (
+        <BatchProgress params={params} />
+      ) : (
+        <>
+          <ContinueWatching />
+          <Modules params={params} />
+        </>
+      )}
     </>
   );
 }
