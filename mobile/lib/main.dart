@@ -36,6 +36,7 @@ class EduMameApp extends ConsumerWidget {
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
             fontSize: 11,
+            letterSpacing: 0,
             fontWeight: FontWeight.w500,
             color: states.contains(WidgetState.selected)
                 ? colors.onSurface

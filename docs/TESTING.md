@@ -1,15 +1,18 @@
 # Testing
 
-| Layer              | Tool                    | Location         | Command                                  | State   |
-| ------------------ | ----------------------- | ---------------- | ---------------------------------------- | ------- |
-| Unit and component | Vitest, Testing Library | `tests/unit`     | `npm test`                               | Running |
-| End-to-end         | Playwright              | `tests/e2e`      | `npm run build`, then `npm run test:e2e` | Running |
-| Database and RLS   | pgTAP, Supabase CLI     | `supabase/tests` | `npm run db:test`                        | Running |
+| Layer              | Tool                     | Location                  | Command                                     | State       |
+| ------------------ | ------------------------ | ------------------------- | ------------------------------------------- | ----------- |
+| Unit and component | Vitest, Testing Library  | `tests/unit`              | `npm test`                                  | Running     |
+| End-to-end         | Playwright               | `tests/e2e`               | `npm run build`, then `npm run test:e2e`    | Running     |
+| Database and RLS   | pgTAP, Supabase CLI      | `supabase/tests`          | `npm run db:test`                           | Running     |
+| App logic          | Flutter test             | `mobile/test`             | `flutter test` in `mobile`                  | Running     |
+| App on a device    | Flutter integration test | `mobile/integration_test` | See [mobile/README.md](../mobile/README.md) | Run by hand |
 
 End-to-end tests use the production build, on desktop and phone sizes. To use an installed Chrome instead of downloading
 Playwright's browser, set `PLAYWRIGHT_CHANNEL=chrome`.
 
-GitHub Actions starts a local Supabase stack and runs every check on each pull request and on `main`.
+GitHub Actions starts a local Supabase stack and runs every web check on each pull request and on `main`. The app has its own
+workflow, which runs when something in `mobile` changes. It does not run the device tests.
 
 On Windows with Docker, database commands may need the stack's network:
 `npx supabase test db --network-id edumame_local`. End-to-end tests change the seed data, so run

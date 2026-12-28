@@ -7,7 +7,7 @@ the same backend.
 flowchart LR
   browser["Browser"] --> next["Next.js on Vercel"]
   browser -->|"live queries, realtime"| api["Supabase API"]
-  mobile["Flutter apps, Phase 2"] -.-> api
+  mobile["Flutter app for Android"] --> api
   next -->|"acts as the signed-in user"| api
   api --> rls["RLS policies and functions"]
   rls --> db[("PostgreSQL")]
@@ -19,7 +19,7 @@ flowchart LR
 ## Principles
 
 1. **The database is the authority.** RLS and PostgreSQL functions hold every rule that protects data. The web app and
-   the future mobile apps are clients of the same rules.
+   the mobile app are clients of the same rules.
 2. **The web server has no special power.** It sends the user's own token to Supabase. The service-role key is not part
    of the web app.
 3. **Reads go direct, sensitive writes go through functions.** Lists read tables under RLS. Admissions, money, attempts
@@ -65,7 +65,8 @@ roles use it.
 Phase 1 has one institute. A user's memberships decide the institute, so no page or address contains a hard-coded one.
 When a second institute exists, a person who belongs to both gets a chooser.
 
-## Phase 2
+## Mobile app
 
-The Flutter apps will use the same Auth users, tables, functions and storage. For that reason no business rule may exist
-only in a Server Action.
+The Flutter app in `mobile` talks to Supabase directly, with the publishable key and the token of the signed-in user. It uses
+the same Auth users, tables, functions and storage as the website. For that reason no business rule may exist only in a
+Server Action. Android comes first, and iOS can come from the same code.

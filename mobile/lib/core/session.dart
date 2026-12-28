@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide Session;
 
@@ -90,11 +92,11 @@ final sessionProvider = FutureProvider<Session?>((ref) async {
   return Session.fromContext(await db.rpc('get_my_context'));
 });
 
-/// For screens behind the sign-in, where a session always exists.
+/// For screens behind the sign-in. After signing out it waits for the next
+/// session, so that a screen that fades out shows no error.
 Future<Session> requireSession(Ref ref) async {
   final session = await ref.watch(sessionProvider.future);
-  if (session == null) throw StateError('No session');
-  return session;
+  return session ?? await Completer<Session>().future;
 }
 
 /// For screens behind the sign-in. Keeps the last session while such a screen

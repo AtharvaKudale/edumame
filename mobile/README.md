@@ -14,14 +14,27 @@ from the emulator. Only debug builds accept an address without HTTPS.
 ## Check it
 
 - `flutter analyze` and `flutter test`
-- On an emulator, against a freshly reset local stack:
-  `flutter test integration_test --dart-define-from-file=config/local.json --dart-define=SEED_PASSWORD=<seed password>`
+- On an emulator, against the local stack:
+  `flutter test integration_test/app_test.dart --dart-define-from-file=config/local.json --dart-define=SEED_PASSWORD=<seed password>`
 
-The device test takes the Monday class of the seed, so on other days it checks the empty list instead.
+The device test signs in as every role. It first prepares its own records through the API (`sample_data.dart`): a lesson with
+a video, an assignment, two exams, an invoice with a payment, a notice, an event and a timetable. Never point it at the
+hosted project.
+
+A computer with 16 GB of memory cannot build, run the emulator and run the local stack at full size together. The limits in
+`android/gradle.properties` keep the build small. Start the emulator with `-memory 2048`.
 
 ## Build it
 
 `flutter build apk --release --dart-define-from-file=config/live.json`
 
+Add `--target-platform android-arm64,android-arm` to leave out the emulator's processor and get a smaller file.
+
 Until the owner creates an upload key, release builds are signed with the debug key of the computer. They install on a
-phone for testing, but Google Play does not accept them.
+phone for testing, but Google Play does not accept them. An app signed with another key cannot replace them, so testers
+must remove this one first.
+
+## What stays on the website
+
+Admissions, billing, users, reports, marking exam papers, and creating lessons, assignments and exams. Receipts open on the
+website. YouTube and Vimeo lessons open in their own app. Notifications appear inside the app, not as push messages.

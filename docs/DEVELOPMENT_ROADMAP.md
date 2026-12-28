@@ -20,7 +20,7 @@ actions, pages, end-to-end tests.
 | 9. Portals and communication    | 26, 45–47, 54               | 5, 6, 7, 8 | All six portals are complete, with announcements, notifications and reminders                           | Built |
 | 10. Reporting and readiness     | 6 (rest), 49, 50, 55 (rest) | 9          | Reports match the records, the security and accessibility reviews are closed and a restore is rehearsed | Built |
 
-Feature 48 (mobile apps) belongs to Phase 2.
+Feature 48 (mobile apps) belongs to Phase 2, which began with the Android app on 28 December 2026.
 
 ## Next
 

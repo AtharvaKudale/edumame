@@ -150,10 +150,10 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
           ],
         ),
         body: tabs[index].body,
-        // Large text would break the names of five tabs on a narrow phone in the
-        // middle of a word, so they grow only as far as their space allows.
+        // The longest name, "Assignments", needs 72 dp at normal size. Names grow or
+        // shrink to the space of a tab, so that none breaks in the middle.
         bottomNavigationBar: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: (MediaQuery.sizeOf(context).width / tabs.length / 64).clamp(1, 1.3),
+          maxScaleFactor: (MediaQuery.sizeOf(context).width / tabs.length / 72).clamp(0.85, 1.3),
           child: NavigationBar(
             selectedIndex: index,
             onDestinationSelected: (value) => setState(() => _index = value),

@@ -55,6 +55,18 @@ void main() {
     expect(container.read(activeSessionProvider).userId, 'next');
   });
 
+  test('a list on that screen shows no error after signing out', () async {
+    final names = FutureProvider<String>((ref) async => (await requireSession(ref)).name);
+    container.listen(names, (_, _) {});
+    expect(await container.read(names.future), 'u');
+    await load(null);
+    await pumpEventQueue();
+    expect(container.read(names).hasError, isFalse);
+    expect(container.read(names).value, 'u');
+    await load(session(user: 'next'));
+    expect(await container.read(names.future), 'next');
+  });
+
   test('the chosen portal stays until someone else signs in or the role ends', () async {
     await container.read(sessionProvider.future);
     container.listen(portalProvider, (_, _) {});
