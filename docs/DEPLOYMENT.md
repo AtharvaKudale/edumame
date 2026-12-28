@@ -45,8 +45,9 @@ applied to the hosted database on 28 December 2026. Nothing has been released to
 
    Everyone else is invited from the Users page.
 
-State on 28 December 2026: all steps are done, and email goes out through the owner's SMTP server. The hosted database has
-the first ten migrations. Version 0.3.0 adds an eleventh, which must be applied before its code is published.
+State on 28 December 2026: all steps are done, and email goes out through the owner's SMTP server. The hosted site
+runs version 0.3.1 with twelve migrations. Version 0.4.0 adds `20261228190000_fee_reminder_days.sql`, which must be
+applied before its code is published.
 
 ## Backup and recovery
 

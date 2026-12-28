@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.3.1 (unreleased)
+## 0.4.0 (unreleased)
+
+### Added
+
+- "My profile" for every role, opened from the account menu: own details and a password change that asks for the current
+  password and signs out other devices. Staff can edit their name and phone number.
+- The days on which fee reminders go out, under Institute settings.
+- Search in the staff and exam lists, a subject filter for exams, and phone numbers in the staff list.
+- Migration `20261228190000_fee_reminder_days.sql`.
+
+## 0.3.1 (2026-12-28)
 
 ### Fixed
 
@@ -9,7 +19,7 @@
 - The parent dashboard lists assignments to hand in and coming exams.
 - Migration `20261228180000_parent_view.sql`.
 
-## 0.3.0 (unreleased)
+## 0.3.0 (2026-12-28)
 
 Completes the web features of the specification.
 
