@@ -1,7 +1,7 @@
 # Deployment
 
-Nothing is deployed, and no GitHub, Supabase or Vercel project has been created. Creating them needs the owner's
-approval.
+The code is on the branch `build/phase-1`, and Vercel builds a preview of it. The hosted database is still empty, and
+nothing has been released to production.
 
 ## Environments
 
@@ -22,17 +22,42 @@ approval.
 
 `NEXT_PUBLIC_` values are fixed at build time, so a change needs a new build.
 
-## First setup, once approved
+## First setup
 
-1. Create the private GitHub repository, push `main` and require the CI check on it.
-2. Create the Supabase development project. In Auth, turn sign-up off and copy the password rules from
-   `supabase/config.jsonc`.
-3. Link the project and apply the migrations with `npx supabase db push`.
-4. Import the repository in Vercel and add the settings above.
+1. **Database.** Apply the migrations, never the seed. Take the connection string from the Supabase dashboard and keep it
+   out of the repository:
+
+   ```bash
+   npx supabase db push --db-url "$SUPABASE_DB_URL"
+   ```
+
+2. **Auth settings** in the Supabase dashboard: turn off sign-up, set the minimum password length to 10 with letters and
+   digits, set the Site URL to the address of the site, add the same address to the redirect list, and paste
+   the two templates from `supabase/templates`. Add your own SMTP server, because the built-in one sends only a few emails
+   an hour.
+3. **Edge Function.** `npx supabase functions deploy invite-user --project-ref <ref>`. It sends the invitations.
+4. **Vercel.** Add the settings above to one project. Three projects are connected to the repository and one is enough.
+5. **First administrator.** Create the user under Authentication in the Supabase dashboard, then run in its SQL editor:
+
+   ```sql
+   select app.bootstrap_institute('Your institute', 'your-institute', 'admin@your-domain');
+   ```
+
+   Everyone else is invited from the Users page.
+
+## Backup and recovery
+
+- Supabase makes daily backups on paid plans only. On the free plan, run `supabase db dump` on a schedule and keep the
+  file somewhere private. Storage files need their own copy.
+- Rehearsed on the local stack on 28 December 2026: a dump of the `public`, `app` and `auth` schemas was restored into an
+  empty database in 6 seconds. All rows, 135 policies, 131 functions and 412 constraints matched. Create the extensions
+  `pgcrypto`, `btree_gist` and `uuid-ossp` in the `extensions` schema first. Messages about default privileges are
+  harmless.
+- Rehearse again on the hosted project before real data is entered. Scheduled jobs are recreated by the migrations.
 
 ## Releases
 
 - Migrations only move forward. Apply them before the web version that needs them, and keep them compatible with the
   version still running.
 - To undo a web release, promote the previous Vercel deployment. To undo a schema change, write a new migration.
-- Backups, restore rehearsal and monitoring are set up in Milestone 10, before real data is entered.
+- A push to `main` is a production release, because Vercel publishes that branch.

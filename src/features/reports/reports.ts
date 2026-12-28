@@ -17,7 +17,10 @@ export type ReportInput = {
   range: readonly [number, number];
 };
 
-export type ReportColumn = { header: string; type?: "number" | "money" | "date" | "percent" };
+export type ReportColumn = {
+  header: string;
+  type?: "number" | "money" | "date" | "month" | "percent";
+};
 
 type Report = {
   label: string;
@@ -42,7 +45,7 @@ export const REPORTS = {
     usesDates: true,
     usesBatch: false,
     columns: [
-      { header: "Month", type: "date" },
+      { header: "Month", type: "month" },
       { header: "Source" },
       { header: "Enquiries", type: "number" },
       { header: "Applied", type: "number" },
@@ -106,7 +109,7 @@ export const REPORTS = {
     usesDates: true,
     usesBatch: false,
     columns: [
-      { header: "Month", type: "date" },
+      { header: "Month", type: "month" },
       { header: "Method" },
       { header: "Payments", type: "number" },
       { header: "Amount", type: "money" },

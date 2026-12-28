@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+Milestones 2 to 10.
+
+### Added
+
+- Sign-in, invitations, password recovery, roles, staff, institute settings and audit log.
+- Academic years, terms, courses, subjects, batches and teacher allocation.
+- Enquiries, applications, conversion, students, guardians, documents and enrollment history.
+- Timetable, calendar, attendance and corrections.
+- Fee structures, invoices, payments, receipts, discounts and reminders.
+- Learning content, assignments, marking and progress.
+- Question banks, timed exams with autosave, marking, results and printed result sheets.
+- Dashboards for each role, announcements and live notifications.
+- Reports with charts and CSV download.
+- Ten migrations with Row-Level Security, database tests, accessibility tests and a speed test with bulk data.
+
+### Fixed
+
+- Student and parent queries ran access checks once per row.
+- Vercel builds failed, because the project was not set to Next.js.
+
 ## 0.1.0 (2026-12-28)
 
 Milestones 0 and 1.

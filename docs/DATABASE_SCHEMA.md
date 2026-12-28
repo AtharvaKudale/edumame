@@ -1,7 +1,7 @@
-# Database schema (proposal)
+# Database schema
 
-Status: proposed for review. No migration exists yet. The first migrations are written in Milestone 2, after this
-design is approved. Relationships are drawn in [ERD.md](ERD.md).
+The migrations in `supabase/migrations` are the exact definition. This document explains the design. Relationships are
+drawn in [ERD.md](ERD.md).
 
 ## Conventions
 
@@ -83,13 +83,13 @@ note says otherwise.
 | `invoice_items`         | invoice_id, name, amount                                                                                                | Copied from the structure, so later edits do not alter history.                                                                         |
 | `fee_installments`      | invoice_id, position, due_on, amount                                                                                    | Unique (invoice_id, position). Add up to the invoice total.                                                                             |
 | `payments`              | invoice_id, amount, method, reference_no, paid_on, status (recorded, voided), idempotency_key, recorded_by, void_reason | Amount above 0. Unique (institute_id, idempotency_key). Partial unique (institute_id, method, reference_no) for recorded non-cash rows. |
-| `payment_allocations` † | payment_id, installment_id, amount                                                                                      | Shows which installment a payment settles.                                                                                              |
 | `receipts`              | receipt_no, payment_id, issued_at, snapshot jsonb                                                                       | One per payment. Snapshot keeps the printed content unchanged.                                                                          |
 | `fee_adjustments`       | invoice_id, kind, amount, reason, status, requested_by, decided_by                                                      | Check: requester and approver differ. Only approved rows change the balance.                                                            |
 | `number_sequences` †    | kind, period, next_value                                                                                                | PK (institute_id, kind, period). Row lock gives numbers without gaps or duplicates.                                                     |
 
-Balance = invoice total − approved adjustments − allocations of recorded payments. A `security_invoker` view calculates
-it, so a stored balance can never disagree with the transactions.
+Balance = invoice total − approved adjustments − recorded payments. Payments settle the oldest installment first, so the
+paid part of each installment is calculated as well and needs no allocation table. A `security_invoker` view does this,
+so a balance can never disagree with the transactions.
 
 ## Learning
 
@@ -122,43 +122,44 @@ it, so a stored balance can never disagree with the transactions.
 
 ## Communication and operations
 
-| Table                      | Key columns                                                                      | Constraints and notes                                                                         |
-| -------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `announcements`            | title, body, published_at, expires_at, created_by                                |                                                                                               |
-| `announcement_audiences` † | announcement_id, role_key, batch_id                                              | Check: at least one is set. A teacher can address only assigned batches.                      |
-| `notifications`            | user_id, kind, title, body, link, dedupe_key, read_at                            | Unique (user_id, dedupe_key) stops repeated reminders.                                        |
-| `notification_preferences` | user_id, kind, in_app, push                                                      | Unique (institute_id, user_id, kind).                                                         |
-| `audit_logs`               | actor_id, action, entity_type, entity_id, before jsonb, after jsonb, occurred_at | `bigint` identity key. No update or delete grant for anyone. Never holds passwords or tokens. |
+| Table                      | Key columns                                                                      | Constraints and notes                                                                                             |
+| -------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `announcements`            | title, body, published_at, expires_at, created_by                                |                                                                                                                   |
+| `announcement_batches` †   | announcement_id, batch_id                                                        | The roles an announcement addresses are a column of `announcements`. A teacher can address only assigned batches. |
+| `notifications`            | user_id, kind, title, body, link, dedupe_key, read_at                            | Unique (user_id, dedupe_key) stops repeated reminders.                                                            |
+| `notification_preferences` | user_id, kind, in_app, push                                                      | Unique (institute_id, user_id, kind).                                                                             |
+| `audit_logs`               | actor_id, action, entity_type, entity_id, before jsonb, after jsonb, occurred_at | `bigint` identity key. No update or delete grant for anyone. Never holds passwords or tokens.                     |
 
 † Added to the tables listed in the brief:
 
 - `membership_roles` allows several roles per person.
 - `timetable_entries` and `fee_structure_terms` hold the repeating lines of their parents.
-- `payment_allocations` makes partial and multi-installment payments exact.
 - `number_sequences` gives safe receipt, invoice and admission numbers.
-- `module_batches` and `announcement_audiences` record who can see an item.
+- `module_batches` and `announcement_batches` record who can see an item.
 - `question_answer_keys` keeps answers apart from questions.
 
 ## Row-Level Security
 
 Helper functions live in a private schema, `app`, that the API does not expose. Each is `stable`, `security definer`
-and has an empty `search_path`:
+and has an empty `search_path`. They return the set of ids that the caller may reach:
 
-- `app.has_permission(institute_id, permission, scope)` checks the caller's active membership and roles.
-- `app.teaches_batch(batch_id)`, `app.teaches_subject(batch_id, subject_id)` for the assigned scope.
-- `app.is_own_student(student_id)`, `app.is_linked_student(student_id)` for the own and linked scopes.
+- `app.granted(permission, scope)`: the institutes where the caller holds the permission.
+- `app.scope_batches`, `app.teaching_pairs`: batches and subjects of an assigned teacher.
+- `app.family_students`, `app.family_enrollments`, `app.family_batches`: records of the student or the linked child.
 
-A select policy combines them:
+Policies compare a column with that set:
 
 ```sql
-create policy "Read attendance" on public.attendance_records for select to authenticated
+create policy "Read submissions" on public.assignment_submissions for select to authenticated
 using (
-  app.has_permission(institute_id, 'attendance.read', 'institute')
-  or (app.has_permission(institute_id, 'attendance.read', 'assigned') and app.teaches_session(session_id))
-  or (app.has_permission(institute_id, 'attendance.read', 'own') and app.is_own_enrollment(enrollment_id))
-  or (app.has_permission(institute_id, 'attendance.read', 'linked') and app.is_linked_enrollment(enrollment_id))
+  institute_id = any ((select app.granted('submissions.read'))::uuid[])
+  or enrollment_id = any ((select app.family_enrollments('submissions.read'))::uuid[])
+  or ...
 );
 ```
+
+Always write `(select app.fn(...))`. PostgreSQL then runs the helper once per query. Without the `select` it runs once per
+row, which took up to 9 seconds with 3,000 students and now takes under 0.1.
 
 Simple master data allows direct insert and update under a policy. Tables that hold money, attempts, admissions,
 results, roles or audit entries have no direct write policy. Only the functions in

@@ -1,16 +1,22 @@
 # Testing
 
-| Layer              | Tool                    | Location         | Command                                  | State                 |
-| ------------------ | ----------------------- | ---------------- | ---------------------------------------- | --------------------- |
-| Unit and component | Vitest, Testing Library | `tests/unit`     | `npm test`                               | Running               |
-| End-to-end         | Playwright              | `tests/e2e`      | `npm run build`, then `npm run test:e2e` | Running               |
-| Database and RLS   | pgTAP, Supabase CLI     | `supabase/tests` | `npm run db:test`                        | Starts in Milestone 2 |
+| Layer              | Tool                    | Location         | Command                                  | State   |
+| ------------------ | ----------------------- | ---------------- | ---------------------------------------- | ------- |
+| Unit and component | Vitest, Testing Library | `tests/unit`     | `npm test`                               | Running |
+| End-to-end         | Playwright              | `tests/e2e`      | `npm run build`, then `npm run test:e2e` | Running |
+| Database and RLS   | pgTAP, Supabase CLI     | `supabase/tests` | `npm run db:test`                        | Running |
 
 End-to-end tests use the production build, on desktop and phone sizes. To use an installed Chrome instead of downloading
 Playwright's browser, set `PLAYWRIGHT_CHANNEL=chrome`.
 
-GitHub Actions runs formatting, lint, types, unit tests, build and end-to-end tests on each pull request. The workflow
-has not run yet, because there is no GitHub repository.
+GitHub Actions starts a local Supabase stack and runs every check on each pull request and on `main`.
+
+On Windows with Docker, database commands may need the stack's network:
+`npx supabase test db --network-id edumame_local`. End-to-end tests change the seed data, so run
+`npx supabase db reset` before a full run.
+
+`supabase/performance/bulk.sql` adds 3,000 students and 240,000 attendance records in a transaction, times the main
+queries for each role and rolls back.
 
 ## Rules
 

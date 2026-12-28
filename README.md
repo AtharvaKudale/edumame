@@ -3,8 +3,8 @@
 One platform for an education institute: admissions, academics, attendance, fees, learning and examinations, with
 portals for six roles.
 
-**Phase 1, web application.** The foundation is ready. Sign-in and the business modules are not built yet. See
-[project status](docs/PROJECT_STATUS.md).
+**Phase 1, web application.** All web modules are built and tested on a local database. The hosted site is not set up yet.
+See [project status](docs/PROJECT_STATUS.md).
 
 ## Start
 
@@ -12,15 +12,16 @@ You need Node.js 24 and npm.
 
 ```bash
 npm install
+npm run db:start
 cp .env.example .env.local
 npm run dev
 ```
 
-Open <http://localhost:3000>. To look at the portal layouts, set `ENABLE_LAYOUT_PREVIEW=true` in `.env.local` and open
-<http://localhost:3000/preview/administrator>. The app runs without Supabase settings, but every private page then
-sends you to the sign-in notice.
+`npm run db:start` needs Docker and downloads several images the first time. Copy the API URL and the publishable key it
+prints into `.env.local`. It also loads synthetic data; the test accounts are at the top of `supabase/seed.sql`.
 
-For the local database, start Docker and run `npm run db:start`. The first run downloads several images.
+Open <http://localhost:3000> and sign in. To see the portal layouts without data, set `ENABLE_LAYOUT_PREVIEW=true` and
+open <http://localhost:3000/preview/administrator>.
 
 ## Commands
 

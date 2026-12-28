@@ -2,16 +2,19 @@
 
 ## In place now
 
-| Control                                                      | Where                                    | Tested                   |
-| ------------------------------------------------------------ | ---------------------------------------- | ------------------------ |
-| Routes are private unless listed as public                   | `src/proxy.ts`, `src/lib/auth/routes.ts` | Unit and end-to-end      |
-| Without Supabase settings, nobody is let in                  | `src/lib/supabase/proxy.ts`              | End-to-end               |
-| Content Security Policy with a fresh nonce                   | `src/lib/security/csp.ts`                | Unit and end-to-end      |
-| Framing, MIME sniffing and referrer headers                  | `next.config.ts`                         | Not tested automatically |
-| Safe redirect helper, for the sign-in form                   | `src/lib/auth/routes.ts`                 | Unit                     |
-| Environment errors name variables, not values                | `src/lib/env.ts`                         | Unit                     |
-| Sign-up off; passwords of 10 or more with letters and digits | `supabase/config.jsonc`                  | Local config only        |
-| New tables are not exposed automatically                     | `supabase/config.jsonc`                  | Local config only        |
+| Control                                                        | Where                                    | Tested                                        |
+| -------------------------------------------------------------- | ---------------------------------------- | --------------------------------------------- |
+| Routes are private unless listed as public                     | `src/proxy.ts`, `src/lib/auth/routes.ts` | Unit and end-to-end                           |
+| Without Supabase settings, nobody is let in                    | `src/lib/supabase/proxy.ts`              | End-to-end                                    |
+| Content Security Policy with a fresh nonce                     | `src/lib/security/csp.ts`                | Unit and end-to-end                           |
+| Framing, MIME sniffing and referrer headers                    | `next.config.ts`                         | Not tested automatically                      |
+| Safe redirect helper in the sign-in form                       | `src/lib/auth/routes.ts`                 | Unit                                          |
+| Environment errors name variables, not values                  | `src/lib/env.ts`                         | Unit                                          |
+| RLS on every table, with explicit grants and none for visitors | `supabase/migrations`                    | Database, two institutes                      |
+| Sensitive writes only through functions                        | `supabase/migrations`                    | Database                                      |
+| Private buckets, short links, downloads for uploaded files     | `src/app/files`                          | Database and end-to-end                       |
+| CSV cells cannot start a formula                               | `src/lib/csv.ts`                         | Unit                                          |
+| Sign-up off; passwords of 10 or more with letters and digits   | `supabase/config.jsonc`                  | Local only; set by hand on the hosted project |
 
 The CSP allows inline styles, because Radix, Recharts and the sidebar set style attributes. Inline scripts stay blocked
 without the nonce.
@@ -43,4 +46,8 @@ without the nonce.
 | Password guessing                         | Supabase Auth rate limits, and one neutral sign-in error                              | M2        |
 | Hiding traces                             | Audit entries cannot be edited or deleted by any application role                     | M2        |
 
-A full review against these points is part of Milestone 10.
+## Review of 28 December 2026
+
+- Each threat above has a passing database or end-to-end test, except password guessing, which relies on Supabase Auth.
+- `supabase db advisors` reports no security finding. Four performance notes concern overlapping read policies.
+- Not done: an outside penetration test, and a check of the hosted project after its migrations.

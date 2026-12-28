@@ -14,7 +14,7 @@ import { ReportCharts } from "@/features/reports/report-charts";
 import { getReport, REPORT_KEYS, type ReportColumn } from "@/features/reports/reports";
 import { requirePermission } from "@/lib/auth/session";
 import type { Cell } from "@/lib/csv";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMoney, formatMonth } from "@/lib/format";
 import { oneOf, PAGE_SIZE, pageHref, readListParams } from "@/lib/list-params";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -25,6 +25,7 @@ function showCell(value: Cell | undefined, type: ReportColumn["type"], currency:
   if (value === null || value === undefined) return "–";
   if (type === "money") return formatMoney(value, currency);
   if (type === "date") return formatDate(String(value));
+  if (type === "month") return formatMonth(String(value));
   return type === "percent" ? `${value}%` : value;
 }
 
@@ -104,7 +105,10 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
         columns={report.columns.map((column, index) => ({
           id: column.header,
           header: column.header,
-          align: column.type && column.type !== "date" ? ("end" as const) : ("start" as const),
+          align:
+            column.type && column.type !== "date" && column.type !== "month"
+              ? ("end" as const)
+              : ("start" as const),
           cell: (row: { cells: Cell[] }) =>
             showCell(row.cells[index], column.type, session.currency),
         }))}

@@ -10,7 +10,7 @@ test("reports open and download for those who may run them", async ({ page, isMo
     const tabs = page.getByRole("navigation", { name: "Reports" });
     await tabs.getByRole("link", { name }).click();
     await expect(tabs.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
-    await expect(page.getByRole("heading", { name: "Something went wrong" })).toBeHidden();
+    await expect(page.getByRole("heading", { level: 1, name: "Reports" })).toBeVisible();
   }
   const file = await page.request.get("/reports-export?report=dues");
   expect(file.headers()["content-type"]).toContain("text/csv");

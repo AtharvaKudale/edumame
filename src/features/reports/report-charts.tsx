@@ -1,7 +1,7 @@
 import { TrendChart } from "@/features/reports/trend-chart";
 import type { ReportKey } from "@/features/reports/reports";
 import { unwrap } from "@/lib/errors";
-import { formatDate, sumAmounts } from "@/lib/format";
+import { formatDate, formatMonth, sumAmounts } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
 type ReportChartsProps = {
@@ -13,14 +13,11 @@ type ReportChartsProps = {
   batch?: string;
 };
 
-/** "2026-12-01" becomes "Dec 2026". */
-const monthLabel = (date: string) => formatDate(date).slice(3);
-
 function byMonth<Row extends { month: string }>(rows: readonly Row[], value: (row: Row) => number) {
   const months = new Map<string, number[]>();
   for (const row of rows) months.set(row.month, [...(months.get(row.month) ?? []), value(row)]);
   return [...months].map(([month, values]) => ({
-    label: monthLabel(month),
+    label: formatMonth(month),
     value: sumAmounts(values),
   }));
 }

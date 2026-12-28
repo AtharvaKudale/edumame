@@ -3,12 +3,13 @@
 Education management platform: ERP, admission CRM, LMS and online examinations. The official name is **EduMame**. The
 specification calls it EduManage; never use that name in the product.
 
-**Current phase: 1, web application.** Milestones 0 and 1 await the owner's review. Read
+**Current phase: 1, web application.** Milestones 0 to 10 are built and await the owner's review. Read
 [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) before you start.
 
 ## Limits
 
-- Work on one milestone at a time, and start the next only after the owner approves it.
+- A push to `main` is a production release through Vercel. Work on a branch, and merge only with the owner's approval.
+- Never run `supabase/seed.sql` on a hosted project.
 - No Flutter or other mobile work until the owner starts Phase 2.
 - The stack is frozen: Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query, Zod, Recharts and
   Supabase. No NestJS, MongoDB, Firebase database, React Native, Expo or other backend. Any change needs approval.
@@ -20,6 +21,7 @@ specification calls it EduManage; never use that name in the product.
 ## Security
 
 - Authorization belongs in the database. Interface checks are only for convenience.
+- In a policy or function, write `(select app.fn(...))`, so that the check runs once per query.
 - Never disable RLS. A migration that creates a table also adds RLS, policies, grants and allow and deny tests.
 - Every tenant table has `institute_id`, and foreign keys include it.
 - Money, admissions, exam attempts, results and roles change only through PostgreSQL functions.
@@ -51,6 +53,7 @@ npm run typecheck
 npm test
 npm run build
 npm run test:e2e
+npm run db:test
 ```
 
 Report only results you saw. Then update `PROJECT_STATUS.md`, `FEATURE_MATRIX.md`, `CHANGELOG.md`, `KNOWN_ISSUES.md` and

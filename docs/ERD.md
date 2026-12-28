@@ -80,8 +80,6 @@ erDiagram
   student_invoices ||--o{ invoice_items : lists
   student_invoices ||--o{ fee_installments : "is due in"
   student_invoices ||--o{ payments : receives
-  payments ||--o{ payment_allocations : "is split into"
-  fee_installments ||--o{ payment_allocations : "is settled by"
   payments ||--|| receipts : issues
   student_invoices ||--o{ fee_adjustments : "is adjusted by"
 ```
@@ -131,9 +129,9 @@ erDiagram
 ```mermaid
 erDiagram
   profiles ||--o{ announcements : writes
-  announcements ||--o{ announcement_audiences : "is shown to"
-  roles |o--o{ announcement_audiences : targets
-  batches |o--o{ announcement_audiences : targets
+  announcements ||--o{ announcement_batches : "is shown to"
+  roles |o--o{ announcement_batches : targets
+  batches |o--o{ announcement_batches : targets
   profiles ||--o{ notifications : receives
   profiles ||--o{ notification_preferences : sets
 ```

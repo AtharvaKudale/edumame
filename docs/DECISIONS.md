@@ -2,8 +2,8 @@
 
 ## Waiting for the owner
 
-Each question has a default. Work follows the default unless you change it, and nothing needs an answer before the
-milestone shown.
+Each question has a default, and Phase 1 is built on these defaults. The owner asked on 28 December 2026 to continue
+without questions, so they are not confirmed answers. Q1 is settled: see D10.
 
 | #   | Question                                                                           | Recommended default                                                                                                                                        | Needed for   |
 | --- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
@@ -80,3 +80,24 @@ Public sign-up is off in the Supabase config. The hosted project needs the same 
 `src/proxy.ts` is the file Next.js 16 uses in place of `middleware.ts`. `src/lib/security` holds the CSP. `/preview` is
 a review page for the layouts; it holds no data and never runs on a Vercel production deployment. `src/app/(dashboard)`
 is created in Milestone 2 with the first real page.
+
+### D10. Where the project lives
+
+The owner supplied a public GitHub repository, a Supabase project in Ireland (eu-west-1) and Vercel projects, and
+confirmed the public repository and the region. Vercel runs in Dublin (`dub1`) to be near the database.
+
+### D11. Payments settle the oldest installment first
+
+An allocation table would repeat what the order of due dates already says, so there is none.
+
+### D12. PDF through the print dialog
+
+Receipts and result sheets are print pages. This avoids a PDF service. CSV covers every report table.
+
+### D13. Browsers upload straight to Storage
+
+Server Actions limit the size of a request. Storage policies check each upload instead.
+
+### D14. Work branch
+
+Vercel publishes `main` to production, so work goes to `build/phase-1` until the owner approves a release.

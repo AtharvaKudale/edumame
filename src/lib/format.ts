@@ -6,6 +6,15 @@ export function formatDate(value: string | null | undefined): string {
   );
 }
 
+/** "2026-12-01" becomes "Dec 2026". */
+export function formatMonth(value: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${value.slice(0, 10)}T00:00:00Z`));
+}
+
 export function formatDateTime(value: string | null | undefined, timeZone: string): string {
   if (!value) return "–";
   return new Intl.DateTimeFormat("en-GB", {
