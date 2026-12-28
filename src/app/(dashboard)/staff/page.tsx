@@ -7,7 +7,7 @@ import { ListToolbar } from "@/components/shared/list-toolbar";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { TablePagination } from "@/components/shared/table-pagination";
-import { ROLE_LABELS, isRole } from "@/config/roles";
+import { ROLE_LABELS, STAFF_ROLES, isRole } from "@/config/roles";
 import { getBranchOptions, getDepartmentOptions } from "@/features/institute/options";
 import { saveStaff } from "@/features/users/actions";
 import { requirePermission } from "@/lib/auth/session";
@@ -35,7 +35,7 @@ export default async function StaffPage({ searchParams }: PageProps<"/staff">) {
       { count: "exact" },
     )
     .eq("institute_id", session.instituteId)
-    .in("membership_roles.role_key", ["administrator", "admission_staff", "accountant", "teacher"]);
+    .in("membership_roles.role_key", STAFF_ROLES);
   if (q) {
     query = query.or(`full_name.ilike.${likePattern(q)},email.ilike.${likePattern(q)}`, {
       referencedTable: "profiles",

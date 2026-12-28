@@ -39,6 +39,7 @@ function renderTable(rows: string[][]): string {
 const SCOPE_ROWS = [
   ["Scope", "Records reached"],
   ["institute", "Every record of the user's institute"],
+  ["branch", "Records of the batches and staff of the branch in the user's staff record"],
   ["assigned", "Batches and subjects the teacher is allocated to"],
   ["own", "The user's own records"],
   ["linked", "Records of children linked to the guardian"],

@@ -7,7 +7,7 @@ import type { Role } from "../../config/roles.ts";
  *  - own:       the user's own records
  *  - linked:    records of children linked to the guardian
  */
-export type Scope = "institute" | "assigned" | "own" | "linked";
+export type Scope = "institute" | "branch" | "assigned" | "own" | "linked";
 
 export const PERMISSIONS = {
   "institute.read": "View institute profile",
@@ -111,7 +111,7 @@ const everyone: Grants = {
 };
 
 /**
- * Default grants for the six system roles. A Milestone 2 migration seeds the
+ * Default grants for the system roles. A Milestone 2 migration seeds the
  * same rows into role_permissions, and a database test compares the two.
  * docs/ROLE_PERMISSION_MATRIX.md is generated from this file.
  */
@@ -180,6 +180,43 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
     "reports.attendance": "institute",
     "reports.finance": "institute",
     "reports.academics": "institute",
+  },
+  // The branch comes from the staff record. Without one, a branch manager sees no student.
+  branch_manager: {
+    ...everyone,
+    "staff_leave.request": "own",
+    "academics.read": "institute",
+    "staff.read": "branch",
+    "batches.read": "branch",
+    "timetable.read": "branch",
+    "students.read": "branch",
+    "guardians.read": "branch",
+    "enrollments.read": "branch",
+    "attendance.read": "branch",
+    "leave.read": "branch",
+    "leave.decide": "branch",
+    "invoices.read": "branch",
+    "payments.read": "branch",
+  },
+  receptionist: {
+    ...everyone,
+    "staff_leave.request": "own",
+    "academics.read": "institute",
+    "batches.read": "institute",
+    "enquiries.read": "institute",
+    "enquiries.manage": "institute",
+    "applications.read": "institute",
+    "students.read": "institute",
+    "guardians.read": "institute",
+    "enrollments.read": "institute",
+  },
+  librarian: {
+    ...everyone,
+    "staff_leave.request": "own",
+    "academics.read": "institute",
+    "batches.read": "institute",
+    "students.read": "institute",
+    "enrollments.read": "institute",
   },
   admission_staff: {
     ...everyone,

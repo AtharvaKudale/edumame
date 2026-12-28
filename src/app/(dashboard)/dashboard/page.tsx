@@ -20,7 +20,7 @@ export default async function DashboardPage() {
   return (
     <>
       <PageHeader title={`Welcome, ${session.name}`} description={session.instituteName} />
-      {has("administrator", "admission_staff", "accountant") && (
+      {has("administrator", "branch_manager", "admission_staff", "receptionist", "accountant") && (
         <OfficeOverview session={session} />
       )}
       {has("teacher") && <TeacherOverview session={session} />}

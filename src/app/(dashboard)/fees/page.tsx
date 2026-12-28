@@ -25,7 +25,7 @@ import {
   readListParams,
   type SearchParams,
 } from "@/lib/list-params";
-import { can } from "@/lib/permissions";
+import { can, getScopes } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Fees and receipts" };
@@ -35,6 +35,7 @@ export default async function FeesPage({ searchParams }: PageProps<"/fees">) {
   const params = await searchParams;
   const { get } = readListParams(params);
   const isStaff = can(session.roles, "reports.finance");
+  const isBranch = getScopes(session.roles, "invoices.read").includes("branch");
   const tab = (isStaff && oneOf(get("tab"), ["requests"])) || "invoices";
 
   return (
@@ -53,7 +54,7 @@ export default async function FeesPage({ searchParams }: PageProps<"/fees">) {
       {tab === "requests" ? (
         <Requests params={params} session={session} />
       ) : (
-        <Invoices params={params} session={session} isStaff={isStaff} />
+        <Invoices params={params} session={session} isStaff={isStaff || isBranch} />
       )}
     </>
   );

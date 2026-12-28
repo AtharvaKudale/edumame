@@ -23,7 +23,7 @@ type AppShellProps = {
   defaultSidebarOpen?: boolean;
 };
 
-/** Frame shared by all six portals. The user's roles decide the navigation. */
+/** Frame shared by all portals. The user's roles decide the navigation. */
 export function AppShell({
   user,
   institute,

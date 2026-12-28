@@ -25,9 +25,9 @@ Run on Windows 11 with Node.js 24 on 28 December 2026, against the local stack:
 | ----------------------------------------------------------- | ---------------------------------------------------------------- |
 | `npm run format:check`, `npm run lint`, `npm run typecheck` | Passed                                                           |
 | `npm test`                                                  | 87 of 87 passed                                                  |
-| Database tests                                              | 590 of 590 passed, 14 files                                      |
+| Database tests                                              | 624 of 624 passed, 15 files                                      |
 | `npm run build`                                             | Passed                                                           |
-| `npm run test:e2e` (Chrome, desktop and phone)              | 72 passed, 22 skipped because one screen size is enough for them |
+| `npm run test:e2e` (Chrome, desktop and phone)              | 81 passed, 23 skipped because one screen size is enough for them |
 | Accessibility, WCAG A and AA, 25 pages                      | No violation found by axe                                        |
 | `npm audit`                                                 | 0 known vulnerabilities                                          |
 | Backup and restore on the local stack                       | All rows and rules matched                                       |

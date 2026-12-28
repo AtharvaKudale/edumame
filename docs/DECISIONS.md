@@ -126,3 +126,9 @@ A scan does not save anything: someone could hold up a photo of a card, so the t
 
 A phone can report a false location, so a check-in only appears next to the name on the teacher's sheet. The students are
 mostly minors, so EduMame stores the distance from the institute and not where the student was.
+
+### D20. A branch manager sees one branch (waits for the owner's confirmation)
+
+The scope `branch` covers the batches and staff of the branch in the manager's own staff record. Only an administrator can
+change that record. The role reads, and decides about student leave. To widen it, change its rows in `role_permissions` and in
+the catalogue. The librarian can only look up students until the owner chooses a library module.

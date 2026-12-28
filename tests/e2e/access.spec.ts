@@ -127,6 +127,9 @@ const ALLOWED: Record<string, string[]> = {
     "/applications",
     "/students",
   ],
+  manager: ["/profile", "/staff", "/staff-leave", "/leave", "/batches", "/students"],
+  reception: ["/profile", "/staff-leave", "/batches", "/enquiries", "/applications", "/students"],
+  librarian: ["/profile", "/staff-leave", "/batches", "/students"],
   accountant: ["/profile", "/staff-leave", "/reconciliation", "/batches", "/students"],
   teacher: [
     "/profile",

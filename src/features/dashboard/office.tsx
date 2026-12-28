@@ -13,11 +13,13 @@ const countOf = ({ count, error }: { count: number | null; error: unknown }) => 
   return count ?? 0;
 };
 
-/** Counts for administrators, admission staff and accountants. Each needs its permission. */
+/** Counts for the office. Each needs its permission, and RLS limits a branch manager to the branch. */
 export async function OfficeOverview({ session }: { session: Session }) {
   const supabase = await createClient();
   const allows = (permission: Permission) =>
-    getScopes(session.roles, permission).includes("institute");
+    getScopes(session.roles, permission).some(
+      (scope) => scope === "institute" || scope === "branch",
+    );
   const head = { count: "exact", head: true } as const;
   const from = new Date(Date.parse(session.today) - 180 * 86_400_000).toISOString().slice(0, 10);
 
