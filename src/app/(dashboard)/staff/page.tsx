@@ -1,0 +1,150 @@
+import type { Metadata } from "next";
+
+import { FormDialog } from "@/components/forms/form-dialog";
+import { DataTable } from "@/components/shared/data-table";
+import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { TablePagination } from "@/components/shared/table-pagination";
+import { ROLE_LABELS, isRole } from "@/config/roles";
+import { saveStaff } from "@/features/users/actions";
+import { requirePermission } from "@/lib/auth/session";
+import { unwrap } from "@/lib/errors";
+import { formatDate } from "@/lib/format";
+import { PAGE_SIZE, pageHref, readListParams } from "@/lib/list-params";
+import { can } from "@/lib/permissions";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Staff" };
+
+export default async function StaffPage({ searchParams }: PageProps<"/staff">) {
+  const session = await requirePermission("staff.read");
+  const params = await searchParams;
+  const { page, from, to } = readListParams(params);
+  const supabase = await createClient();
+  const result = await supabase
+    .from("institute_memberships")
+    .select(
+      `id, status, profiles!inner(full_name, email), membership_roles!inner(role_key),
+       staff_profiles(employee_no, designation, joined_on, left_on, employment_status)`,
+      { count: "exact" },
+    )
+    .eq("institute_id", session.instituteId)
+    .in("membership_roles.role_key", ["administrator", "admission_staff", "accountant", "teacher"])
+    .order("created_at")
+    .range(from, to);
+  const rows = unwrap(result);
+
+  return (
+    <>
+      <PageHeader
+        title="Staff"
+        description="Employment records. Invite new staff from Users and roles, then complete their record here."
+      />
+      <DataTable
+        caption="Staff"
+        rows={rows}
+        getRowKey={(row) => row.id}
+        emptyState={<EmptyState title="No staff yet" />}
+        columns={[
+          {
+            id: "name",
+            header: "Name",
+            cell: (row) => row.profiles.full_name || row.profiles.email,
+          },
+          {
+            id: "number",
+            header: "Employee no.",
+            cell: (row) => row.staff_profiles?.employee_no ?? "–",
+          },
+          {
+            id: "designation",
+            header: "Designation",
+            cell: (row) => row.staff_profiles?.designation ?? "–",
+          },
+          {
+            id: "roles",
+            header: "Roles",
+            cell: (row) =>
+              row.membership_roles
+                .map(({ role_key }) => (isRole(role_key) ? ROLE_LABELS[role_key] : role_key))
+                .join(", "),
+          },
+          {
+            id: "joined",
+            header: "Joined",
+            cell: (row) => formatDate(row.staff_profiles?.joined_on),
+          },
+          {
+            id: "status",
+            header: "Status",
+            cell: (row) => (
+              <StatusBadge status={row.staff_profiles?.employment_status ?? "no_record"} />
+            ),
+          },
+          {
+            id: "actions",
+            header: "Actions",
+            align: "end",
+            cell: (row) =>
+              can(session.roles, "staff.manage") && (
+                <FormDialog
+                  trigger={row.staff_profiles ? "Edit" : "Add record"}
+                  size="sm"
+                  variant="outline"
+                  title={row.profiles.full_name || "Staff record"}
+                  description="Marking someone as left ends their access at once."
+                  action={saveStaff}
+                  fields={[
+                    { type: "hidden", name: "membership_id", value: row.id },
+                    {
+                      type: "text",
+                      name: "employee_no",
+                      label: "Employee number",
+                      required: true,
+                      defaultValue: row.staff_profiles?.employee_no,
+                    },
+                    {
+                      type: "text",
+                      name: "designation",
+                      label: "Designation",
+                      defaultValue: row.staff_profiles?.designation,
+                    },
+                    {
+                      type: "date",
+                      name: "joined_on",
+                      label: "Joined on",
+                      defaultValue: row.staff_profiles?.joined_on,
+                    },
+                    {
+                      type: "date",
+                      name: "left_on",
+                      label: "Left on",
+                      defaultValue: row.staff_profiles?.left_on,
+                    },
+                    {
+                      type: "select",
+                      name: "employment_status",
+                      label: "Status",
+                      required: true,
+                      defaultValue: row.staff_profiles?.employment_status ?? "active",
+                      options: [
+                        { value: "active", label: "Active" },
+                        { value: "left", label: "Left" },
+                      ],
+                    },
+                  ]}
+                />
+              ),
+          },
+        ]}
+      />
+      <TablePagination
+        page={page}
+        pageSize={PAGE_SIZE}
+        total={result.count ?? 0}
+        getHref={pageHref("/staff", params)}
+      />
+    </>
+  );
+}

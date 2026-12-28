@@ -1,0 +1,82 @@
+# Decisions
+
+## Waiting for the owner
+
+Each question has a default. Work follows the default unless you change it, and nothing needs an answer before the
+milestone shown.
+
+| #   | Question                                                                           | Recommended default                                                                                                                                        | Needed for   |
+| --- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Q1  | Where do the GitHub repository and the Supabase project live, and in which region? | A private GitHub repository, plus one Supabase project for development in the Mumbai region. Milestone 2 can start on a local Supabase stack without them. | Milestone 2  |
+| Q2  | How do students and parents sign in? Many students may have no email address.      | Invitation by email for everyone. A student without an email uses the guardian's access until one is added.                                                | Milestone 4  |
+| Q3  | Who approves an admission?                                                         | An administrator approves. Admission staff review before and convert after.                                                                                | Milestone 4  |
+| Q4  | Is attendance taken once a day or for each class? Which statuses?                  | For each scheduled class; present, absent, late, excused. Teachers can edit for 24 hours, then an administrator corrects it with a reason.                 | Milestone 5  |
+| Q5  | Which discounts exist, and who approves them?                                      | The accountant requests with a reason and an administrator approves. No percentage limits.                                                                 | Milestone 6  |
+| Q6  | Who can void a wrong payment, and how are receipts numbered?                       | An administrator voids with a reason. Receipts run in one series per financial year, such as `RCP/2026-27/00001`. Currency is INR.                         | Milestone 6  |
+| Q7  | Where are recorded videos kept?                                                    | Unlisted links to a video host at first. Private Supabase Storage costs more for bandwidth but gives real access control.                                  | Milestone 7  |
+| Q8  | Who publishes exam results, and what grading scale applies?                        | The assigned teacher or an administrator publishes. Marks and percentage only, until you supply a scale.                                                   | Milestone 8  |
+| Q9  | How long are records of former students and unsuccessful enquiries kept?           | Keep everything until you set a policy. Take legal advice, because the records concern minors.                                                             | Milestone 10 |
+| Q10 | Which export formats and templates are needed?                                     | PDF for receipts and result sheets, CSV for every table report.                                                                                            | Milestone 10 |
+
+## Made
+
+### D1. Authorization is decided in the database
+
+RLS policies and database functions make every binding decision. The proxy, pages and menus repeat the check only for a
+better experience. The Flutter apps will rely on the same rules.
+
+### D2. Permissions carry a scope
+
+A role grants a permission with a reach: institute, assigned, own or linked. One table then describes "a teacher reads
+attendance for assigned batches". The six roles and their grants are fixed in Phase 1; administrators decide who holds
+which roles. Custom roles can come later without a schema change.
+
+### D3. Cross-institute references are impossible, not just forbidden
+
+Composite foreign keys include `institute_id`. RLS is the first wall and the constraint is the second.
+
+### D4. Balances and paid status are calculated
+
+They are derived from transactions, so they cannot drift.
+
+### D5. Sensitive writes go through PostgreSQL functions
+
+Admission conversion, payments, attempts and publication each run in one transaction. Edge Functions are kept for work
+that needs a secret or an outside service, such as inviting users.
+
+### D6. Every page renders per request
+
+The Content Security Policy uses a fresh nonce for each request, which static pages cannot carry. The pages are personal
+anyway. For this reason `cacheComponents` and `partialPrefetching`, which the Next.js template turns on, are off.
+
+### D7. Pinned versions
+
+| Package               | Version | Note                                                                        |
+| --------------------- | ------- | --------------------------------------------------------------------------- |
+| Node.js               | 24      | `.nvmrc`                                                                    |
+| Next.js               | 16.5.3  |                                                                             |
+| React                 | 19.3.1  |                                                                             |
+| TypeScript            | 6.0.3   | 7.x exists, but typescript-eslint accepts only versions below 6.1           |
+| ESLint                | 9.39.5  | 10.x exists, but the React plugin in Next.js's config supports only up to 9 |
+| Tailwind CSS          | 4.3.3   | Chosen by the Next.js template with its matching Turbopack loader           |
+| shadcn/ui CLI         | 4.24.1  | Radix base, Nova style                                                      |
+| @supabase/supabase-js | 2.121.0 |                                                                             |
+| @supabase/ssr         | 0.12.7  | Before 1.0, so read its changelog before updating                           |
+| Supabase CLI          | 3.8.0   |                                                                             |
+| TanStack Query        | 5.109.0 |                                                                             |
+| Zod                   | 4.6.7   |                                                                             |
+| Recharts              | 3.8.0   | Version required by the shadcn chart component                              |
+| Vitest                | 5.1.2   |                                                                             |
+| Playwright            | 1.66.1  |                                                                             |
+
+All versions are exact (`save-exact` in `.npmrc`).
+
+### D8. Invitation only
+
+Public sign-up is off in the Supabase config. The hosted project needs the same setting.
+
+### D9. Additions to the recommended folder structure
+
+`src/proxy.ts` is the file Next.js 16 uses in place of `middleware.ts`. `src/lib/security` holds the CSP. `/preview` is
+a review page for the layouts; it holds no data and never runs on a Vercel production deployment. `src/app/(dashboard)`
+is created in Milestone 2 with the first real page.

@@ -1,0 +1,195 @@
+import {
+  BellIcon,
+  BookOpenIcon,
+  Building2Icon,
+  CalendarDaysIcon,
+  CalendarRangeIcon,
+  ChartColumnIcon,
+  ClipboardCheckIcon,
+  ClipboardListIcon,
+  FileQuestionIcon,
+  FileTextIcon,
+  GraduationCapIcon,
+  LayersIcon,
+  LayoutDashboardIcon,
+  LibraryIcon,
+  type LucideIcon,
+  MegaphoneIcon,
+  PhoneCallIcon,
+  ReceiptIcon,
+  ScrollTextIcon,
+  TrophyIcon,
+  UserCogIcon,
+  UsersIcon,
+  WalletIcon,
+} from "lucide-react";
+import type { Route } from "next";
+
+import type { Role } from "@/config/roles";
+import { can, type Permission } from "@/lib/permissions";
+
+export type NavItem = {
+  title: string;
+  icon: LucideIcon;
+  /** The item shows when the user holds any one of these. Empty means everyone. */
+  anyOf: readonly Permission[];
+  /** Milestone that delivers the page. */
+  milestone: number;
+  /** Set when the page exists. Until then the item shows as planned. */
+  href?: Route;
+};
+
+export type NavGroup = { title: string; items: readonly NavItem[] };
+
+const NAVIGATION: readonly NavGroup[] = [
+  {
+    title: "Overview",
+    items: [
+      {
+        title: "Dashboard",
+        icon: LayoutDashboardIcon,
+        anyOf: [],
+        milestone: 2,
+        href: "/dashboard",
+      },
+      { title: "Announcements", icon: MegaphoneIcon, anyOf: ["announcements.read"], milestone: 9 },
+      { title: "Notifications", icon: BellIcon, anyOf: ["notifications.read"], milestone: 9 },
+    ],
+  },
+  {
+    title: "Admissions",
+    items: [
+      {
+        title: "Enquiries",
+        icon: PhoneCallIcon,
+        anyOf: ["enquiries.read"],
+        milestone: 4,
+        href: "/enquiries",
+      },
+      {
+        title: "Applications",
+        icon: ClipboardListIcon,
+        anyOf: ["applications.read"],
+        milestone: 4,
+        href: "/applications",
+      },
+    ],
+  },
+  {
+    title: "Academics",
+    items: [
+      {
+        title: "Courses and subjects",
+        icon: LibraryIcon,
+        anyOf: ["academics.manage"],
+        milestone: 3,
+        href: "/academics",
+      },
+      {
+        title: "Batches",
+        icon: LayersIcon,
+        anyOf: ["batches.read"],
+        milestone: 3,
+        href: "/batches",
+      },
+      {
+        title: "Students",
+        icon: GraduationCapIcon,
+        anyOf: ["students.read"],
+        milestone: 4,
+        href: "/students",
+      },
+      {
+        title: "Timetable",
+        icon: CalendarRangeIcon,
+        anyOf: ["timetable.read"],
+        milestone: 5,
+        href: "/timetable",
+      },
+      {
+        title: "Calendar",
+        icon: CalendarDaysIcon,
+        anyOf: ["calendar.read"],
+        milestone: 5,
+        href: "/calendar",
+      },
+      {
+        title: "Attendance",
+        icon: ClipboardCheckIcon,
+        anyOf: ["attendance.read"],
+        milestone: 5,
+        href: "/attendance",
+      },
+    ],
+  },
+  {
+    title: "Learning",
+    items: [
+      { title: "Learning content", icon: BookOpenIcon, anyOf: ["content.read"], milestone: 7 },
+      { title: "Assignments", icon: FileTextIcon, anyOf: ["assignments.read"], milestone: 7 },
+      { title: "Examinations", icon: FileQuestionIcon, anyOf: ["exams.read"], milestone: 8 },
+      { title: "Results", icon: TrophyIcon, anyOf: ["results.read"], milestone: 8 },
+    ],
+  },
+  {
+    title: "Finance",
+    items: [
+      {
+        title: "Fee structures",
+        icon: WalletIcon,
+        anyOf: ["fee_structures.read"],
+        milestone: 6,
+        href: "/fee-structures",
+      },
+      {
+        title: "Fees and receipts",
+        icon: ReceiptIcon,
+        anyOf: ["invoices.read"],
+        milestone: 6,
+        href: "/fees",
+      },
+    ],
+  },
+  {
+    title: "Administration",
+    items: [
+      {
+        title: "Reports",
+        icon: ChartColumnIcon,
+        anyOf: ["reports.admissions", "reports.attendance", "reports.finance", "reports.academics"],
+        milestone: 10,
+      },
+      { title: "Staff", icon: UsersIcon, anyOf: ["staff.read"], milestone: 2, href: "/staff" },
+      {
+        title: "Users and roles",
+        icon: UserCogIcon,
+        anyOf: ["users.read"],
+        milestone: 2,
+        href: "/users",
+      },
+      {
+        title: "Institute settings",
+        icon: Building2Icon,
+        anyOf: ["institute.manage"],
+        milestone: 2,
+        href: "/settings",
+      },
+      {
+        title: "Audit log",
+        icon: ScrollTextIcon,
+        anyOf: ["audit.read"],
+        milestone: 2,
+        href: "/audit-log",
+      },
+    ],
+  },
+];
+
+export function getNavigation(roles: readonly Role[]): NavGroup[] {
+  return NAVIGATION.map((group) => ({
+    ...group,
+    items: group.items.filter(
+      ({ anyOf }) => anyOf.length === 0 || anyOf.some((permission) => can(roles, permission)),
+    ),
+  })).filter((group) => group.items.length > 0);
+}
