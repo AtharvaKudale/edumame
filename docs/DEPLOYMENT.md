@@ -47,7 +47,8 @@ applied to the hosted database on 28 December 2026. Nothing has been released to
 
 State on 28 December 2026: all steps are done, and email goes out through the owner's SMTP server. The hosted site
 runs version 0.3.1 with twelve migrations. Version 0.4.0 adds `20261228190000_fee_reminder_days.sql`, which must be
-applied before its code is published.
+applied before its code is published. Version 0.5.0 adds `20261228200000_branches.sql` and
+`20261228210000_reconciliation.sql`.
 
 ## Backup and recovery
 

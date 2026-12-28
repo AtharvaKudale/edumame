@@ -42,7 +42,9 @@ export type Field =
     })
   | (Shared & { type: "checkbox"; defaultChecked?: boolean })
   | (Shared & { type: "checkboxes"; options: readonly Option[]; defaultValues?: readonly string[] })
-  | (Shared & { type: "file" } & UploadTarget);
+  | (Shared & { type: "file" } & UploadTarget)
+  /** A small text file. The action receives its text, and its name as name_name. */
+  | (Shared & { type: "csv" });
 
 /**
  * The browser sends the file straight to Supabase Storage, where the bucket's
@@ -122,7 +124,7 @@ export function FormField({ field, error }: { field: Field; error?: string }) {
     );
   }
 
-  const isWide = wide || field.type === "textarea" || field.type === "file";
+  const isWide = wide || field.type === "textarea" || field.type === "file" || field.type === "csv";
   return (
     <div className={cn("space-y-1.5", isWide && "sm:col-span-2")}>
       <Label htmlFor={id}>
@@ -144,6 +146,8 @@ export function FormField({ field, error }: { field: Field; error?: string }) {
         </NativeSelect>
       ) : field.type === "file" ? (
         <Input {...shared} type="file" accept={field.accept.join(",")} />
+      ) : field.type === "csv" ? (
+        <Input {...shared} type="file" accept=".csv,.txt,text/csv,text/plain" />
       ) : (
         <Input
           {...shared}

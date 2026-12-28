@@ -7,6 +7,15 @@ export async function uploadFiles(
   fields: readonly Field[],
 ): Promise<Record<string, string>> {
   for (const field of fields) {
+    if (field.type === "csv") {
+      const file = formData.get(field.name);
+      if (!(file instanceof File) || file.size === 0) continue;
+      // A form to the server may hold 1 MB.
+      if (file.size > 900_000) return { [field.name]: "Use a file under 900 KB" };
+      formData.set(field.name, await file.text());
+      formData.set(`${field.name}_name`, file.name.slice(0, 200));
+      continue;
+    }
     if (field.type !== "file") continue;
     const file = formData.get(field.name);
     formData.delete(field.name);

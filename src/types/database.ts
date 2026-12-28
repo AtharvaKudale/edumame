@@ -417,16 +417,68 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"batches": {
+                },"bank_statement_lines": {
                   Row: {
-                    "academic_year_id": string,"capacity": number,"course_id": string,"created_at": string,"id": string,"institute_id": string,"name": string,"status": string,"updated_at": string
+                    "account_name": string,"amount": number,"created_at": string,"decided_at": string | null,"decided_by": string | null,"description": string,"id": string,"institute_id": string,"note": string | null,"occurrence": number,"reference_no": string,"statement_id": string,"status": string,"transacted_on": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "academic_year_id": string,"capacity"?: number,"course_id": string,"created_at"?: string,"id"?: string,"institute_id": string,"name": string,"status"?: string,"updated_at"?: string
+                    "account_name": string,"amount": number,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"description"?: string,"id"?: string,"institute_id": string,"note"?: string | null,"occurrence": number,"reference_no"?: string,"statement_id": string,"status"?: string,"transacted_on": string,"updated_at"?: string
                   }
                   Update: {
-                    "academic_year_id"?: string,"capacity"?: number,"course_id"?: string,"created_at"?: string,"id"?: string,"institute_id"?: string,"name"?: string,"status"?: string,"updated_at"?: string
+                    "account_name"?: string,"amount"?: number,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"description"?: string,"id"?: string,"institute_id"?: string,"note"?: string | null,"occurrence"?: number,"reference_no"?: string,"statement_id"?: string,"status"?: string,"transacted_on"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bank_statement_lines_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bank_statement_lines_institute_id_statement_id_fkey"
+      columns: ["institute_id","statement_id"]
+isOneToOne: false
+      referencedRelation: "bank_statements"
+      referencedColumns: ["institute_id","id"]
+    }
+                  ]
+                },"bank_statements": {
+                  Row: {
+                    "account_name": string,"created_at": string,"file_name": string,"id": string,"imported_by": string | null,"institute_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_name": string,"created_at"?: string,"file_name": string,"id"?: string,"imported_by"?: string | null,"institute_id": string
+                  }
+                  Update: {
+                    "account_name"?: string,"created_at"?: string,"file_name"?: string,"id"?: string,"imported_by"?: string | null,"institute_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bank_statements_imported_by_fkey"
+      columns: ["imported_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bank_statements_institute_id_fkey"
+      columns: ["institute_id"]
+isOneToOne: false
+      referencedRelation: "institutes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"batches": {
+                  Row: {
+                    "academic_year_id": string,"branch_id": string | null,"capacity": number,"course_id": string,"created_at": string,"id": string,"institute_id": string,"name": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "academic_year_id": string,"branch_id"?: string | null,"capacity"?: number,"course_id": string,"created_at"?: string,"id"?: string,"institute_id": string,"name": string,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "academic_year_id"?: string,"branch_id"?: string | null,"capacity"?: number,"course_id"?: string,"created_at"?: string,"id"?: string,"institute_id"?: string,"name"?: string,"status"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -436,11 +488,63 @@ isOneToOne: false
       referencedRelation: "academic_years"
       referencedColumns: ["institute_id","id"]
     },{
+      foreignKeyName: "batches_institute_id_branch_id_fkey"
+      columns: ["institute_id","branch_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["institute_id","id"]
+    },{
       foreignKeyName: "batches_institute_id_course_id_fkey"
       columns: ["institute_id","course_id"]
 isOneToOne: false
       referencedRelation: "courses"
       referencedColumns: ["institute_id","id"]
+    }
+                  ]
+                },"branches": {
+                  Row: {
+                    "address": string | null,"archived_at": string | null,"code": string,"created_at": string,"id": string,"institute_id": string,"name": string,"phone": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"archived_at"?: string | null,"code": string,"created_at"?: string,"id"?: string,"institute_id": string,"name": string,"phone"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "address"?: string | null,"archived_at"?: string | null,"code"?: string,"created_at"?: string,"id"?: string,"institute_id"?: string,"name"?: string,"phone"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "branches_institute_id_fkey"
+      columns: ["institute_id"]
+isOneToOne: false
+      referencedRelation: "institutes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cash_counts": {
+                  Row: {
+                    "counted": number,"counted_by": string | null,"counted_on": string,"created_at": string,"expected": number,"id": string,"institute_id": string,"note": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "counted": number,"counted_by"?: string | null,"counted_on": string,"created_at"?: string,"expected": number,"id"?: string,"institute_id": string,"note"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "counted"?: number,"counted_by"?: string | null,"counted_on"?: string,"created_at"?: string,"expected"?: number,"id"?: string,"institute_id"?: string,"note"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cash_counts_counted_by_fkey"
+      columns: ["counted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cash_counts_institute_id_fkey"
+      columns: ["institute_id"]
+isOneToOne: false
+      referencedRelation: "institutes"
+      referencedColumns: ["id"]
     }
                   ]
                 },"course_subjects": {
@@ -471,22 +575,54 @@ isOneToOne: false
                   ]
                 },"courses": {
                   Row: {
-                    "archived_at": string | null,"code": string,"created_at": string,"description": string | null,"id": string,"institute_id": string,"name": string,"updated_at": string
+                    "archived_at": string | null,"code": string,"created_at": string,"department_id": string | null,"description": string | null,"id": string,"institute_id": string,"name": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"code": string,"created_at"?: string,"description"?: string | null,"id"?: string,"institute_id": string,"name": string,"updated_at"?: string
+                    "archived_at"?: string | null,"code": string,"created_at"?: string,"department_id"?: string | null,"description"?: string | null,"id"?: string,"institute_id": string,"name": string,"updated_at"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"code"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"institute_id"?: string,"name"?: string,"updated_at"?: string
+                    "archived_at"?: string | null,"code"?: string,"created_at"?: string,"department_id"?: string | null,"description"?: string | null,"id"?: string,"institute_id"?: string,"name"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "courses_institute_id_department_id_fkey"
+      columns: ["institute_id","department_id"]
+isOneToOne: false
+      referencedRelation: "departments"
+      referencedColumns: ["institute_id","id"]
+    },{
       foreignKeyName: "courses_institute_id_fkey"
       columns: ["institute_id"]
 isOneToOne: false
       referencedRelation: "institutes"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"departments": {
+                  Row: {
+                    "archived_at": string | null,"code": string,"created_at": string,"head_staff_id": string | null,"id": string,"institute_id": string,"name": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"code": string,"created_at"?: string,"head_staff_id"?: string | null,"id"?: string,"institute_id": string,"name": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"code"?: string,"created_at"?: string,"head_staff_id"?: string | null,"id"?: string,"institute_id"?: string,"name"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "departments_institute_id_fkey"
+      columns: ["institute_id"]
+isOneToOne: false
+      referencedRelation: "institutes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "departments_institute_id_head_staff_id_fkey"
+      columns: ["institute_id","head_staff_id"]
+isOneToOne: false
+      referencedRelation: "staff_profiles"
+      referencedColumns: ["institute_id","id"]
     }
                   ]
                 },"enquiries": {
@@ -1293,6 +1429,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"payment_matches": {
+                  Row: {
+                    "created_at": string,"id": string,"institute_id": string,"line_id": string,"matched_by": string | null,"payment_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"institute_id": string,"line_id": string,"matched_by"?: string | null,"payment_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"institute_id"?: string,"line_id"?: string,"matched_by"?: string | null,"payment_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_matches_institute_id_line_id_fkey"
+      columns: ["institute_id","line_id"]
+isOneToOne: false
+      referencedRelation: "bank_statement_lines"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "payment_matches_institute_id_payment_id_fkey"
+      columns: ["institute_id","payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "payment_matches_matched_by_fkey"
+      columns: ["matched_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"payments": {
                   Row: {
                     "amount": number,"created_at": string,"id": string,"idempotency_key": string,"institute_id": string,"invoice_id": string,"method": string,"paid_on": string,"recorded_by": string | null,"reference_no": string | null,"status": string,"updated_at": string,"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
@@ -1513,17 +1681,29 @@ isOneToOne: false
                   ]
                 },"staff_profiles": {
                   Row: {
-                    "created_at": string,"designation": string | null,"employee_no": string,"employment_status": string,"id": string,"institute_id": string,"joined_on": string | null,"left_on": string | null,"updated_at": string,"user_id": string
+                    "branch_id": string | null,"created_at": string,"department_id": string | null,"designation": string | null,"employee_no": string,"employment_status": string,"id": string,"institute_id": string,"joined_on": string | null,"left_on": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"designation"?: string | null,"employee_no": string,"employment_status"?: string,"id"?: string,"institute_id": string,"joined_on"?: string | null,"left_on"?: string | null,"updated_at"?: string,"user_id": string
+                    "branch_id"?: string | null,"created_at"?: string,"department_id"?: string | null,"designation"?: string | null,"employee_no": string,"employment_status"?: string,"id"?: string,"institute_id": string,"joined_on"?: string | null,"left_on"?: string | null,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"designation"?: string | null,"employee_no"?: string,"employment_status"?: string,"id"?: string,"institute_id"?: string,"joined_on"?: string | null,"left_on"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "branch_id"?: string | null,"created_at"?: string,"department_id"?: string | null,"designation"?: string | null,"employee_no"?: string,"employment_status"?: string,"id"?: string,"institute_id"?: string,"joined_on"?: string | null,"left_on"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "staff_profiles_institute_id_branch_id_fkey"
+      columns: ["institute_id","branch_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "staff_profiles_institute_id_department_id_fkey"
+      columns: ["institute_id","department_id"]
+isOneToOne: false
+      referencedRelation: "departments"
+      referencedColumns: ["institute_id","id"]
+    },{
       foreignKeyName: "staff_profiles_institute_id_fkey"
       columns: ["institute_id"]
 isOneToOne: false
@@ -1880,6 +2060,12 @@ isOneToOne: false
 "get_my_context":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"ignore_bank_line":
+{ Args: { "p_line_id": string,"p_note": string }; Returns: undefined
+                           },
+"import_bank_statement":
+{ Args: { "p_account_name": string,"p_file_name": string,"p_institute_id": string,"p_lines": Json }; Returns: Json
+                           },
 "issue_batch_invoices":
 { Args: { "p_batch_id": string,"p_fee_structure_id": string }; Returns: number
                            },
@@ -1899,6 +2085,11 @@ isOneToOne: false
 "list_batch_teachers":
 { Args: { "p_batch_ids": (string)[] }; Returns: {
               "assignment_id": string,"batch_id": string,"ends_on": string,"full_name": string,"staff_id": string,"starts_on": string,"subject_id": string,"subject_name": string
+            }[]
+                           },
+"list_cash_days":
+{ Args: { "p_institute_id": string }; Returns: {
+              "counted": number,"day": string,"note": string,"payments": number,"recorded": number
             }[]
                            },
 "list_handed_in":
@@ -1921,6 +2112,12 @@ isOneToOne: false
               "batch_id": string,"batch_name": string,"ends_at": string,"entry_id": string,"room": string,"starts_at": string,"subject_id": string,"subject_name": string,"teacher_name": string,"weekday": number
             }[]
                            },
+"match_bank_line":
+{ Args: { "p_line_id": string,"p_note"?: string,"p_payment_ids": (string)[] }; Returns: undefined
+                           },
+"match_bank_lines":
+{ Args: { "p_institute_id": string }; Returns: number
+                           },
 "move_application":
 { Args: { "p_application_id": string,"p_status": string }; Returns: undefined
                            },
@@ -1939,8 +2136,16 @@ isOneToOne: false
 "publish_timetable":
 { Args: { "p_timetable_id": string }; Returns: undefined
                            },
+"reconciliation_summary":
+{ Args: { "p_institute_id": string }; Returns: {
+              "cash_days": number,"open_amount": number,"open_lines": number,"unmatched_amount": number,"unmatched_payments": number
+            }[]
+                           },
 "record_payment":
 { Args: { "p_amount": number,"p_idempotency_key": string,"p_invoice_id": string,"p_method": string,"p_paid_on": string,"p_reference_no": string }; Returns: string
+                           },
+"reopen_bank_line":
+{ Args: { "p_line_id": string }; Returns: undefined
                            },
 "reopen_results":
 { Args: { "p_exam_id": string,"p_reason": string }; Returns: undefined
@@ -1958,6 +2163,11 @@ isOneToOne: false
 "report_attendance_entries":
 { Args: { "p_batch_id"?: string,"p_from": string,"p_institute_id": string,"p_search"?: string,"p_subject_id"?: string,"p_to": string }; Returns: {
               "admission_no": string,"batch_name": string,"held_on": string,"remarks": string,"status": string,"student_name": string,"subject_name": string
+            }[]
+                           },
+"report_branches":
+{ Args: { "p_from": string,"p_institute_id": string,"p_to": string }; Returns: {
+              "batches": number,"branch_name": string,"collected": number,"outstanding": number,"students": number
             }[]
                            },
 "report_collections":
@@ -2001,6 +2211,9 @@ isOneToOne: false
 "save_attendance":
 { Args: { "p_batch_id": string,"p_entry_id"?: string,"p_held_on": string,"p_reason"?: string,"p_records": Json,"p_subject_id": string,"p_submit"?: boolean }; Returns: string
                            },
+"save_cash_count":
+{ Args: { "p_counted": number,"p_counted_on": string,"p_institute_id": string,"p_note"?: string }; Returns: undefined
+                           },
 "save_exam_answer":
 { Args: { "p_answer_text": string,"p_attempt_id": string,"p_exam_question_id": string,"p_selected_option_ids": (string)[] }; Returns: string
                            },
@@ -2008,7 +2221,7 @@ isOneToOne: false
 { Args: { "p_bank_id": string,"p_explanation": string,"p_kind": string,"p_marks": number,"p_model_answer": string,"p_options": Json,"p_prompt": string,"p_question_id": string,"p_topic": string }; Returns: string
                            },
 "save_staff":
-{ Args: { "p_designation": string,"p_employee_no": string,"p_employment_status": string,"p_joined_on": string,"p_left_on": string,"p_membership_id": string }; Returns: string
+{ Args: { "p_branch_id"?: string,"p_department_id"?: string,"p_designation": string,"p_employee_no": string,"p_employment_status": string,"p_joined_on": string,"p_left_on": string,"p_membership_id": string }; Returns: string
                            },
 "set_current_year":
 { Args: { "p_year_id": string }; Returns: undefined
@@ -2033,6 +2246,11 @@ isOneToOne: false
                            },
 "submit_exam_attempt":
 { Args: { "p_attempt_id": string }; Returns: undefined
+                           },
+"suggest_bank_payments":
+{ Args: { "p_line_id": string,"p_search"?: string }; Returns: {
+              "amount": number,"invoice_no": string,"method": string,"paid_on": string,"payment_id": string,"reference_no": string,"student_name": string
+            }[]
                            },
 "verify_student_document":
 { Args: { "p_document_id": string }; Returns: undefined

@@ -211,6 +211,33 @@ export const REPORTS = {
       };
     },
   },
+  branches: {
+    label: "Branches",
+    permission: "reports.finance",
+    filters: ["dates"],
+    columns: [
+      { header: "Branch" },
+      { header: "Batches", type: "number" },
+      { header: "Active students", type: "number" },
+      { header: "Collected in period", type: "money" },
+      { header: "Outstanding now", type: "money" },
+    ],
+    load: async (supabase, input) => {
+      const result = await supabase
+        .rpc("report_branches", period(input), { count: "exact" })
+        .range(...input.range);
+      return {
+        total: result.count ?? 0,
+        rows: unwrap(result).map((row) => [
+          row.branch_name,
+          row.batches,
+          row.students,
+          row.collected,
+          row.outstanding,
+        ]),
+      };
+    },
+  },
   payments: {
     label: "Payments",
     permission: "reports.finance",

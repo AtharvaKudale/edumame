@@ -97,6 +97,8 @@ const PAGES = [
   "/staff",
   "/settings",
   "/audit-log",
+  "/branches",
+  "/reconciliation",
   "/academics",
   "/batches",
   "/enquiries",
@@ -109,7 +111,7 @@ const PAGES = [
 const ALLOWED: Record<string, string[]> = {
   admin: PAGES,
   admissions: ["/profile", "/batches", "/enquiries", "/applications", "/students"],
-  accountant: ["/profile", "/batches", "/students"],
+  accountant: ["/profile", "/reconciliation", "/batches", "/students"],
   teacher: ["/profile", "/batches", "/students", "/assignments", "/exams", "/question-banks"],
   student1: ["/profile", "/batches", "/students", "/assignments", "/exams"],
   parent1: ["/profile", "/batches", "/students", "/assignments", "/exams"],

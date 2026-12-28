@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0 (unreleased)
+
+### Added
+
+- Branches and departments. Batches and staff have a branch, and courses and staff have a department. Filters in the
+  batch and staff lists, and a report by branch. They describe the institute and do not limit access.
+- Reconciliation for administrators and accountants: import of a bank statement as CSV, automatic matching by amount, date
+  and reference, matching by hand with one or several payments, and a daily cash count.
+- Permission `payments.reconcile`.
+- Migrations `20261228200000_branches.sql` and `20261228210000_reconciliation.sql`.
+
 ## 0.4.0 (unreleased)
 
 ### Added

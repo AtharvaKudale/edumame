@@ -10,6 +10,7 @@ import {
   id,
   integer,
   optionalDate,
+  optionalId,
   optionalText,
   text,
 } from "@/lib/validations/fields";
@@ -83,6 +84,7 @@ export const saveCourse = defineAction(
       code: text(30),
       name: text(),
       description: optionalText(1000),
+      department_id: optionalId,
       is_archived: checkbox,
     }),
   },
@@ -168,6 +170,7 @@ export const createBatch = defineAction(
     schema: z.object({
       course_id: id,
       academic_year_id: id,
+      branch_id: optionalId,
       name: text(80),
       capacity: integer(1, 1000),
     }),
@@ -188,6 +191,7 @@ export const updateBatch = defineAction(
     permission: "batches.manage",
     schema: z.object({
       id,
+      branch_id: optionalId,
       name: text(80),
       capacity: integer(1, 1000),
       status: z.enum(["active", "completed", "archived"]),

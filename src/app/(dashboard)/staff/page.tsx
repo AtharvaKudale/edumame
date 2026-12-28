@@ -8,11 +8,12 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { TablePagination } from "@/components/shared/table-pagination";
 import { ROLE_LABELS, isRole } from "@/config/roles";
+import { getBranchOptions, getDepartmentOptions } from "@/features/institute/options";
 import { saveStaff } from "@/features/users/actions";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
-import { likePattern, PAGE_SIZE, pageHref, readListParams } from "@/lib/list-params";
+import { isUuid, likePattern, PAGE_SIZE, pageHref, readListParams } from "@/lib/list-params";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -21,13 +22,16 @@ export const metadata: Metadata = { title: "Staff" };
 export default async function StaffPage({ searchParams }: PageProps<"/staff">) {
   const session = await requirePermission("staff.read");
   const params = await searchParams;
-  const { page, q, from, to } = readListParams(params);
+  const { page, q, from, to, get } = readListParams(params);
+  const branch = get("branch");
+  const department = get("department");
+  const [branches, departments] = await Promise.all([getBranchOptions(), getDepartmentOptions()]);
   const supabase = await createClient();
   let query = supabase
     .from("institute_memberships")
     .select(
       `id, status, profiles!inner(full_name, email, phone), membership_roles!inner(role_key),
-       staff_profiles(employee_no, designation, joined_on, left_on, employment_status)`,
+       staff_profiles(employee_no, designation, joined_on, left_on, employment_status, branch_id, department_id)`,
       { count: "exact" },
     )
     .eq("institute_id", session.instituteId)
@@ -37,6 +41,10 @@ export default async function StaffPage({ searchParams }: PageProps<"/staff">) {
       referencedTable: "profiles",
     });
   }
+  if (isUuid(branch)) query = query.eq("staff_profiles.branch_id", branch);
+  if (isUuid(department)) query = query.eq("staff_profiles.department_id", department);
+  // A filter on the record alone keeps members whose record does not fit.
+  if (isUuid(branch) || isUuid(department)) query = query.not("staff_profiles", "is", null);
   const result = await query.order("created_at").range(from, to);
   const rows = unwrap(result);
 
@@ -46,7 +54,20 @@ export default async function StaffPage({ searchParams }: PageProps<"/staff">) {
         title="Staff"
         description="Employment records. Invite new staff from Users and roles, then complete their record here."
       />
-      <ListToolbar action="/staff" search={{ value: q, label: "Search name or email" }} />
+      <ListToolbar
+        action="/staff"
+        search={{ value: q, label: "Search name or email" }}
+        filters={[
+          { type: "select", name: "branch", label: "Branch", value: branch, options: branches },
+          {
+            type: "select",
+            name: "department",
+            label: "Department",
+            value: department,
+            options: departments,
+          },
+        ]}
+      />
       <DataTable
         caption="Staff"
         rows={rows}
@@ -68,6 +89,17 @@ export default async function StaffPage({ searchParams }: PageProps<"/staff">) {
             id: "designation",
             header: "Designation",
             cell: (row) => row.staff_profiles?.designation ?? "–",
+          },
+          {
+            id: "unit",
+            header: "Department and branch",
+            cell: (row) =>
+              [
+                departments.find(({ value }) => value === row.staff_profiles?.department_id),
+                branches.find(({ value }) => value === row.staff_profiles?.branch_id),
+              ]
+                .flatMap((option) => (option ? [option.label] : []))
+                .join(", ") || "–",
           },
           {
             id: "roles",
@@ -116,6 +148,20 @@ export default async function StaffPage({ searchParams }: PageProps<"/staff">) {
                       name: "designation",
                       label: "Designation",
                       defaultValue: row.staff_profiles?.designation,
+                    },
+                    {
+                      type: "select",
+                      name: "department_id",
+                      label: "Department",
+                      options: departments,
+                      defaultValue: row.staff_profiles?.department_id,
+                    },
+                    {
+                      type: "select",
+                      name: "branch_id",
+                      label: "Branch",
+                      options: branches,
+                      defaultValue: row.staff_profiles?.branch_id,
                     },
                     {
                       type: "date",

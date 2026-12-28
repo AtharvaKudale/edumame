@@ -35,6 +35,9 @@ note says otherwise.
 | `membership_roles` †    | membership_id, role_key, granted_by                                                      | PK (membership_id, role_key). Lets one person be both teacher and parent.             |
 | `staff_profiles`        | user_id, employee_no, designation, joined_on, left_on, employment_status                 | Unique (institute_id, employee_no) and (institute_id, user_id).                       |
 
+`branches` and `departments` hold a code, a name and `archived_at`. `batches.branch_id`, `staff_profiles.branch_id`,
+`staff_profiles.department_id` and `courses.department_id` point to them and may be empty.
+
 ## Academic management
 
 | Table                 | Key columns                                                                    | Constraints and notes                                                                                         |
@@ -90,6 +93,15 @@ note says otherwise.
 Balance = invoice total − approved adjustments − recorded payments. Payments settle the oldest installment first, so the
 paid part of each installment is calculated as well and needs no allocation table. A `security_invoker` view does this,
 so a balance can never disagree with the transactions.
+
+Reconciliation:
+
+| Table                  | Main columns                                                   | Rules                                                                                          |
+| ---------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `bank_statements`      | account_name, file_name, imported_by                           | One row for each imported file.                                                                |
+| `bank_statement_lines` | transacted_on, description, reference_no, amount, status, note | Deposits only. A line that is in two files is stored once. Status is open, matched or ignored. |
+| `payment_matches`      | payment_id, line_id                                            | A payment has one deposit. A deposit can hold several payments. Voiding a payment removes it.  |
+| `cash_counts`          | counted_on, expected, counted, note                            | One count a day. A difference needs a note.                                                    |
 
 ## Learning
 

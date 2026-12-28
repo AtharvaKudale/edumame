@@ -107,3 +107,12 @@ Vercel publishes `main` to production, so work goes to `build/phase-1` until the
 Uploaded videos play from private storage through a signed link that lasts four hours, because a player keeps asking for
 parts of the file. The Content Security Policy allows frames from YouTube (no-cookie) and Vimeo only. Other addresses stay
 links.
+
+### D16. Branches do not limit access
+
+A branch or department is a label for filters and reports. Access by branch comes with the branch manager role.
+
+### D17. Automatic matching is careful
+
+A deposit is matched by itself only when the amount is equal, the date is near, the payment's reference has at least six
+characters and is part of the bank's text, and no other pair is possible. Everything else is left to a person.

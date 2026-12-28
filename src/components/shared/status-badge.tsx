@@ -22,6 +22,8 @@ const STATUS_TONES: Record<string, keyof typeof TONES> = {
   handed_in: "positive",
   results_out: "positive",
   open: "positive",
+  matched: "positive",
+  unmatched: "warning",
   scheduled: "warning",
   needs_marking: "warning",
   submitted: "warning",

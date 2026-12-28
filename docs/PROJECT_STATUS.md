@@ -10,9 +10,9 @@ deferred. The [feature matrix](FEATURE_MATRIX.md) and [changelog](CHANGELOG.md) 
 
 ## Pending
 
-- The release of version 0.4.0, which needs the owner's approval. The live site runs version 0.3.1.
-- The owner chose more features on 28 December 2026, in this order: branches, departments and payment reconciliation;
-  then ID cards, certificates, leave, attendance methods, payroll, HR and more roles; then the learning and exam
+- The release of versions 0.4.0 and 0.5.0, which needs the owner's approval. The live site runs version 0.3.1.
+- The owner chose more features on 28 December 2026. Branches, departments and payment reconciliation are built. Next are
+  ID cards, certificates, leave, attendance methods, payroll, HR and more roles; then the learning and exam
   extensions and helpdesk tickets. Online payments, accounting, outside messages and online sales are decided later.
 - The owner's review, and answers to the open questions in [DECISIONS.md](DECISIONS.md).
 - An Android app exists on the branch `build/android`. iOS has not started.
@@ -24,10 +24,10 @@ Run on Windows 11 with Node.js 24 on 28 December 2026, against the local stack:
 | Check                                                       | Result                                                           |
 | ----------------------------------------------------------- | ---------------------------------------------------------------- |
 | `npm run format:check`, `npm run lint`, `npm run typecheck` | Passed                                                           |
-| `npm test`                                                  | 78 of 78 passed                                                  |
-| Database tests                                              | 370 of 370 passed, 10 files                                      |
+| `npm test`                                                  | 84 of 84 passed                                                  |
+| Database tests                                              | 470 of 470 passed, 11 files                                      |
 | `npm run build`                                             | Passed                                                           |
-| `npm run test:e2e` (Chrome, desktop and phone)              | 64 passed, 14 skipped because one screen size is enough for them |
+| `npm run test:e2e` (Chrome, desktop and phone)              | 66 passed, 16 skipped because one screen size is enough for them |
 | Accessibility, WCAG A and AA, 25 pages                      | No violation found by axe                                        |
 | `npm audit`                                                 | 0 known vulnerabilities                                          |
 | Backup and restore on the local stack                       | All rows and rules matched                                       |
@@ -39,4 +39,4 @@ attendance totals 76 ms, dues and payments reports under 0.5 seconds, 90-day att
 
 ## Next recommended task
 
-Release version 0.4.0, then build branches and departments.
+Release version 0.4.0, then build ID cards, certificates and leave.

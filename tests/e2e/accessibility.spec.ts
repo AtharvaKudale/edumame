@@ -11,6 +11,8 @@ const PAGES: Record<string, string[]> = {
     "/settings",
     "/audit-log",
     "/academics",
+    "/branches",
+    "/reconciliation",
     "/fees",
     "/reports",
     "/announcements",

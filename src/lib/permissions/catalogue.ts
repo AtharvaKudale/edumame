@@ -55,6 +55,7 @@ export const PERMISSIONS = {
   "payments.read": "View payments and receipts",
   "payments.record": "Record payments and issue receipts",
   "payments.void": "Void a recorded payment",
+  "payments.reconcile": "Compare payments with bank statements and count cash",
   "adjustments.request": "Request a discount or correction",
   "adjustments.approve": "Approve a discount or correction",
 
@@ -139,6 +140,7 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
     "invoices.read": "institute",
     "payments.read": "institute",
     "payments.void": "institute",
+    "payments.reconcile": "institute",
     "adjustments.approve": "institute",
     "content.read": "institute",
     "assignments.read": "institute",
@@ -189,6 +191,7 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
     "invoices.manage": "institute",
     "payments.read": "institute",
     "payments.record": "institute",
+    "payments.reconcile": "institute",
     "adjustments.request": "institute",
     "reports.finance": "institute",
   },
