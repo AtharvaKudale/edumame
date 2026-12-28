@@ -50,6 +50,16 @@ const LOADERS: Record<string, (supabase: Client, id: string) => Promise<StoredFi
       ? { bucket: "submissions", path: data.storage_path, name: data.file_name ?? "submission" }
       : null;
   },
+  resume: async (supabase, id) => {
+    const { data } = await supabase
+      .from("job_applicants")
+      .select("resume_path, full_name")
+      .eq("id", id)
+      .maybeSingle();
+    return data?.resume_path
+      ? { bucket: "recruitment", path: data.resume_path, name: `Resume ${data.full_name}` }
+      : null;
+  },
   "student-document": async (supabase, id) => {
     const { data } = await supabase
       .from("student_documents")

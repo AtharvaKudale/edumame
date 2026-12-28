@@ -13,9 +13,3 @@ export function recentMonths(today: string, count = 12): string[] {
     new Date(Date.UTC(year, month - 1 - index, 1)).toISOString().slice(0, 10),
   );
 }
-
-/** "2026-12-01" becomes "December 2026". */
-export const formatMonth = (month: string) =>
-  new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" }).format(
-    new Date(`${month}T00:00:00Z`),
-  );

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { formatMonth, type PayslipSnapshot } from "@/features/payroll/values";
+import { type PayslipSnapshot } from "@/features/payroll/values";
 import { requirePermission } from "@/lib/auth/session";
 import { logoUrl } from "@/lib/files";
-import { formatDate, formatMoney, humanize } from "@/lib/format";
+import { formatDate, formatMoney, formatMonth, humanize } from "@/lib/format";
 import { isUuid } from "@/lib/list-params";
 import { createClient } from "@/lib/supabase/server";
 

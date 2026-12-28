@@ -3,6 +3,7 @@ import {
   BanknoteIcon,
   BellIcon,
   BookOpenIcon,
+  BriefcaseIcon,
   Building2Icon,
   CalendarDaysIcon,
   CalendarOffIcon,
@@ -268,6 +269,13 @@ const NAVIGATION: readonly NavGroup[] = [
         anyOf: ["staff_leave.request"],
         milestone: 12,
         href: "/staff-leave",
+      },
+      {
+        title: "Recruitment",
+        icon: BriefcaseIcon,
+        anyOf: ["recruitment.manage"],
+        milestone: 12,
+        href: "/recruitment",
       },
       {
         title: "Users and roles",

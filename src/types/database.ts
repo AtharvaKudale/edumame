@@ -1241,6 +1241,58 @@ isOneToOne: false
       referencedColumns: ["institute_id","id"]
     }
                   ]
+                },"job_applicants": {
+                  Row: {
+                    "created_at": string,"email": string | null,"full_name": string,"id": string,"institute_id": string,"interview_at": string | null,"notes": string | null,"opening_id": string,"phone": string,"resume_path": string | null,"stage": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email"?: string | null,"full_name": string,"id"?: string,"institute_id": string,"interview_at"?: string | null,"notes"?: string | null,"opening_id": string,"phone": string,"resume_path"?: string | null,"stage"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string | null,"full_name"?: string,"id"?: string,"institute_id"?: string,"interview_at"?: string | null,"notes"?: string | null,"opening_id"?: string,"phone"?: string,"resume_path"?: string | null,"stage"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "job_applicants_institute_id_opening_id_fkey"
+      columns: ["institute_id","opening_id"]
+isOneToOne: false
+      referencedRelation: "job_openings"
+      referencedColumns: ["institute_id","id"]
+    }
+                  ]
+                },"job_openings": {
+                  Row: {
+                    "branch_id": string | null,"closes_on": string | null,"created_at": string,"department_id": string | null,"description": string | null,"id": string,"institute_id": string,"positions": number,"status": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "branch_id"?: string | null,"closes_on"?: string | null,"created_at"?: string,"department_id"?: string | null,"description"?: string | null,"id"?: string,"institute_id": string,"positions"?: number,"status"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "branch_id"?: string | null,"closes_on"?: string | null,"created_at"?: string,"department_id"?: string | null,"description"?: string | null,"id"?: string,"institute_id"?: string,"positions"?: number,"status"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "job_openings_institute_id_branch_id_fkey"
+      columns: ["institute_id","branch_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "job_openings_institute_id_department_id_fkey"
+      columns: ["institute_id","department_id"]
+isOneToOne: false
+      referencedRelation: "departments"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "job_openings_institute_id_fkey"
+      columns: ["institute_id"]
+isOneToOne: false
+      referencedRelation: "institutes"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"learning_modules": {
                   Row: {
                     "archived_at": string | null,"course_id": string,"created_at": string,"created_by": string | null,"id": string,"institute_id": string,"position": number,"subject_id": string,"title": string,"updated_at": string

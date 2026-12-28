@@ -19,6 +19,7 @@ export const PERMISSIONS = {
   "staff_attendance.manage": "Record and view attendance of staff",
   "staff_leave.decide": "View and decide leave applications of staff",
   "staff_leave.request": "Apply for own leave as staff and view own attendance",
+  "recruitment.manage": "Manage job openings and applicants",
   "payroll.manage": "Set pay terms, prepare payslips and record that they were paid",
   "payroll.approve": "Approve payslips and reopen approved ones",
   "payslips.read": "View own approved payslips",
@@ -121,6 +122,7 @@ const everyone: Grants = {
 export const ROLE_PERMISSIONS: Record<Role, Grants> = {
   administrator: {
     ...everyone,
+    "recruitment.manage": "institute",
     "payroll.manage": "institute",
     "payroll.approve": "institute",
     "payslips.read": "own",

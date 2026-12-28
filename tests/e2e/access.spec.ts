@@ -98,6 +98,7 @@ const PAGES = [
   "/staff-attendance",
   "/staff-leave",
   "/payroll",
+  "/recruitment",
   "/payslips",
   "/settings",
   "/audit-log",

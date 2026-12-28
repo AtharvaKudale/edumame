@@ -15,6 +15,7 @@ const PAGES: Record<string, string[]> = {
     "/staff-attendance",
     "/staff-leave",
     "/payroll",
+    "/recruitment",
     "/payslips",
     "/id-cards",
     "/certificates",
