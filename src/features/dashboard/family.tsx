@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { DetailList, Section } from "@/components/shared/details";
 import { EmptyState } from "@/components/shared/empty-state";
+import { getHandedIn } from "@/features/assignments/family";
 import { attendancePercentage, formatPercentage } from "@/features/attendance/totals";
 import { formatScore } from "@/features/exams/values";
 import type { Session } from "@/lib/auth/session";
@@ -33,10 +34,10 @@ export async function FamilyOverview({ session }: { session: Session }) {
       .then(unwrap),
     supabase
       .from("assignments")
-      .select("id, title, due_at, batch_id, assignment_submissions(enrollment_id)")
+      .select("id, title, due_at, batch_id")
       .gt("due_at", now)
       .order("due_at")
-      .limit(20)
+      .limit(100)
       .then(unwrap),
     supabase
       .from("exams")
@@ -47,6 +48,7 @@ export async function FamilyOverview({ session }: { session: Session }) {
       .limit(5)
       .then(unwrap),
   ]);
+  const isHandedIn = await getHandedIn(assignments.map(({ id }) => id));
   if (students.length === 0) {
     return (
       <EmptyState
@@ -64,10 +66,8 @@ export async function FamilyOverview({ session }: { session: Session }) {
           const active = student.enrollments.filter(({ status }) => status === "active");
           const fees = invoices.filter((row) => row.student_id === student.id);
           const latest = results.find((row) => own.has(row.enrollment_id));
-          const open = assignments.filter(
-            (row) =>
-              active.some(({ batch_id }) => batch_id === row.batch_id) &&
-              !row.assignment_submissions.some(({ enrollment_id }) => own.has(enrollment_id)),
+          const open = assignments.filter((row) =>
+            active.some(({ id, batch_id }) => batch_id === row.batch_id && !isHandedIn(row.id, id)),
           );
           const overdue = sumAmounts(fees.map((row) => row.overdue ?? 0));
           return (

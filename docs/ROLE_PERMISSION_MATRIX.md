@@ -70,14 +70,14 @@ Some grants are defaults that wait for confirmation. See [DECISIONS.md](DECISION
 | `adjustments.approve`        | Approve a discount or correction                   | institute     |                 |            |           |           |           |
 | `content.read`               | View learning content                              | institute     |                 |            | assigned  | own       |           |
 | `content.manage`             | Create and publish learning content                |               |                 |            | assigned  |           |           |
-| `assignments.read`           | View assignments                                   | institute     |                 |            | assigned  | own       |           |
+| `assignments.read`           | View assignments                                   | institute     |                 |            | assigned  | own       | linked    |
 | `assignments.manage`         | Create and publish assignments                     |               |                 |            | assigned  |           |           |
 | `submissions.read`           | View assignment submissions and feedback           | institute     |                 |            | assigned  | own       |           |
 | `submissions.create`         | Submit an assignment                               |               |                 |            |           | own       |           |
 | `submissions.evaluate`       | Mark submissions and give feedback                 |               |                 |            | assigned  |           |           |
 | `progress.read`              | View learning progress                             | institute     |                 |            | assigned  | own       |           |
 | `questions.manage`           | View and edit question banks and answer keys       | institute     |                 |            | assigned  |           |           |
-| `exams.read`                 | View published exams                               | institute     |                 |            | assigned  | own       |           |
+| `exams.read`                 | View published exams                               | institute     |                 |            | assigned  | own       | linked    |
 | `exams.manage`               | Create, schedule and publish exams                 | institute     |                 |            | assigned  |           |           |
 | `exams.attempt`              | Attempt an eligible exam                           |               |                 |            |           | own       |           |
 | `exams.evaluate`             | Evaluate exam attempts                             | institute     |                 |            | assigned  |           |           |

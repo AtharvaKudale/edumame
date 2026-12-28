@@ -21,7 +21,8 @@ describe("getNavigation", () => {
     expect(titles("accountant")).toContain("Fee structures");
     expect(titles("teacher")).not.toContain("Fees and receipts");
     expect(titles("student")).toContain("Examinations");
-    expect(titles("parent")).not.toContain("Examinations");
+    expect(titles("parent")).toContain("Examinations");
+    expect(titles("parent")).not.toContain("Learning content");
   });
 
   it("drops groups with no items and merges several roles without duplicates", () => {

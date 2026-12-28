@@ -247,6 +247,8 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
     "attendance.read": "linked",
     "invoices.read": "linked",
     "payments.read": "linked",
+    "assignments.read": "linked",
+    "exams.read": "linked",
     "results.read": "linked",
   },
 };

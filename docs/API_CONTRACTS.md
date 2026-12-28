@@ -62,7 +62,7 @@ Also available:
   `move_application`, `verify_student_document`, `find_enquiry_matches`.
 - Timetable: `copy_timetable`, `list_timetable`, `list_attendance_classes`, `list_my_classes`.
 - Fees: `issue_batch_invoices`, `cancel_invoice`, `set_fee_structure_status`, `get_fee_totals`.
-- Learning and exams: `set_lesson_done`, `batch_progress`, `save_question`, `archive_question`, `extend_exam`,
+- Learning and exams: `list_handed_in` (families: whether work was handed in), `set_lesson_done`, `batch_progress`, `save_question`, `archive_question`, `extend_exam`,
   `cancel_exam`, `reopen_results`, `get_attempt_review`.
 - Communication: `publish_announcement`, `withdraw_announcement`.
 - Reports: `report_enquiries`, `report_attendance`, `report_attendance_days`, `report_attendance_entries`,

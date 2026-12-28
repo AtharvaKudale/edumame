@@ -31,6 +31,9 @@ select throws_ok($$ insert into exam_batches (institute_id, exam_id, batch_id)
 insert into exam_batches (institute_id, exam_id, batch_id) values (tests.id('alpha'), tests.id('exam'), tests.id('batchA'));
 select tests.login('student');
 select is((select count(*)::int from exams), 0, 'a draft exam is hidden');
+select tests.login('parent');
+select is((select count(*)::int from exams), 0, 'from a parent too');
+select tests.login('student');
 select throws_ok($$ select start_exam_attempt(tests.id('exam')) $$, 'P0001', 'not_found', 'and cannot start');
 select tests.login('teacher2');
 select throws_ok($$ select publish_exam(tests.id('exam')) $$, 'P0001', 'not_found', 'another teacher cannot publish');
@@ -66,6 +69,11 @@ select throws_ok($$ select start_exam_attempt(tests.id('exam')) $$, 'P0001', 'no
 select throws_ok($$ select get_attempt_paper(tests.id('att')) $$, 'P0001', 'not_found', 'nor read a foreign paper');
 select throws_ok($$ select save_exam_answer(tests.id('att'), tests.id('eq1'), null, null) $$, 'P0001', 'not_found', 'nor write to it');
 select tests.login('parent');
+select results_eq($$ select title from exams $$, array['Test'], 'a parent sees the exam of the child');
+select is((select count(*)::int from questions) + (select count(*)::int from question_options)
+  + (select count(*)::int from question_answer_keys) + (select count(*)::int from exam_questions)
+  + (select count(*)::int from exam_attempts) + (select count(*)::int from exam_answers), 0, 'but no question, key, attempt or answer');
+select throws_ok($$ select start_exam_attempt(tests.id('exam')) $$, 'P0001', null, 'and cannot start it');
 select throws_ok($$ select get_attempt_paper(tests.id('att')) $$, 'P0001', 'not_found', 'nor can a parent');
 select tests.login('student');
 select lives_ok($$ select submit_exam_attempt(tests.id('att')) $$, 'the attempt is handed in');

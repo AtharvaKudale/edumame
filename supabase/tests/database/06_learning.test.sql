@@ -57,7 +57,20 @@ select throws_ok($$ select submit_assignment(tests.id('draft'), 'x', null, null)
 select throws_ok($$ select submit_assignment(tests.id('closed'), 'x', null, null) $$, 'P0001', 'window_closed', 'nor after the due date');
 select throws_ok($$ select submit_assignment(tests.id('open'), ' ', null, null) $$, 'P0001', 'invalid_input', 'empty work is refused');
 select throws_ok($$ select submit_assignment(tests.id('open'), null, 'other/path', 'f') $$, 'P0001', 'invalid_input', 'a foreign file is refused');
+select tests.login('parent');
+select results_eq($$ select title from assignments order by title $$, array['Closed', 'Open'], 'a parent sees published assignments of the child');
+select is((select count(*)::int from list_handed_in(array[tests.id('open')])), 0, 'and that nothing was handed in');
+select throws_ok($$ select submit_assignment(tests.id('open'), 'x', null, null) $$, 'P0001', null, 'but cannot hand in');
+select tests.login('student');
 select lives_ok($$ select submit_assignment(tests.id('open'), 'First', null, null) $$, 'work is handed in');
+select is((select count(*)::int from list_handed_in(array[tests.id('open')])), 1, 'a student sees that it is');
+select tests.login('parent');
+select is((select count(*)::int from list_handed_in(array[tests.id('open'), tests.id('closed')])), 1, 'and so does the parent');
+select is((select count(*)::int from assignment_submissions) + (select count(*)::int from assignment_evaluations), 0,
+  'who cannot read the work or the marks');
+select tests.login('student2');
+select is((select count(*)::int from list_handed_in(array[tests.id('open')])), 0, 'another family learns nothing');
+select tests.login('student');
 select tests.keep('sub1', submit_assignment(tests.id('open'), 'Second', null, null));
 select is((select max(attempt_no) from assignment_submissions), 2, 'a new version is kept beside the old one');
 select tests.login('student2');

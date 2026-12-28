@@ -1901,6 +1901,11 @@ isOneToOne: false
               "assignment_id": string,"batch_id": string,"ends_on": string,"full_name": string,"staff_id": string,"starts_on": string,"subject_id": string,"subject_name": string
             }[]
                            },
+"list_handed_in":
+{ Args: { "p_assignment_ids": (string)[] }; Returns: {
+              "assignment_id": string,"enrollment_id": string
+            }[]
+                           },
 "list_my_classes":
 { Args: Record<PropertyKey, never>; Returns: {
               "batch_id": string,"batch_name": string,"course_id": string,"course_name": string,"subject_id": string,"subject_name": string

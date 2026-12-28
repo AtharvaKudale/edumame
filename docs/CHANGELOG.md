@@ -1,5 +1,6 @@
 # Changelog
 
+<<<<<<< HEAD
 ## Android 0.1.0 (unreleased)
 
 - Flutter app for students, parents and teachers, on the same Supabase project as the website.
@@ -9,6 +10,18 @@
 - Office roles: calendar, notices and notifications. Their other work stays on the website.
 
 ## 0.3.0 (2026-12-28)
+=======
+## 0.3.1 (2026-12-28)
+
+### Fixed
+
+- Parents can open the assignments and exams they get notices about. They see dates, instructions, attached files and
+  whether work was handed in. Questions, answers, the work itself, marks and feedback on assignments stay hidden.
+- The parent dashboard lists assignments to hand in and coming exams.
+- Migration `20261228180000_parent_view.sql`.
+
+## 0.3.0 (unreleased)
+>>>>>>> main
 
 Completes the web features of the specification.
 
