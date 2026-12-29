@@ -28,6 +28,13 @@ android {
         versionName = flutter.versionName
     }
 
+    // Compressed libraries make the file that people download less than half as large.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             // Signed with the debug key, which is enough for testing. Google Play needs an
