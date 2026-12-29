@@ -45,8 +45,23 @@ The website runs from the branch `main`: a push to it is a production release. V
 
    Everyone else is invited from the Users page.
 
-State on 28 December 2026: all steps are done, and email goes out through the owner's SMTP server. The hosted database has
-all eleven migrations, and version 0.3.0 is published.
+State on 28 December 2026: all steps are done, and email goes out through the owner's SMTP server. The hosted site
+runs version 0.7.0 with all migrations up to `20261228350000_helpdesk.sql`, released on 29 December 2026.
+
+## Video server for live classes
+
+The files are in `infra/video-server`. Without the three settings, the live class pages say that the server is not set up.
+
+1. Rent a Linux server in or near India with a public address. Start with 4 processors, 8 GB of memory and a traffic
+   allowance of several TB. One picture of about 1.5 Mbit/s for 40 students is about 27 GB for each hour.
+2. Point a name such as `live.example.org` to it (an A record).
+3. Open these ports: 80 and 443 TCP, 7881 TCP, 7882 UDP. Keep 7880 closed to the outside.
+4. Install Docker, copy the folder to the server, copy `.env.example` to `.env` and fill it in.
+5. Run `docker compose up -d`. `https://live.example.org` then answers `OK`.
+6. In Vercel, set `LIVEKIT_URL` (`wss://live.example.org`), `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`, and publish again.
+
+For a first try, a free LiveKit Cloud project gives the same three values. In December 2026 it included 5,000 participant
+minutes a month and 100 people at once: about two classes of one hour with 40 students.
 
 ## Backup and recovery
 

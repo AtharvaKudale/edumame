@@ -26,7 +26,13 @@ export default defineConfig({
   webServer: {
     command: `npm run start -- --port ${port}`,
     url: `http://localhost:${port}`,
-    env: { ENABLE_LAYOUT_PREVIEW: "true" },
+    env: {
+      ENABLE_LAYOUT_PREVIEW: "true",
+      // The test keys of the local video server. Start it with `npm run video:start`.
+      LIVEKIT_URL: "ws://localhost:7880",
+      LIVEKIT_API_KEY: "devkey",
+      LIVEKIT_API_SECRET: "secret",
+    },
     reuseExistingServer: false,
   },
 });

@@ -6,7 +6,8 @@ All 55 features from the specification. Each acceptance criterion must hold befo
 counts as Implemented: the feature needs its database rules, server logic and interface.
 
 **Now:** 54 Tested, 1 in progress. Tested means that the database rules, server logic and interface exist and that
-automated tests pass on the local stack. Features 1, 8, 19, 27, 30, 31, 40, 49 and 50 were completed in version 0.3.0. A feature becomes Verified when the owner has accepted it on the hosted site.
+automated tests pass on the local stack. Version 0.3.1 is on the hosted site. Version 0.4.0 completes features 26 and 45
+and waits for release. A feature becomes Verified when the owner has accepted it on the hosted site.
 
 ## Module A: Access and institute administration
 
@@ -105,7 +106,7 @@ automated tests pass on the local stack. Features 1, 8, 19, 27, 30, 31, 40, 49 a
 
 Notes:
 
-- Feature 30 opens a video at its host through a link. There is no player inside EduMame (Q7).
+- Feature 30 plays uploaded, YouTube and Vimeo videos inside the lesson. Other hosts open through a link.
 - Feature 55: a backup was restored on the local stack. The hosted project has not been rehearsed yet.
 
 Feature 48 is in progress for the Android app, and iOS is deferred. Responsive web access is tested with every page.

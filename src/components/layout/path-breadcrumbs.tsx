@@ -8,6 +8,7 @@ import type { Role } from "@/config/roles";
 
 export function PathBreadcrumbs({ roles }: { roles: readonly Role[] }) {
   const pathname = usePathname();
+  if (pathname === "/profile") return <PageBreadcrumbs crumbs={[{ title: "My profile" }]} />;
   const crumbs = getNavigation(roles).flatMap((group): Crumb[] => {
     const item = group.items.find(
       ({ href }) => href && (pathname === href || pathname.startsWith(`${href}/`)),

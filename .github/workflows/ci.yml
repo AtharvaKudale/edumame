@@ -43,6 +43,7 @@ jobs:
           } >> "$GITHUB_ENV"
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - run: npm run video:start
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()

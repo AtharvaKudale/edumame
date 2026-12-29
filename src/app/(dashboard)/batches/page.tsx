@@ -10,6 +10,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { TablePagination } from "@/components/shared/table-pagination";
 import { createBatch } from "@/features/academics/actions";
 import { getCourseOptions, getYearOptions } from "@/features/academics/options";
+import { getBranchOptions } from "@/features/institute/options";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { isUuid, likePattern, PAGE_SIZE, pageHref, readListParams } from "@/lib/list-params";
@@ -22,20 +23,27 @@ export default async function BatchesPage({ searchParams }: PageProps<"/batches"
   const session = await requirePermission("batches.read");
   const params = await searchParams;
   const { page, q, from, to, get } = readListParams(params);
-  const [courses, years] = await Promise.all([getCourseOptions(), getYearOptions()]);
+  const [courses, years, branches] = await Promise.all([
+    getCourseOptions(),
+    getYearOptions(),
+    getBranchOptions(),
+  ]);
   const course = get("course");
   const year = get("year");
+  const branch = get("branch");
 
   const supabase = await createClient();
   let query = supabase
     .from("batches")
-    .select("id, name, capacity, status, courses(name), academic_years(name), enrollments(count)", {
-      count: "exact",
-    })
+    .select(
+      "id, name, capacity, status, branch_id, courses(name), academic_years(name), enrollments(count)",
+      { count: "exact" },
+    )
     .eq("enrollments.status", "active");
   if (q) query = query.ilike("name", likePattern(q));
   if (isUuid(course)) query = query.eq("course_id", course);
   if (isUuid(year)) query = query.eq("academic_year_id", year);
+  if (isUuid(branch)) query = query.eq("branch_id", branch);
   const result = await query.order("created_at", { ascending: false }).range(from, to);
   const showStudents = can(session.roles, "enrollments.read");
 
@@ -67,6 +75,12 @@ export default async function BatchesPage({ searchParams }: PageProps<"/batches"
                 },
                 { type: "text", name: "name", label: "Name", required: true },
                 {
+                  type: "select",
+                  name: "branch_id",
+                  label: "Branch",
+                  options: branches,
+                },
+                {
                   type: "number",
                   name: "capacity",
                   label: "Capacity",
@@ -86,6 +100,7 @@ export default async function BatchesPage({ searchParams }: PageProps<"/batches"
         filters={[
           { type: "select", name: "course", label: "Course", value: course, options: courses },
           { type: "select", name: "year", label: "Year", value: year, options: years.options },
+          { type: "select", name: "branch", label: "Branch", value: branch, options: branches },
         ]}
       />
       <DataTable
@@ -108,6 +123,11 @@ export default async function BatchesPage({ searchParams }: PageProps<"/batches"
           },
           { id: "course", header: "Course", cell: (row) => row.courses?.name },
           { id: "year", header: "Year", cell: (row) => row.academic_years?.name },
+          {
+            id: "branch",
+            header: "Branch",
+            cell: (row) => branches.find(({ value }) => value === row.branch_id)?.label ?? "–",
+          },
           { id: "status", header: "Status", cell: (row) => <StatusBadge status={row.status} /> },
           {
             id: "students",

@@ -1,6 +1,6 @@
 import type { Field, Option } from "@/components/forms/fields";
 import { formatOptions } from "@/features/exams/parse-options";
-import { QUESTION_KINDS, type QuestionKind } from "@/features/exams/values";
+import { DIFFICULTIES, QUESTION_KINDS, type QuestionKind } from "@/features/exams/values";
 import { isoToZoned } from "@/lib/format";
 import type { Database } from "@/types/database";
 
@@ -10,17 +10,22 @@ type Question = {
   prompt: string;
   topic: string | null;
   default_marks: number;
+  difficulty: string;
+  image_path: string | null;
   options: { body: string; isCorrect: boolean }[];
   model_answer: string | null;
   explanation: string | null;
 };
+
+export const toOptions = (labels: Record<string, string>) =>
+  Object.entries(labels).map(([value, label]) => ({ value, label }));
 
 const kindOptions = (kinds: readonly QuestionKind[]) =>
   kinds.map((value) => ({ value, label: QUESTION_KINDS[value] }));
 
 /** Each family of question types gets only the fields that apply to it. */
 export function questionFields(
-  bankId: string,
+  bank: { id: string; instituteId: string },
   family: "choice" | "true_false" | "written",
   question?: Question,
 ): Field[] {
@@ -77,7 +82,7 @@ export function questionFields(
     ],
   };
   return [
-    { type: "hidden", name: "bank_id", value: bankId },
+    { type: "hidden", name: "bank_id", value: bank.id },
     ...(question ? [{ type: "hidden", name: "id", value: question.id } as const] : []),
     {
       type: "textarea",
@@ -94,7 +99,28 @@ export function questionFields(
       required: true,
       defaultValue: question?.default_marks ?? 1,
     },
+    {
+      type: "select",
+      name: "difficulty",
+      label: "Difficulty",
+      required: true,
+      options: toOptions(DIFFICULTIES),
+      defaultValue: question?.difficulty ?? "medium",
+    },
     { type: "text", name: "topic", label: "Topic", defaultValue: question?.topic },
+    {
+      type: "file",
+      name: "image",
+      label: question?.image_path ? "New picture" : "Picture",
+      hint: "PNG, JPEG or WebP, up to 5 MB.",
+      bucket: "questions",
+      folder: `${bank.instituteId}/${bank.id}`,
+      accept: ["image/png", "image/jpeg", "image/webp"],
+      maxMegabytes: 5,
+    },
+    ...(question?.image_path
+      ? [{ type: "checkbox", name: "remove_image", label: "Remove the picture" } as const]
+      : []),
     {
       type: "textarea",
       name: "explanation",
@@ -168,6 +194,25 @@ export function examFields(
       name: "instructions",
       label: "Instructions",
       defaultValue: exam?.instructions,
+    },
+    {
+      type: "checkbox",
+      name: "is_on_paper",
+      label: "Write this exam on paper",
+      hint: "Print the paper and the answer sheets. The computer reads the filled circles.",
+      defaultChecked: exam?.is_on_paper,
+    },
+    {
+      type: "checkbox",
+      name: "shuffle_questions",
+      label: "Give each student the questions in a different order",
+      defaultChecked: exam?.shuffle_questions,
+    },
+    {
+      type: "checkbox",
+      name: "shuffle_options",
+      label: "Give each student the options in a different order",
+      defaultChecked: exam?.shuffle_options,
     },
   ];
 }

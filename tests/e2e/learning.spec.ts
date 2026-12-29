@@ -65,6 +65,21 @@ test("learning content and an assignment go from teacher to student and back", a
 
   const student = await (await browser.newContext()).newPage();
   await signedIn(student, "student1");
+  // Stands in for the YouTube player: it answers with a time, and moves when asked to.
+  await student.route("https://www.youtube-nocookie.com/**", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<script>
+        const tell = (currentTime) => parent.postMessage(
+          JSON.stringify({ event: "infoDelivery", info: { currentTime, duration: 600 } }), "*");
+        addEventListener("message", ({ data }) => {
+          const message = JSON.parse(data);
+          if (message.event === "listening") tell(42);
+          if (message.func === "seekTo") tell(message.args[0]);
+        });
+      </script>`,
+    }),
+  );
   await student.goto(moduleUrl);
   await student.getByRole("link", { name: /Linear equations/ }).click();
   const href = await student.getByRole("link", { name: "Notes" }).getAttribute("href");
@@ -77,8 +92,28 @@ test("learning content and an assignment go from teacher to student and back", a
     .toBeGreaterThan(0);
   await expect(student.locator('iframe[title="Explanation"]')).toHaveAttribute(
     "src",
-    "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?enablejsapi=1",
   );
+  const lesson = student.getByRole("listitem").filter({ has: student.getByTitle("Explanation") });
+  await lesson.getByText("My notes (0)").click();
+  await lesson.getByLabel("Note").fill("Learn this formula");
+  await lesson.getByRole("button", { name: "Save at 0:42" }).click();
+  await expect(lesson.getByText("My notes (1)")).toBeVisible();
+  await expect(lesson.getByText("Learn this formula")).toBeVisible();
+  // The uploaded video keeps its place as well.
+  await video.evaluate((element: HTMLVideoElement) => {
+    element.currentTime = 4;
+  });
+  await expect
+    .poll(async () => {
+      await student.reload();
+      return student.getByText(/^You stopped at/).allTextContents();
+    })
+    .toEqual(["You stopped at 0:04.", "You stopped at 0:42."]);
+  await expect(student.locator('iframe[title="Explanation"]')).toHaveAttribute("src", /start=42/);
+  await student.goto("/dashboard");
+  await expect(student.getByRole("heading", { name: "Continue watching" })).toBeVisible();
+  await student.getByRole("link", { name: /Linear equations: Explanation/ }).click();
   await student.getByRole("button", { name: "Mark as done" }).click();
   await expect(student.getByRole("button", { name: "Mark as not done" })).toBeVisible();
 

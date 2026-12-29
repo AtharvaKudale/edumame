@@ -1,9 +1,23 @@
-type CspOptions = { nonce: string; isDevelopment: boolean; supabaseUrl?: string };
+type CspOptions = {
+  nonce: string;
+  isDevelopment: boolean;
+  supabaseUrl?: string;
+  videoUrl?: string;
+};
 
-export function buildContentSecurityPolicy({ nonce, isDevelopment, supabaseUrl }: CspOptions) {
+export function buildContentSecurityPolicy({
+  nonce,
+  isDevelopment,
+  supabaseUrl,
+  videoUrl,
+}: CspOptions) {
   const supabase = supabaseUrl ? new URL(supabaseUrl) : undefined;
   const supabaseHttp = supabase ? [supabase.origin] : [];
   const supabaseSocket = supabase ? [supabase.origin.replace(/^http/, "ws")] : [];
+
+  // The browser talks to the video server over a socket and asks it over HTTP why a call failed.
+  const video = videoUrl ? new URL(videoUrl).origin : undefined;
+  const videoServer = video ? [video, video.replace(/^ws/, "http")] : [];
 
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
@@ -23,6 +37,7 @@ export function buildContentSecurityPolicy({ nonce, isDevelopment, supabaseUrl }
       "'self'",
       ...supabaseHttp,
       ...supabaseSocket,
+      ...videoServer,
       ...(isDevelopment ? ["ws:"] : []),
     ],
     // Recorded lessons play from these two hosts only. See src/features/learning/video.ts.

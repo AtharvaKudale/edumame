@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionButton } from "@/components/forms/action-button";
@@ -7,13 +8,20 @@ import { DataTable } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ListToolbar } from "@/components/shared/list-toolbar";
 import { PageHeader } from "@/components/shared/page-header";
+import { Button } from "@/components/ui/button";
 import { TablePagination } from "@/components/shared/table-pagination";
 import { archiveQuestion, saveQuestion } from "@/features/exams/actions";
-import { questionFields } from "@/features/exams/forms";
-import { QUESTION_KINDS, type QuestionKind } from "@/features/exams/values";
+import { questionFields, toOptions } from "@/features/exams/forms";
+import { QuestionImage } from "@/features/exams/question-image";
+import {
+  DIFFICULTIES,
+  QUESTION_KINDS,
+  type Difficulty,
+  type QuestionKind,
+} from "@/features/exams/values";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
-import { isUuid, likePattern, PAGE_SIZE, pageHref, readListParams } from "@/lib/list-params";
+import { isUuid, likePattern, oneOf, PAGE_SIZE, pageHref, readListParams } from "@/lib/list-params";
 import { createClient } from "@/lib/supabase/server";
 import type { Route } from "next";
 
@@ -26,11 +34,12 @@ export default async function QuestionBankPage({
   params,
   searchParams,
 }: PageProps<"/question-banks/[id]">) {
-  await requirePermission("questions.manage");
+  const session = await requirePermission("questions.manage");
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const query = await searchParams;
-  const { page, q, from, to } = readListParams(query);
+  const { page, q, from, to, get } = readListParams(query);
+  const difficulty = oneOf(get("difficulty"), Object.keys(DIFFICULTIES));
   const supabase = await createClient();
   const { data: bank } = await supabase
     .from("question_banks")
@@ -42,13 +51,14 @@ export default async function QuestionBankPage({
   let request = supabase
     .from("questions")
     .select(
-      `id, kind, prompt, topic, default_marks, question_options(id, body, position),
+      `id, kind, prompt, topic, default_marks, difficulty, image_path, question_options(id, body, position),
        question_answer_keys(correct_option_ids, model_answer, explanation)`,
       { count: "exact" },
     )
     .eq("bank_id", id)
     .is("archived_at", null);
   if (q) request = request.or(`prompt.ilike.${likePattern(q)},topic.ilike.${likePattern(q)}`);
+  if (difficulty) request = request.eq("difficulty", difficulty);
   const result = await request
     .order("created_at", { ascending: false })
     .order("position", { referencedTable: "question_options" })
@@ -65,6 +75,7 @@ export default async function QuestionBankPage({
       })),
     };
   });
+  const parent = { id, instituteId: session.instituteId };
   const path = `/question-banks/${id}`;
 
   return (
@@ -74,25 +85,28 @@ export default async function QuestionBankPage({
         description={bank.subjects?.name}
         actions={
           <>
+            <Button asChild variant="outline">
+              <Link href={`${path}/import` as Route}>Import questions</Link>
+            </Button>
             <FormDialog
               trigger="Add choice question"
               title="Add a choice question"
               action={saveQuestion}
-              fields={questionFields(id, "choice")}
+              fields={questionFields(parent, "choice")}
             />
             <FormDialog
               trigger="Add true or false"
               variant="outline"
               title="Add a true or false question"
               action={saveQuestion}
-              fields={questionFields(id, "true_false")}
+              fields={questionFields(parent, "true_false")}
             />
             <FormDialog
               trigger="Add written question"
               variant="outline"
               title="Add a written question"
               action={saveQuestion}
-              fields={questionFields(id, "written")}
+              fields={questionFields(parent, "written")}
             />
           </>
         }
@@ -100,6 +114,15 @@ export default async function QuestionBankPage({
       <ListToolbar
         action={path as Route}
         search={{ value: q, label: "Search question or topic" }}
+        filters={[
+          {
+            type: "select",
+            name: "difficulty",
+            label: "Difficulty",
+            value: difficulty,
+            options: toOptions(DIFFICULTIES),
+          },
+        ]}
       />
       <DataTable
         caption="Questions"
@@ -113,6 +136,12 @@ export default async function QuestionBankPage({
             cell: (row) => (
               <div className="max-w-xl space-y-1 whitespace-normal">
                 <p className="line-clamp-3">{row.prompt}</p>
+                {row.image_path && (
+                  <details className="text-xs">
+                    <summary className="cursor-pointer">Picture</summary>
+                    <QuestionImage questionId={row.id} number={from + rows.indexOf(row) + 1} />
+                  </details>
+                )}
                 <ul className="text-xs text-muted-foreground">
                   {row.options.map((option) => (
                     <li key={option.body}>
@@ -131,6 +160,11 @@ export default async function QuestionBankPage({
             cell: (row) => QUESTION_KINDS[row.kind as QuestionKind],
           },
           { id: "topic", header: "Topic", cell: (row) => row.topic ?? "–" },
+          {
+            id: "difficulty",
+            header: "Difficulty",
+            cell: (row) => DIFFICULTIES[row.difficulty as Difficulty],
+          },
           { id: "marks", header: "Marks", align: "end", cell: (row) => row.default_marks },
           {
             id: "actions",
@@ -145,7 +179,7 @@ export default async function QuestionBankPage({
                   title="Edit question"
                   description="If a published exam uses it, that exam keeps the old version."
                   action={saveQuestion}
-                  fields={questionFields(id, familyOf(row.kind), row)}
+                  fields={questionFields(parent, familyOf(row.kind), row)}
                 />
                 <ActionButton
                   action={archiveQuestion}

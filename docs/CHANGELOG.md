@@ -8,6 +8,86 @@
 - Teachers: classes, attendance with corrections, assignments with marking, timetable and lessons.
 - Office roles: calendar, notices and notifications. Their other work stays on the website.
 
+## 0.7.0, 29 December 2026
+
+- Videos in lessons continue where the student stopped, and the dashboard lists unfinished ones. Students add private notes
+  and bookmarks at a time in the video. It works for uploads, YouTube and Vimeo. Migration `20261228290000_video_tools.sql`.
+- Live classes inside EduMame, without another site. A teacher schedules a class and teaches with camera, microphone and
+  shared screen. Students join from 10 minutes before the start until the end, write in the chat, raise a hand, and speak
+  when the teacher allows it. The teacher can remove a student, record the class into a file and end it for everyone.
+  Joins are recorded. Migration `20261228300000_live_classes.sql`. It needs a LiveKit video server, see
+  [DEPLOYMENT.md](DEPLOYMENT.md). New packages: `livekit-client` and `livekit-server-sdk`.
+- Doubts between a student and the teachers of the subject, discussions for a batch, and hiding of posts. A post can carry a
+  photo or PDF. An administrator gives a student a mentor, who writes private or shared notes.
+  Migration `20261228310000_discussions.sql`.
+- Question import from Excel, Word, PDF, CSV and text files with a preview, difficulty levels, pictures in questions,
+  automatic choice of questions, a different order for each student, and sections with their own time. The file is read
+  in the browser and nothing is stored before the teacher confirms. Migration `20261228320000_exam_tools.sql`. New
+  packages: `fflate` (opens Office files) and `pdfjs-dist` (reads PDF files).
+- Exams on paper: printed question paper, answer key and answer sheets with a code for each student. Photos or scans of
+  the filled sheets are read in the browser, and the teacher checks them before they count.
+- Photos of handwritten answers in exams, and marking with a pen on them and on handed in assignments. The student sees
+  the pen marks once the marks are published. Migration `20261228330000_paper_exams.sql`.
+- Rank, rank in the batch and percentile in published results, a progress page with the topics to work on for each student,
+  and an analysis of each question for teachers.
+- Badges for a place among the first three, full marks, attendance and work on time, and a monthly leaderboard for each
+  batch. Families see the first ten with their points, and an administrator can hide it in the settings.
+- A study planner for students, which parents can read, and current affairs written by teachers.
+  Migration `20261228340000_progress.sql`.
+- Helpdesk: students, parents and staff open tickets, and an administrator or the reception answers, assigns and solves
+  them. Notes for the office stay in the office. Migration `20261228350000_helpdesk.sql`.
+
+## 0.6.0 (unreleased)
+
+### Added
+
+- Student ID cards with a QR code: issued for a student or a batch, printed, shown on the phone, and blocked when lost.
+- Certificates with a number and an editable first draft. An issued certificate can be printed or revoked, not edited.
+- Leave applications by students and parents, decided by the teacher or an administrator. Approved leave is preselected as
+  excused when attendance is taken.
+- QR attendance: on the attendance sheet, a teacher scans ID cards with the camera or a USB reader. Each scan ticks
+  Present, and the teacher still submits the sheet. Blocked and expired cards are refused.
+- GPS check-in: an administrator sets a place and a distance, and a student near it presses "I am here". The teacher
+  sees the time on the attendance sheet. Only the distance is stored. It is off until a place is added.
+- Staff attendance by day with a monthly summary, and leave applications of staff. With more than one administrator,
+  nobody decides about their own leave. Migration `20261228250000_staff_attendance.sql`.
+- Roles branch manager, receptionist and librarian. A branch manager reads the students, attendance, fees and staff of the
+  own branch and decides about student leave there. Migration `20261228260000_more_roles.sql`.
+- Payroll: pay terms with a monthly salary, a rate for each lecture, or both. Monthly payslips use staff attendance, unpaid
+  leave and submitted classes. PF, tax and extras are typed in. An administrator approves, and the payment is recorded.
+  EduMame does not send money. Migration `20261228270000_payroll.sql`.
+- Recruitment: job openings, applicants with a stage, interview time and notes, and private resumes. Only administrators
+  see it. Migration `20261228280000_recruitment.sql`.
+- Families can see the student's photo, because it is on the card. Other documents stay closed to them.
+- Migrations `20261228220000_student_services.sql`, `20261228230000_card_scan.sql` and
+  `20261228240000_check_in.sql`, and the packages `uqr` (draws QR
+  codes) and `jsqr` (reads them).
+
+### Changed
+
+- The `Permissions-Policy` header lets our own pages ask for the camera and the location. Other sites in a frame still cannot.
+
+## 0.5.0 (unreleased)
+
+### Added
+
+- Branches and departments. Batches and staff have a branch, and courses and staff have a department. Filters in the
+  batch and staff lists, and a report by branch. They describe the institute and do not limit access.
+- Reconciliation for administrators and accountants: import of a bank statement as CSV, automatic matching by amount, date
+  and reference, matching by hand with one or several payments, and a daily cash count.
+- Permission `payments.reconcile`.
+- Migrations `20261228200000_branches.sql` and `20261228210000_reconciliation.sql`.
+
+## 0.4.0 (unreleased)
+
+### Added
+
+- "My profile" for every role, opened from the account menu: own details and a password change that asks for the current
+  password and signs out other devices. Staff can edit their name and phone number.
+- The days on which fee reminders go out, under Institute settings.
+- Search in the staff and exam lists, a subject filter for exams, and phone numbers in the staff list.
+- Migration `20261228190000_fee_reminder_days.sql`.
+
 ## 0.3.1 (2026-12-28)
 
 ### Fixed

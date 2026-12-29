@@ -1,5 +1,6 @@
 import { PaperclipIcon } from "lucide-react";
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionButton } from "@/components/forms/action-button";
@@ -199,6 +200,9 @@ async function ChildrenWork({ assignment }: { assignment: Assignment }) {
   );
 }
 
+/** Word files have no fixed pages to write on. */
+const isPenReadable = (name: string | null) => /\.(pdf|png|jpe?g|webp)$/i.test(name ?? "");
+
 const SUBMISSION_COLUMNS =
   "id, enrollment_id, attempt_no, body, file_name, storage_path, submitted_at, is_late, assignment_evaluations(marks, feedback, published_at)";
 
@@ -244,6 +248,16 @@ async function OwnWork({ assignment, session }: PartProps) {
                     {row.file_name}
                   </a>
                 )}
+                {row.storage_path &&
+                  isPenReadable(row.file_name) &&
+                  row.assignment_evaluations.length > 0 && (
+                    <Link
+                      href={`/marking/submission/${row.id}` as Route}
+                      className="block text-primary hover:underline"
+                    >
+                      See the marks on your paper
+                    </Link>
+                  )}
               </li>
             ))}
           </ol>
@@ -344,6 +358,11 @@ async function Submissions({ assignment, session }: PartProps) {
                 {work?.storage_path && (
                   <Button asChild size="sm" variant="outline">
                     <a href={`/files/submission/${work.id}`}>{work.file_name}</a>
+                  </Button>
+                )}
+                {canEvaluate && work?.storage_path && isPenReadable(work.file_name) && (
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={`/marking/submission/${work.id}` as Route}>Mark with the pen</Link>
                   </Button>
                 )}
               </div>

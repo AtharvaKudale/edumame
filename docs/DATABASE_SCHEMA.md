@@ -35,6 +35,9 @@ note says otherwise.
 | `membership_roles` †    | membership_id, role_key, granted_by                                                      | PK (membership_id, role_key). Lets one person be both teacher and parent.             |
 | `staff_profiles`        | user_id, employee_no, designation, joined_on, left_on, employment_status                 | Unique (institute_id, employee_no) and (institute_id, user_id).                       |
 
+`branches` and `departments` hold a code, a name and `archived_at`. `batches.branch_id`, `staff_profiles.branch_id`,
+`staff_profiles.department_id` and `courses.department_id` point to them and may be empty.
+
 ## Academic management
 
 | Table                 | Key columns                                                                    | Constraints and notes                                                                                         |
@@ -64,6 +67,22 @@ note says otherwise.
 | `enrollment_history`     | enrollment_id, from_batch_id, to_batch_id, from_status, to_status, reason, changed_by                                       | Append-only, written by the function that makes the change.                                                |
 | `student_documents`      | student_id, kind, storage_path, mime_type, size_bytes, verified_by, archived_at                                             | File in a private bucket. Unique storage_path.                                                             |
 
+Student and staff services:
+
+| Table                  | Main columns                                                   | Rules                                                                              |
+| ---------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `student_cards`        | student_id, token, valid_until, revoked_at                     | One working card for each student. The QR code holds only the random token.        |
+| `certificates`         | certificate_no, student_id, kind, title, body                  | Never edited. Revoking needs a reason.                                             |
+| `leave_requests`       | student_id, starts_on, ends_on, reason, status                 | Open or approved requests of a student do not overlap. Only functions change them. |
+| `check_in_places`      | name, latitude, longitude, radius_m                            | Only administrators set them.                                                      |
+| `student_check_ins`    | student_id, place_id, held_on, distance_m                      | One a day, written only by `check_in`.                                             |
+| `staff_attendance`     | staff_id, held_on, status, remarks                             | One row for each person and day. Only administrators write it.                     |
+| `staff_leave_requests` | staff_id, kind, starts_on, ends_on, status                     | Open or approved requests of a person do not overlap.                              |
+| `pay_terms`            | staff_id, effective_from, monthly_salary, lecture_rate         | Start on the first of a month and apply to whole months.                           |
+| `payslips`             | staff_id, month, salary_pay, lecture_count, net_pay, status    | One a month. Only a draft changes. Net pay is never negative.                      |
+| `job_openings`         | title, positions, closes_on, status                            | Only administrators.                                                               |
+| `job_applicants`       | opening_id, full_name, phone, stage, interview_at, resume_path | Resumes are in the private bucket `recruitment`.                                   |
+
 ## Attendance
 
 | Table                    | Key columns                                                                                  | Constraints and notes                                                                                         |
@@ -91,6 +110,15 @@ Balance = invoice total − approved adjustments − recorded payments. Payments
 paid part of each installment is calculated as well and needs no allocation table. A `security_invoker` view does this,
 so a balance can never disagree with the transactions.
 
+Reconciliation:
+
+| Table                  | Main columns                                                   | Rules                                                                                          |
+| ---------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `bank_statements`      | account_name, file_name, imported_by                           | One row for each imported file.                                                                |
+| `bank_statement_lines` | transacted_on, description, reference_no, amount, status, note | Deposits only. A line that is in two files is stored once. Status is open, matched or ignored. |
+| `payment_matches`      | payment_id, line_id                                            | A payment has one deposit. A deposit can hold several payments. Voiding a payment removes it.  |
+| `cash_counts`          | counted_on, expected, counted, note                            | One count a day. A difference needs a note.                                                    |
+
 ## Learning
 
 | Table                    | Key columns                                                                            | Constraints and notes                                                         |
@@ -104,22 +132,37 @@ so a balance can never disagree with the transactions.
 | `assignment_submissions` | assignment_id, enrollment_id, body, storage_path, submitted_at, is_late, attempt_no    | Unique (assignment_id, enrollment_id, attempt_no). The server sets the time.  |
 | `assignment_evaluations` | submission_id, marks, feedback, evaluated_by, published_at                             | One per submission. Marks between 0 and the maximum, checked by the function. |
 | `learning_progress`      | lesson_id, enrollment_id, completed_at                                                 | Unique (lesson_id, enrollment_id).                                            |
+| `video_positions`        | user_id, resource_id, position_seconds, is_finished                                    | Private to the person.                                                        |
+| `video_notes`            | user_id, resource_id, at_seconds, body                                                 | Private to the person. A note without text is a bookmark.                     |
+| `live_classes`           | batch_id, subject_id, starts_at, ends_at, status, recording_url                        | `enter_live_class` decides who gets into the classroom, and when.             |
+| `live_class_joins`       | live_class_id, enrollment_id, joined_at, removed_at                                    | First time that the student entered. A removed student stays out.             |
+| `discussion_topics`      | batch_id, subject_id, kind, author_id, status, hidden_at                               | A doubt is readable by its author and the teachers of the subject.            |
+| `discussion_replies`     | topic_id, body, author_id, hidden_at                                                   | Hidden posts stay visible to moderators.                                      |
+| `student_mentors`        | student_id, staff_id, ended_at                                                         | One mentor at a time.                                                         |
+| `mentor_notes`           | student_id, met_on, body, is_shared                                                    | The family reads shared notes only.                                           |
+| `exam_sections`          | exam_id, title, position, minutes                                                      | With minutes, the database opens one section after the other.                 |
+| `pen_marks`              | submission_id or answer_id, page, marks                                                | Reached through `get_marking` and `save_pen_marks` only.                      |
+| `student_badges`         | student_id, kind, period, detail                                                       | Given by the database only, from results, attendance and submissions.         |
+| `study_tasks`            | student_id, subject_id, title, planned_on, minutes, done_at                            | The student writes. The parents read. Staff do not see it.                    |
+| `current_affairs`        | title, body, category, happened_on, source_url                                         | Links must start with https.                                                  |
+| `help_tickets`           | ticket_no, category, title, status, priority, author_id, assigned_to                   | Readable by the author and the office. Written through functions.             |
+| `help_replies`           | ticket_id, body, is_office, is_internal                                                | Append only. The author never reads an internal note.                         |
 
 ## Examinations
 
-| Table                    | Key columns                                                                                              | Constraints and notes                                                                                       |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `question_banks`         | subject_id, name                                                                                         |                                                                                                             |
-| `questions`              | bank_id, kind (single, multiple, true_false, short, long), prompt, topic, default_marks, supersedes_id   | Locked once a published exam uses it. An edit then creates a new version.                                   |
-| `question_options`       | question_id, body, position                                                                              | Has no correct-answer flag.                                                                                 |
-| `question_answer_keys` † | question_id (PK), correct_option_ids, model_answer, explanation                                          | Separate table, so no student-facing policy or query can leak a key.                                        |
-| `exams`                  | subject_id, title, instructions, opens_at, closes_at, duration_minutes, max_attempts, pass_marks, status | closes_at after opens_at. Locked after publication, except to extend or cancel.                             |
-| `exam_questions`         | exam_id, question_id, position, marks, negative_marks                                                    | Unique (exam_id, question_id).                                                                              |
-| `exam_batches`           | exam_id, batch_id                                                                                        | PK (exam_id, batch_id). Basis of eligibility.                                                               |
-| `exam_attempts`          | exam_id, enrollment_id, attempt_no, started_at, expires_at, submitted_at, status                         | Unique (exam_id, enrollment_id, attempt_no). `expires_at` is the earlier of start + duration and closes_at. |
-| `exam_answers`           | attempt_id, exam_question_id, selected_option_ids, answer_text, saved_at                                 | Unique (attempt_id, exam_question_id). Written only through `save_exam_answer`.                             |
-| `exam_evaluations`       | answer_id (unique), marks, feedback, is_auto, evaluated_by                                               |                                                                                                             |
-| `exam_results`           | exam_id, enrollment_id, attempt_id, total_marks, max_marks, grade, published_at                          | Unique (exam_id, enrollment_id). Students and parents see a row only when published_at is set.              |
+| Table                    | Key columns                                                                                                             | Constraints and notes                                                                                       |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `question_banks`         | subject_id, name                                                                                                        |                                                                                                             |
+| `questions`              | bank_id, kind (single, multiple, true_false, short, long), prompt, topic, default_marks, supersedes_id                  | Locked once a published exam uses it. An edit then creates a new version.                                   |
+| `question_options`       | question_id, body, position                                                                                             | Has no correct-answer flag.                                                                                 |
+| `question_answer_keys` † | question_id (PK), correct_option_ids, model_answer, explanation                                                         | Separate table, so no student-facing policy or query can leak a key.                                        |
+| `exams`                  | subject_id, title, instructions, opens_at, closes_at, duration_minutes, max_attempts, pass_marks, status                | closes_at after opens_at. Locked after publication, except to extend or cancel.                             |
+| `exam_questions`         | exam_id, question_id, position, marks, negative_marks                                                                   | Unique (exam_id, question_id).                                                                              |
+| `exam_batches`           | exam_id, batch_id                                                                                                       | PK (exam_id, batch_id). Basis of eligibility.                                                               |
+| `exam_attempts`          | exam_id, enrollment_id, attempt_no, started_at, expires_at, submitted_at, status                                        | Unique (exam_id, enrollment_id, attempt_no). `expires_at` is the earlier of start + duration and closes_at. |
+| `exam_answers`           | attempt_id, exam_question_id, selected_option_ids, answer_text, saved_at                                                | Unique (attempt_id, exam_question_id). Written only through `save_exam_answer`.                             |
+| `exam_evaluations`       | answer_id (unique), marks, feedback, is_auto, evaluated_by                                                              |                                                                                                             |
+| `exam_results`           | exam_id, enrollment_id, attempt_id, total_marks, max_marks, grade, rank, batch_rank, students, percentile, published_at | Unique (exam_id, enrollment_id). Students and parents see a row only when published_at is set.              |
 
 ## Communication and operations
 

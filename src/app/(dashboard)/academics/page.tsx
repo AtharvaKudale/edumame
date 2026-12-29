@@ -18,6 +18,7 @@ import {
   setCurrentYear,
 } from "@/features/academics/actions";
 import { getSubjectOptions } from "@/features/academics/options";
+import { getDepartmentOptions } from "@/features/institute/options";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
@@ -98,21 +99,32 @@ export default async function AcademicsPage({ searchParams }: PageProps<"/academ
 
 async function Courses() {
   const supabase = await createClient();
-  const [result, subjects] = await Promise.all([
+  const [result, subjects, departments] = await Promise.all([
     supabase
       .from("courses")
       .select(
-        "id, code, name, description, archived_at, course_subjects(subject_id, subjects(name))",
+        "id, code, name, description, archived_at, department_id, course_subjects(subject_id, subjects(name))",
       )
       .order("name"),
     getSubjectOptions(),
+    getDepartmentOptions(),
   ]);
-  const describe = (value?: string | null): Field => ({
-    type: "textarea",
-    name: "description",
-    label: "Description",
-    defaultValue: value,
-  });
+  type Row = { description: string | null; department_id: string | null };
+  const details = (row?: Row): Field[] => [
+    {
+      type: "select",
+      name: "department_id",
+      label: "Department",
+      options: departments,
+      defaultValue: row?.department_id,
+    },
+    {
+      type: "textarea",
+      name: "description",
+      label: "Description",
+      defaultValue: row?.description,
+    },
+  ];
 
   return (
     <>
@@ -121,7 +133,7 @@ async function Courses() {
           trigger="Add course"
           title="Add a course"
           action={saveCourse}
-          fields={[...masterFields(), describe()]}
+          fields={[...masterFields(), ...details()]}
         />
       </div>
       <DataTable
@@ -132,6 +144,12 @@ async function Courses() {
         columns={[
           { id: "code", header: "Code", cell: (row) => row.code },
           { id: "name", header: "Name", cell: (row) => row.name },
+          {
+            id: "department",
+            header: "Department",
+            cell: (row) =>
+              departments.find(({ value }) => value === row.department_id)?.label ?? "–",
+          },
           {
             id: "subjects",
             header: "Subjects",
@@ -175,7 +193,7 @@ async function Courses() {
                   variant="outline"
                   title="Edit course"
                   action={saveCourse}
-                  fields={[...masterFields(row), describe(row.description), archiveField(row)]}
+                  fields={[...masterFields(row), ...details(row), archiveField(row)]}
                 />
               </div>
             ),

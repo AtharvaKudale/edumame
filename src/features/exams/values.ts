@@ -8,13 +8,22 @@ export const QUESTION_KINDS = {
 
 export type QuestionKind = keyof typeof QUESTION_KINDS;
 
+export const DIFFICULTIES = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
+export type Difficulty = keyof typeof DIFFICULTIES;
+
+/** The database takes this many questions in one import. */
+export const IMPORT_LIMIT = 200;
+
 export type PaperQuestion = {
   exam_question_id: string;
   kind: QuestionKind;
   prompt: string;
+  image_question_id: string | null;
+  section_title: string | null;
   marks: number;
   negative_marks: number;
   selected_option_ids: string[];
+  has_file: boolean;
   answer_text: string | null;
   options: { id: string; body: string }[];
 };
@@ -26,6 +35,14 @@ export type Paper = {
   instructions: string | null;
   server_time: string;
   expires_at: string;
+  /** Set when the sections have their own time. The questions are then those of this section. */
+  section: {
+    id: string;
+    title: string;
+    number: number;
+    sections: number;
+    ends_at: string;
+  } | null;
   questions: PaperQuestion[];
 };
 
@@ -33,7 +50,10 @@ export type Paper = {
 export type ReviewItem = {
   kind: QuestionKind;
   prompt: string;
+  image_question_id: string | null;
   max_marks: number;
+  answer_id: string;
+  has_file: boolean;
   marks: number | null;
   feedback: string | null;
   answer_text: string | null;

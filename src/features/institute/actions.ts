@@ -5,6 +5,8 @@ import { z } from "zod";
 import { defineAction } from "@/lib/actions/define-action";
 import { ActionError, unwrapChanged } from "@/lib/errors";
 import {
+  checkbox,
+  dayList,
   integer,
   optionalEmail,
   optionalPhone,
@@ -41,6 +43,40 @@ export const saveInstitute = defineAction(
       await supabase.from("institutes").update({ name }).eq("id", session.instituteId).select("id"),
     );
     return "Settings saved";
+  },
+);
+
+export const saveLeaderboard = defineAction(
+  { permission: "institute.manage", schema: z.object({ show_leaderboard: checkbox }) },
+  async ({ input, session, supabase }) => {
+    unwrapChanged(
+      await supabase
+        .from("institute_settings")
+        .update(input)
+        .eq("institute_id", session.instituteId)
+        .select("institute_id"),
+    );
+    return "Setting saved";
+  },
+);
+
+export const saveFeeReminders = defineAction(
+  {
+    permission: "institute.manage",
+    schema: z.object({
+      fee_reminder_days_before: dayList(0, 60),
+      fee_reminder_days_after: dayList(1, 90),
+    }),
+  },
+  async ({ input, session, supabase }) => {
+    unwrapChanged(
+      await supabase
+        .from("institute_settings")
+        .update(input)
+        .eq("institute_id", session.instituteId)
+        .select("institute_id"),
+    );
+    return "Reminder days saved";
   },
 );
 

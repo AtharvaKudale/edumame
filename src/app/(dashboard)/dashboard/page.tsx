@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/shared/page-header";
 import { FamilyOverview } from "@/features/dashboard/family";
 import { OfficeOverview } from "@/features/dashboard/office";
 import { TeacherOverview } from "@/features/dashboard/teacher";
+import { ContinueWatching } from "@/features/learning/continue-watching";
+import { UpcomingLiveClasses } from "@/features/live-classes/upcoming";
 import { requireSession } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
@@ -20,11 +22,13 @@ export default async function DashboardPage() {
   return (
     <>
       <PageHeader title={`Welcome, ${session.name}`} description={session.instituteName} />
-      {has("administrator", "admission_staff", "accountant") && (
+      {has("administrator", "branch_manager", "admission_staff", "receptionist", "accountant") && (
         <OfficeOverview session={session} />
       )}
       {has("teacher") && <TeacherOverview session={session} />}
       {has("student", "parent") && <FamilyOverview session={session} />}
+      {has("student", "parent", "teacher") && <UpcomingLiveClasses timeZone={session.timeZone} />}
+      {has("student") && <ContinueWatching />}
       <LatestAnnouncements timeZone={session.timeZone} />
     </>
   );

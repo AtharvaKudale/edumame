@@ -50,6 +50,44 @@ const LOADERS: Record<string, (supabase: Client, id: string) => Promise<StoredFi
       ? { bucket: "submissions", path: data.storage_path, name: data.file_name ?? "submission" }
       : null;
   },
+  question: async (supabase, id) => {
+    const { data } = await supabase.rpc("question_image", { p_question_id: id });
+    return data ? { bucket: "questions", path: data, name: "question" } : null;
+  },
+  "exam-answer": async (supabase, id) => {
+    const { data } = await supabase.rpc("exam_answer_file", { p_answer_id: id }).maybeSingle();
+    return data && { bucket: "exam-answers", path: data.path, name: "answer", type: data.type };
+  },
+  topic: async (supabase, id) => {
+    const { data } = await supabase
+      .from("discussion_topics")
+      .select("storage_path")
+      .eq("id", id)
+      .maybeSingle();
+    return data?.storage_path
+      ? { bucket: "discussions", path: data.storage_path, name: "attachment" }
+      : null;
+  },
+  reply: async (supabase, id) => {
+    const { data } = await supabase
+      .from("discussion_replies")
+      .select("storage_path")
+      .eq("id", id)
+      .maybeSingle();
+    return data?.storage_path
+      ? { bucket: "discussions", path: data.storage_path, name: "attachment" }
+      : null;
+  },
+  resume: async (supabase, id) => {
+    const { data } = await supabase
+      .from("job_applicants")
+      .select("resume_path, full_name")
+      .eq("id", id)
+      .maybeSingle();
+    return data?.resume_path
+      ? { bucket: "recruitment", path: data.resume_path, name: `Resume ${data.full_name}` }
+      : null;
+  },
   "student-document": async (supabase, id) => {
     const { data } = await supabase
       .from("student_documents")

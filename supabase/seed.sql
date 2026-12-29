@@ -29,7 +29,7 @@ end $$;
 do $$
 declare
   i uuid; other uuid; y uuid; c uuid; c2 uuid; m uuid; p uuid; e uuid; b uuid; b2 uuid;
-  t uuid; t2 uuid; u uuid; s uuid; g uuid;
+  t uuid; t2 uuid; u uuid; s uuid; g uuid; r uuid;
   y0 int := extract(year from now() - interval '3 months')::int;
   names text[] := array['Aarav Demo', 'Diya Demo', 'Kabir Demo', 'Meera Demo', 'Rohan Demo', 'Sara Demo'];
   n int; bank uuid; q uuid; q2 uuid; o uuid; x uuid; a uuid;
@@ -55,6 +55,19 @@ begin
   insert into staff_profiles (institute_id, user_id, employee_no, designation)
     values (i, u, 'E-005', 'Physics teacher') returning id into t2;
 
+  -- One branch has the commerce batch and a manager. The other batches have no branch.
+  insert into branches (institute_id, code, name) values (i, 'CITY', 'City branch') returning id into r;
+  u := pg_temp.person('manager@example.test', 'Bina Branch');
+  perform pg_temp.member(i, u, 'branch_manager');
+  insert into staff_profiles (institute_id, user_id, employee_no, designation, branch_id)
+    values (i, u, 'E-006', 'Branch manager', r);
+  u := pg_temp.person('reception@example.test', 'Ravi Reception');
+  perform pg_temp.member(i, u, 'receptionist');
+  insert into staff_profiles (institute_id, user_id, employee_no, designation) values (i, u, 'E-007', 'Front desk');
+  u := pg_temp.person('librarian@example.test', 'Leela Library');
+  perform pg_temp.member(i, u, 'librarian');
+  insert into staff_profiles (institute_id, user_id, employee_no, designation) values (i, u, 'E-008', 'Librarian');
+
   insert into academic_years (institute_id, name, starts_on, ends_on, is_current)
     values (i, format('%s-%s', y0, right((y0 + 1)::text, 2)), make_date(y0, 4, 1), make_date(y0 + 1, 3, 31), true)
     returning id into y;
@@ -72,6 +85,7 @@ begin
     values (i, c, y, 'A', 30) returning id into b;
   insert into batches (institute_id, course_id, academic_year_id, name, capacity)
     values (i, c2, y, 'A', 30) returning id into b2;
+  update batches set branch_id = r where id = b2;
   insert into teacher_assignments (institute_id, staff_id, batch_id, subject_id, starts_on) values
     (i, t, b, m, make_date(y0, 4, 1)), (i, t, b2, m, make_date(y0, 4, 1)), (i, t2, b, p, make_date(y0, 4, 1));
 

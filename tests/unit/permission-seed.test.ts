@@ -12,7 +12,9 @@ const seed = readdirSync(folder)
 
 describe("permission seed", () => {
   it("grants in the database what the catalogue says", () => {
-    const grants = [...seed.matchAll(/\('(\w+)', '([\w.]+)', '(institute|assigned|own|linked)'\)/g)]
+    const grants = [
+      ...seed.matchAll(/\('(\w+)', '([\w.]+)', '(institute|branch|assigned|own|linked)'\)/g),
+    ]
       .map(([, role, permission, scope]) => `${role} ${permission} ${scope}`)
       .sort();
     const expected = Object.entries(ROLE_PERMISSIONS)

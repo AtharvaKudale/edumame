@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormDialog } from "@/components/forms/form-dialog";
 import { DataTable } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { TablePagination } from "@/components/shared/table-pagination";
@@ -14,7 +15,7 @@ import { examState } from "@/features/exams/values";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
-import { PAGE_SIZE, pageHref, readListParams } from "@/lib/list-params";
+import { isUuid, likePattern, PAGE_SIZE, pageHref, readListParams } from "@/lib/list-params";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -24,21 +25,23 @@ export default async function ExamsPage({ searchParams }: PageProps<"/exams">) {
   const session = await requirePermission("exams.read");
   const canManage = can(session.roles, "exams.manage");
   const params = await searchParams;
-  const { page, from, to } = readListParams(params);
+  const { page, q, from, to, get } = readListParams(params);
+  const subject = get("subject");
   const [subjects, taught] = await Promise.all([
     getSubjectOptions(),
     canManage ? getTaughtSubjectOptions(session.roles.includes("administrator")) : [],
   ]);
   const names = new Map(subjects.map(({ value, label }) => [value, label]));
   const supabase = await createClient();
-  const result = await supabase
+  let query = supabase
     .from("exams")
     .select(
       "id, title, subject_id, status, opens_at, closes_at, duration_minutes, results_published_at",
       { count: "exact" },
-    )
-    .order("opens_at", { ascending: false })
-    .range(from, to);
+    );
+  if (q) query = query.ilike("title", likePattern(q));
+  if (isUuid(subject)) query = query.eq("subject_id", subject);
+  const result = await query.order("opens_at", { ascending: false }).range(from, to);
   const now = new Date().getTime();
 
   return (
@@ -57,6 +60,13 @@ export default async function ExamsPage({ searchParams }: PageProps<"/exams">) {
             />
           )
         }
+      />
+      <ListToolbar
+        action="/exams"
+        search={{ value: q, label: "Search title" }}
+        filters={[
+          { type: "select", name: "subject", label: "Subject", value: subject, options: subjects },
+        ]}
       />
       <DataTable
         caption="Exams"

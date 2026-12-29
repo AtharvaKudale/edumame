@@ -108,12 +108,63 @@ Uploaded videos play from private storage through a signed link that lasts four 
 parts of the file. The Content Security Policy allows frames from YouTube (no-cookie) and Vimeo only. Other addresses stay
 links.
 
-### D16. The Android app covers students, parents and teachers first
+### D16. Branches do not limit access
+
+A branch or department is a label for filters and reports. Access by branch comes with the branch manager role.
+
+### D17. Automatic matching is careful
+
+A deposit is matched by itself only when the amount is equal, the date is near, the payment's reference has at least six
+characters and is part of the bank's text, and no other pair is possible. Everything else is left to a person.
+
+### D18. The QR code holds no personal data
+
+The code on an ID card is a random value. Only signed-in staff can turn it into a student, and a blocked card stops at once.
+A scan does not save anything: someone could hold up a photo of a card, so the teacher checks the sheet and submits it.
+
+### D19. A GPS check-in is a hint, not attendance
+
+A phone can report a false location, so a check-in only appears next to the name on the teacher's sheet. The students are
+mostly minors, so EduMame stores the distance from the institute and not where the student was.
+
+### D20. A branch manager sees one branch (confirmed by the owner on 28 December 2026)
+
+The scope `branch` covers the batches and staff of the branch in the manager's own staff record. Only an administrator can
+change that record. The role reads, and decides about student leave. To widen it, change its rows in `role_permissions` and in
+the catalogue. The librarian can only look up students until the owner chooses a library module.
+
+### D21. How pay is calculated (confirmed by the owner on 28 December 2026)
+
+- Salary pay = monthly salary × (days employed − unpaid days) ÷ calendar days of the month.
+- Unpaid days are absent days, half of each half day, and approved leave of the type unpaid. A day without a mark is paid.
+- A lecture counts when its attendance was submitted. If two teachers share a subject, the one who took it is paid.
+- PF, tax and extras are typed in, because their rules depend on the person and change by law.
+- The accountant prepares and an administrator approves. With several administrators, nobody approves their own payslip.
+
+### D22. Live classes run inside EduMame on a LiveKit server
+
+The owner decided on 29 December 2026 that nobody should leave EduMame for a class. LiveKit is open source (Apache 2.0), so
+the institute can run it on its own server. LiveKit also sells the same server as a service, so the institute can change
+between the two by changing three settings. Vercel and Supabase cannot carry the video themselves.
+
+- The database decides who enters and when. The web server signs a pass for one room and one person.
+- A student only watches, listens and writes until the teacher allows more.
+- The teacher's browser records the class into a file, because a recording service on the server needs about 4 more
+  processors and paid storage. If that browser closes, the unsaved recording is lost.
+- The chat is not stored.
+
+### D23. Percentile, weak topics and leaderboard points
+
+The percentile is the share of students with the same or fewer marks, as entrance exams in India use it. A topic is weak below
+50% of the marks in at least 3 questions. The leaderboard counts exams 60, attendance 20 and work on time 20, and leaves out
+a part that has no records in that month. An absent student gets 0 for that exam. Families see only the points of others.
+
+### D24. The Android app covers students, parents and teachers first
 
 The specification leaves screen parity open. The phone gets what people do away from a desk. Admissions, billing, users,
 reports, and creating content and exams stay on the website, which also works in a phone browser.
 
-### D17. One Flutter project in the same repository
+### D25. One Flutter project in the same repository
 
 The app lives in `mobile`, with Riverpod, GoRouter, Material 3 and the Supabase SDK, as the specification says. It holds no
 business rules: the database functions and policies that guard the website guard the app. Push notifications need a Firebase

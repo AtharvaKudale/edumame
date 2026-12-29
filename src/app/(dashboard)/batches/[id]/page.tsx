@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { allocateTeacher, endAllocation, updateBatch } from "@/features/academics/actions";
+import { getBranchOptions } from "@/features/institute/options";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
@@ -26,14 +27,14 @@ export default async function BatchPage({ params }: PageProps<"/batches/[id]">) 
   const { data: batch } = await supabase
     .from("batches")
     .select(
-      `id, name, capacity, status, courses(name, course_subjects(subjects(id, name))), academic_years(name)`,
+      `id, name, capacity, status, branch_id, courses(name, course_subjects(subjects(id, name))), academic_years(name)`,
     )
     .eq("id", id)
     .maybeSingle();
   if (!batch) notFound();
 
   const canAllocate = can(session.roles, "teacher_assignments.manage");
-  const [teachers, enrollments, staff] = await Promise.all([
+  const [teachers, enrollments, staff, branches] = await Promise.all([
     supabase.rpc("list_batch_teachers", { p_batch_ids: [id] }).then(unwrap),
     supabase
       .from("enrollments")
@@ -44,6 +45,7 @@ export default async function BatchPage({ params }: PageProps<"/batches/[id]">) 
     canAllocate
       ? supabase.rpc("list_teachers", { p_institute_id: session.instituteId }).then(unwrap)
       : [],
+    getBranchOptions(),
   ]);
   const students = enrollments.sort((a, b) =>
     (a.students?.full_name ?? "").localeCompare(b.students?.full_name ?? ""),
@@ -80,6 +82,13 @@ export default async function BatchPage({ params }: PageProps<"/batches/[id]">) 
                 },
                 {
                   type: "select",
+                  name: "branch_id",
+                  label: "Branch",
+                  options: branches,
+                  defaultValue: batch.branch_id,
+                },
+                {
+                  type: "select",
                   name: "status",
                   label: "Status",
                   required: true,
@@ -99,6 +108,7 @@ export default async function BatchPage({ params }: PageProps<"/batches/[id]">) 
         <DetailList
           items={[
             ["Academic year", batch.academic_years?.name],
+            ["Branch", branches.find(({ value }) => value === batch.branch_id)?.label],
             ["Status", <StatusBadge key="status" status={batch.status} />],
             ["Capacity", String(batch.capacity)],
           ]}

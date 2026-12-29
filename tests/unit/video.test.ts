@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { embedUrl } from "@/features/learning/video";
+import { embedUrl, formatSeconds, readPlayerTime, trackedUrl } from "@/features/learning/video";
 
 describe("embedUrl", () => {
   it.each([
@@ -29,5 +29,33 @@ describe("embedUrl", () => {
     "not an address",
   ])("leaves %s as a link", (address) => {
     expect(embedUrl(address)).toBeNull();
+  });
+});
+
+describe("video progress", () => {
+  it("starts a player where the student stopped", () => {
+    expect(trackedUrl("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ", 83)).toBe(
+      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?enablejsapi=1&start=83",
+    );
+    expect(trackedUrl("https://player.vimeo.com/video/123?h=abc", 83)).toBe(
+      "https://player.vimeo.com/video/123?h=abc#t=83s",
+    );
+  });
+
+  it("reads the time from both players and ignores the rest", () => {
+    expect(
+      readPlayerTime('{"event":"infoDelivery","info":{"currentTime":12.5,"duration":60}}'),
+    ).toEqual({ seconds: 12.5, duration: 60 });
+    expect(readPlayerTime('{"event":"timeupdate","data":{"seconds":3,"duration":9}}')).toEqual({
+      seconds: 3,
+      duration: 9,
+    });
+    for (const other of ["text", "null", '{"event":"ready"}', '{"info":{"currentTime":"9"}}', 7]) {
+      expect(readPlayerTime(other)).toBeNull();
+    }
+  });
+
+  it("writes minutes and hours", () => {
+    expect([0, 83, 3723].map(formatSeconds)).toEqual(["0:00", "1:23", "1:02:03"]);
   });
 });

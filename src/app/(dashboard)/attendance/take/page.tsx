@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { saveAttendance } from "@/features/attendance/actions";
+import { CardScanner } from "@/features/attendance/card-scanner";
 import { MarkAllPresent } from "@/features/attendance/mark-all";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
@@ -38,21 +39,34 @@ export default async function TakeAttendancePage({ searchParams }: PageProps<"/a
     .eq("batch_id", batchId)
     .eq("subject_id", subjectId)
     .eq("held_on", date);
-  const [{ data: batch }, { data: subject }, { data: taken }, enrollments] = await Promise.all([
-    supabase.from("batches").select("name, courses(name)").eq("id", batchId).maybeSingle(),
-    supabase.from("subjects").select("name").eq("id", subjectId).maybeSingle(),
-    (entryId
-      ? sessionQuery.eq("timetable_entry_id", entryId)
-      : sessionQuery.is("timetable_entry_id", null)
-    ).maybeSingle(),
-    supabase
-      .from("enrollments")
-      .select("id, students(full_name, admission_no)")
-      .eq("batch_id", batchId)
-      .lte("enrolled_on", date)
-      .or(`ended_on.is.null,ended_on.gte.${date}`)
-      .then(unwrap),
-  ]);
+  const [{ data: batch }, { data: subject }, { data: taken }, enrollments, leave, arrivals] =
+    await Promise.all([
+      supabase.from("batches").select("name, courses(name)").eq("id", batchId).maybeSingle(),
+      supabase.from("subjects").select("name").eq("id", subjectId).maybeSingle(),
+      (entryId
+        ? sessionQuery.eq("timetable_entry_id", entryId)
+        : sessionQuery.is("timetable_entry_id", null)
+      ).maybeSingle(),
+      supabase
+        .from("enrollments")
+        .select("id, student_id, students(full_name, admission_no)")
+        .eq("batch_id", batchId)
+        .lte("enrolled_on", date)
+        .or(`ended_on.is.null,ended_on.gte.${date}`)
+        .then(unwrap),
+      supabase
+        .from("leave_requests")
+        .select("student_id")
+        .eq("status", "approved")
+        .lte("starts_on", date)
+        .gte("ends_on", date)
+        .then(unwrap),
+      supabase
+        .from("student_check_ins")
+        .select("student_id, created_at")
+        .eq("held_on", date)
+        .then(unwrap),
+    ]);
   if (!batch || !subject) notFound();
 
   const records = new Map(taken?.attendance_records.map((row) => [row.enrollment_id, row]));
@@ -68,11 +82,15 @@ export default async function TakeAttendancePage({ searchParams }: PageProps<"/a
           .order("created_at", { ascending: false }),
       )
     : [];
+  const onLeave = new Set(leave.map(({ student_id }) => student_id));
+  const arrivedAt = new Map(arrivals.map((row) => [row.student_id, row.created_at]));
   const students = enrollments
     .map((row) => ({
       id: row.id,
       name: row.students?.full_name ?? "",
       number: row.students?.admission_no ?? "",
+      isOnLeave: onLeave.has(row.student_id),
+      arrivedAt: arrivedAt.get(row.student_id),
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
   const nameOfRecord = new Map(
@@ -110,7 +128,15 @@ export default async function TakeAttendancePage({ searchParams }: PageProps<"/a
             { type: "hidden", name: "entry_id", value: entryId ?? "" },
           ]}
         >
-          <MarkAllPresent />
+          <div className="flex flex-wrap items-start gap-3">
+            <MarkAllPresent />
+            <CardScanner
+              batchId={batchId}
+              subjectId={subjectId}
+              heldOn={date}
+              names={Object.fromEntries(students.map(({ id, name }) => [id, name]))}
+            />
+          </div>
           <ul className="divide-y rounded-md border">
             {students.map((student) => {
               const record = records.get(student.id);
@@ -123,7 +149,12 @@ export default async function TakeAttendancePage({ searchParams }: PageProps<"/a
                     <legend className="contents">
                       <span className="block min-w-48 text-sm sm:float-left">
                         <span className="block font-medium">{student.name}</span>
-                        <span className="text-xs text-muted-foreground">{student.number}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {student.number}
+                          {student.isOnLeave && ", on approved leave"}
+                          {student.arrivedAt &&
+                            `, checked in ${formatDateTime(student.arrivedAt, session.timeZone)}`}
+                        </span>
                       </span>
                     </legend>
                     <div className="flex flex-wrap gap-x-5 gap-y-2">
@@ -133,7 +164,10 @@ export default async function TakeAttendancePage({ searchParams }: PageProps<"/a
                             type="radio"
                             name={`status:${student.id}`}
                             value={status}
-                            defaultChecked={record?.status === status}
+                            defaultChecked={
+                              (record?.status ?? (student.isOnLeave ? "excused" : undefined)) ===
+                              status
+                            }
                             required
                             className="size-4 accent-primary"
                           />

@@ -8,19 +8,36 @@ import { ListToolbar } from "@/components/shared/list-toolbar";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
+import { BranchAttendance } from "@/features/attendance/branch-attendance";
+import { CheckInCard } from "@/features/attendance/check-in-card";
 import { FamilyAttendance } from "@/features/attendance/family-attendance";
 import { getClassOptions } from "@/features/academics/options";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { formatDate, formatTime } from "@/lib/format";
 import { isIsoDate, readListParams } from "@/lib/list-params";
-import { can } from "@/lib/permissions";
+import { can, getScopes } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Attendance" };
 
 export default async function AttendancePage({ searchParams }: PageProps<"/attendance">) {
   const session = await requirePermission("attendance.read");
+  if (getScopes(session.roles, "attendance.read").includes("branch")) {
+    const { get } = readListParams(await searchParams);
+    const requested = get("date");
+    const date = isIsoDate(requested) && requested <= session.today ? requested : session.today;
+    return (
+      <>
+        <PageHeader title="Attendance" description={`Classes on ${formatDate(date)}`} />
+        <ListToolbar
+          action="/attendance"
+          filters={[{ type: "date", name: "date", label: "Date", value: date }]}
+        />
+        <BranchAttendance date={date} />
+      </>
+    );
+  }
   if (!can(session.roles, "attendance.record")) {
     return (
       <>
@@ -28,6 +45,7 @@ export default async function AttendancePage({ searchParams }: PageProps<"/atten
           title="Attendance"
           description="Late counts as attended. Excused classes are left out."
         />
+        {can(session.roles, "check_in.create") && <CheckInCard session={session} />}
         <FamilyAttendance />
       </>
     );

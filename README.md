@@ -1,7 +1,7 @@
 # EduMame
 
 One platform for an education institute: admissions, academics, attendance, fees, learning and examinations, with
-portals for six roles.
+portals for nine roles.
 
 **Phase 1, web application.** All web modules are built and tested on a local database. The hosted setup is not finished yet.
 See [project status](docs/PROJECT_STATUS.md).
@@ -36,6 +36,7 @@ open <http://localhost:3000/preview/administrator>.
 | `npm run test:e2e`         | Run browser tests against the last build         |
 | `npm run docs:permissions` | Rebuild the permission matrix from the catalogue |
 | `npm run db:start`         | Start Supabase locally                           |
+| `npm run video:start`      | Start a video server for live classes locally    |
 | `npm run db:test`          | Run database tests                               |
 
 ## Documents

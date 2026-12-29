@@ -11,7 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "Exam" };
 
 export default async function AttemptPage({ params }: PageProps<"/exams/attempt/[id]">) {
-  await requirePermission("exams.attempt");
+  const session = await requirePermission("exams.attempt");
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const supabase = await createClient();
@@ -29,7 +29,12 @@ export default async function AttemptPage({ params }: PageProps<"/exams/attempt/
   return (
     <>
       <PageHeader title={paper.title} />
-      <ExamRunner paper={paper} examId={attempt.exam_id} />
+      <ExamRunner
+        key={paper.section?.id}
+        paper={paper}
+        examId={attempt.exam_id}
+        instituteId={session.instituteId}
+      />
     </>
   );
 }
