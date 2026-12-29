@@ -18,11 +18,20 @@ enum Portal {
   final String label;
 }
 
+const _officeRoles = {
+  'administrator',
+  'branch_manager',
+  'admission_staff',
+  'receptionist',
+  'accountant',
+  'librarian',
+};
+
 List<Portal> portalsOf(Iterable<String> roles) => [
   if (roles.contains('teacher')) Portal.teacher,
   if (roles.contains('student')) Portal.student,
   if (roles.contains('parent')) Portal.parent,
-  if (roles.any(const {'administrator', 'admission_staff', 'accountant'}.contains)) Portal.office,
+  if (roles.any(_officeRoles.contains)) Portal.office,
 ];
 
 class Session {

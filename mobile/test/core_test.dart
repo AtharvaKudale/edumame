@@ -9,7 +9,10 @@ import 'package:edumame/core/session.dart';
 import 'package:edumame/screens/assignments.dart';
 import 'package:edumame/screens/exams.dart';
 import 'package:edumame/screens/home.dart';
+import 'package:edumame/screens/live_classes.dart';
+import 'package:edumame/screens/progress.dart';
 import 'package:edumame/screens/take_attendance.dart';
+import 'package:edumame/ui/form_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide Session;
 
@@ -93,6 +96,19 @@ void main() {
       expect(session.portals, [Portal.teacher, Portal.parent, Portal.office]);
       expect(session.name, 'a@example.test');
     });
+
+    test('every staff role of the website gets the office part', () {
+      for (final role in [
+        'administrator',
+        'branch_manager',
+        'admission_staff',
+        'receptionist',
+        'accountant',
+        'librarian',
+      ]) {
+        expect(portalsOf([role]), [Portal.office], reason: role);
+      }
+    });
   });
 
   group('errors', () {
@@ -164,6 +180,68 @@ void main() {
     expect(checkSubmission('exe', 1000), isNotNull);
     expect(checkSubmission(null, 1000), isNotNull);
     expect(checkSubmission('pdf', maxSubmissionBytes + 1), isNotNull);
+  });
+
+  test('weeks and months count in plain days', () {
+    expect(startOfWeek('2026-12-28'), '2026-12-28');
+    expect(startOfWeek('2027-01-03'), '2026-12-28');
+    expect(addDays('2026-12-31', 1), '2027-01-01');
+    expect(recentMonths('2026-02-28', 3), ['2026-02-01', '2026-01-01', '2025-12-01']);
+    expect(formatMonth('2026-12-01'), 'December 2026');
+  });
+
+  test('a day starts at midnight at the institute', () {
+    final start = startOfDay('2026-12-28', 'Asia/Kolkata');
+    expect(start, '2026-12-27T18:30:00.000Z');
+    expect(dayOf(start, 'Asia/Kolkata'), '2026-12-28');
+    expect(dayOf('2026-12-28T18:29:59Z', 'Asia/Kolkata'), '2026-12-28');
+    expect(dayOf('2026-12-28T18:30:00Z', 'Asia/Kolkata'), '2026-12-29');
+  });
+
+  test('students can join a live class from 10 minutes before until the end', () {
+    final row = {
+      'status': 'scheduled',
+      'starts_at': '2026-12-28T10:00:00Z',
+      'ends_at': '2026-12-28T11:00:00Z',
+      'recording_url': null,
+    };
+    String at(String time) => liveClassState(row, DateTime.parse('2026-12-28T${time}Z'));
+    expect(at('09:49:59'), 'coming');
+    expect(at('09:50:00'), 'open');
+    expect(at('10:59:59'), 'open');
+    expect(at('11:00:00'), 'over');
+    final now = DateTime.utc(2026, 12, 28, 10);
+    expect(liveClassState({...row, 'status': 'cancelled'}, now), 'cancelled');
+    expect(
+      liveClassState({
+        ...row,
+        'recording_url': 'https://example.test',
+      }, now.add(const Duration(hours: 2))),
+      'recorded',
+    );
+  });
+
+  test('a topic is weak below half of the marks, once there are 3 questions', () {
+    expect(isWeakTopic({'questions': 3, 'percentage': 49.9}), isTrue);
+    expect(isWeakTopic({'questions': 3, 'percentage': 50}), isFalse);
+    expect(isWeakTopic({'questions': 2, 'percentage': 0}), isFalse);
+  });
+
+  test('a form names what is missing or out of range', () {
+    const minutes = Input(
+      'm',
+      'Minutes',
+      kind: InputKind.number,
+      isRequired: false,
+      min: 5,
+      max: 720,
+    );
+    expect(checkInput(const Input('t', 'Title'), '  '), 'Fill this in');
+    expect(checkInput(const Input('t', 'Title'), 'x'), isNull);
+    expect(checkInput(minutes, ''), isNull);
+    expect(checkInput(minutes, '4'), 'Enter 5 to 720');
+    expect(checkInput(minutes, '5.5'), 'Enter 5 to 720');
+    expect(checkInput(minutes, '720'), isNull);
   });
 
   test('random ids are version 4', () {

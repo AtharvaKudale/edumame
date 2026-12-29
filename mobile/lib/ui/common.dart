@@ -262,3 +262,30 @@ class _BusyButtonState extends State<BusyButton> {
         : Text(widget.label),
   );
 }
+
+/// Like AsyncList, for a part of a screen that loads on its own.
+class AsyncPart<T> extends ConsumerWidget {
+  const AsyncPart({
+    super.key,
+    required this.provider,
+    required this.onRetry,
+    required this.builder,
+  });
+
+  final ProviderListenable<AsyncValue<T>> provider;
+  final VoidCallback onRetry;
+  final Widget Function(T data) builder;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final value = ref.watch(provider);
+    if (value.hasValue) return builder(value.requireValue);
+    if (value.hasError && !value.isLoading) {
+      return ErrorNotice(message: describeError(value.error!), onRetry: onRetry);
+    }
+    return const Padding(
+      padding: EdgeInsets.all(24),
+      child: Center(child: CircularProgressIndicator()),
+    );
+  }
+}

@@ -74,7 +74,7 @@ class _TakeAttendanceScreenState extends ConsumerState<TakeAttendanceScreen> {
           .eq('batch_id', target.batchId)
           .eq('subject_id', target.subjectId)
           .eq('held_on', target.date);
-      final (batch, subject, taken, enrollments) = await (
+      final (batch, subject, taken, enrollments, leave) = await (
         db.from('batches').select('name, courses(name)').eq('id', target.batchId).single(),
         db.from('subjects').select('name').eq('id', target.subjectId).single(),
         (target.entryId == null
@@ -84,10 +84,16 @@ class _TakeAttendanceScreenState extends ConsumerState<TakeAttendanceScreen> {
         // The students of that day, also those who left the batch since.
         db
             .from('enrollments')
-            .select('id, students(full_name, admission_no)')
+            .select('id, student_id, students(full_name, admission_no)')
             .eq('batch_id', target.batchId)
             .lte('enrolled_on', target.date)
             .or('ended_on.is.null,ended_on.gte.${target.date}'),
+        db
+            .from('leave_requests')
+            .select('student_id')
+            .eq('status', 'approved')
+            .lte('starts_on', target.date)
+            .gte('ends_on', target.date),
       ).wait;
       if (!mounted) return;
       setState(() {
@@ -97,6 +103,11 @@ class _TakeAttendanceScreenState extends ConsumerState<TakeAttendanceScreen> {
         for (final row in rowsOf(taken?['attendance_records'])) {
           _status[row['enrollment_id']] = row['status'];
           _remarks[row['enrollment_id']] = row['remarks'];
+        }
+        // As on the website: approved leave is preselected, and the teacher can change it.
+        final away = {for (final row in leave) row['student_id']};
+        for (final row in enrollments) {
+          if (away.contains(row['student_id'])) _status.putIfAbsent(row['id'], () => 'excused');
         }
         _students = [
           for (final row in enrollments)

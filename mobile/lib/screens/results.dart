@@ -2,9 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/files.dart';
 import '../core/format.dart';
 import '../core/session.dart';
 import '../ui/common.dart';
+import '../ui/question_image.dart';
 
 final _resultsProvider =
     FutureProvider.autoDispose<({List<Json> rows, Map<String, String> subjects})>((ref) async {
@@ -13,8 +15,8 @@ final _resultsProvider =
         db
             .from('exam_results')
             .select(
-              'id, attempt_id, total_marks, max_marks, is_passed, published_at, '
-              'exams!inner(title, subject_id), enrollments!inner(students!inner(full_name))',
+              'id, attempt_id, total_marks, max_marks, is_passed, rank, students, percentile, published_at, '
+              'exams!inner(title, subject_id), enrollments!inner(students!inner(id, full_name))',
             )
             .order('published_at', ascending: false)
             .limit(100),
@@ -44,6 +46,22 @@ class ResultsBody extends ConsumerWidget {
       refresh: _resultsProvider.future,
       builder: (context, data) => [
         if (data.rows.isEmpty) const EmptyNotice('No published results yet.'),
+        if (data.rows.isNotEmpty)
+          Section(
+            children: [
+              for (final MapEntry(:key, :value) in {
+                for (final row in data.rows)
+                  row['enrollments']['students']['id'] as String:
+                      row['enrollments']['students']['full_name'] as String,
+              }.entries)
+                ListTile(
+                  leading: const Icon(Icons.insights_outlined),
+                  title: Text(isStudent ? 'Topics to work on' : 'Progress of $value'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/results/student/$key'),
+                ),
+            ],
+          ),
         for (final row in data.rows)
           Section(
             children: [
@@ -54,6 +72,8 @@ class ResultsBody extends ConsumerWidget {
                     data.subjects[row['exams']['subject_id']] ?? '',
                     if (!isStudent) row['enrollments']['students']['full_name'],
                     formatDate(row['published_at']),
+                    if (row['rank'] != null)
+                      'Rank ${row['rank']} of ${row['students']}, percentile ${formatNumber(row['percentile'])}',
                   ].join('\n'),
                 ),
                 trailing: Column(
@@ -101,6 +121,8 @@ class MarkedPaperScreen extends StatelessWidget {
             padded: true,
             children: [
               Text(item['prompt'], style: const TextStyle(fontWeight: FontWeight.w500)),
+              if (item['image_question_id'] != null)
+                QuestionImage(item['image_question_id'], number: index + 1),
               const SizedBox(height: 8),
               for (final option in rowsOf(item['options']))
                 Padding(
@@ -122,7 +144,26 @@ class MarkedPaperScreen extends StatelessWidget {
                   ),
                 ),
               if (rowsOf(item['options']).isEmpty)
-                Text('Your answer: ${item['answer_text'] ?? 'No answer'}'),
+                Text(
+                  'Your answer: ${item['answer_text'] ?? (item['has_file'] == true ? 'on a photo or PDF' : 'No answer')}',
+                ),
+              if (item['has_file'] == true)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    icon: const Icon(Icons.download_outlined),
+                    label: const Text('Open your photo or PDF'),
+                    onPressed: () => runAction(context, () async {
+                      final file = rowsOf(
+                        await db.rpc(
+                          'exam_answer_file',
+                          params: {'p_answer_id': item['answer_id']},
+                        ),
+                      ).first;
+                      await openFile('exam-answers', file['path'], 'Answer ${index + 1}');
+                    }),
+                  ),
+                ),
               for (final (label, key) in const [
                 ('Model answer', 'model_answer'),
                 ('Explanation', 'explanation'),

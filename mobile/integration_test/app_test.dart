@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide Session;
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:video_player/video_player.dart';
 
 import 'sample_data.dart';
@@ -52,6 +53,29 @@ extension on WidgetTester {
     final list = find.byType(Scrollable).hitTestable().first;
     await scrollUntilVisible(find.text(text), 250, scrollable: list);
     await tapText(text);
+  }
+
+  /// The menu under More is longer than the screen.
+  Future<void> openMore(String text) async {
+    await tapText('More');
+    await scrollUntilVisible(
+      find.text(text),
+      250,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
+    await tapText(text);
+  }
+
+  Future<void> choose(String field, String option) async {
+    await tapOn(find.byKey(Key(field)));
+    await tapOn(find.text(option).last);
+  }
+
+  Future<void> write(String field, String text) async {
+    await waitFor(find.byKey(Key(field)));
+    await ensureVisible(find.byKey(Key(field)));
+    await enterText(find.byKey(Key(field)), text);
+    await pump(const Duration(milliseconds: 100));
   }
 
   Future<void> goBack() async {
@@ -119,13 +143,14 @@ void main() {
     await tester.waitFor(find.text('Version 1'));
     await tester.goBack();
 
-    await tester.tapText('More');
-    await tester.tapText('Exams');
+    await tester.openMore('Exams');
     await tester.tapRow('Exam $tag');
     await tester.tapOn(find.widgetWithText(FilledButton, 'Start exam'));
     await tester.tapOn(find.widgetWithText(FilledButton, 'Start'));
+    await tester.waitFor(find.bySemanticsLabel('Picture for question 1'));
     await tester.tapText('Four');
     await tester.waitFor(find.text('Saved'));
+    await tester.waitFor(find.text('Take a photo'));
     await tester.enterText(find.byType(TextField), 'Seven');
     await tester.waitFor(find.text('2 of 2 answered'));
 
@@ -147,18 +172,162 @@ void main() {
     expect(stored.single['status'], isNot('in_progress'));
   });
 
-  testWidgets('a student sees a marked paper, fees and notices', (tester) async {
+  testWidgets('a timed section closes and the next one opens by itself', (tester) async {
     await tester.startAs('student1');
-    await tester.tapText('More');
-    await tester.tapText('Results');
-    await tester.tapRow('Closed exam $tag');
-    await tester.waitFor(find.text('Four (correct) (your answer)'));
-    await tester.waitFor(find.text('Your answer: Nine'));
-    await tester.waitFor(find.text('Feedback: Nine is 3 x 3.'));
+    await tester.openMore('Exams');
+    await tester.tapRow('Timed exam $tag');
+    await tester.tapOn(find.widgetWithText(FilledButton, 'Start exam'));
+    await tester.tapOn(find.widgetWithText(FilledButton, 'Start'));
+    await tester.waitFor(find.text('Section 1 of 2: Part 1'));
+    // Only the last section can be handed in.
+    expect(find.byKey(const Key('submit')), findsNothing);
+    final isFirstWritten = find.text('Four').evaluate().isEmpty;
+    Future<void> answer(bool isWritten) =>
+        isWritten ? tester.enterText(find.byType(TextField), 'Seven') : tester.tapText('Four');
+    await answer(isFirstWritten);
+    await tester.waitFor(find.text('Saved'));
+    await tester.waitFor(find.text('Section 2 of 2: Part 2'), seconds: 75);
+    await tester.waitFor(find.text('0 of 1 answered'));
+    await answer(!isFirstWritten);
+    await tester.waitFor(find.text('Saved'));
+    await tester.tapOn(find.byKey(const Key('submit')));
+    await tester.tapOn(find.widgetWithText(FilledButton, 'Hand in').last);
+    await tester.waitFor(find.textContaining('Handed in'));
+    final answers = await db
+        .from('exam_attempts')
+        .select('status, exams!inner(title)')
+        .eq('exams.title', 'Timed exam $tag');
+    expect(answers.single['status'], isNot('in_progress'));
+  });
+
+  testWidgets('a student plans, asks, applies for leave and shows the card', (tester) async {
+    await tester.startAs('student1');
+    await tester.openMore('Live classes');
+    await tester.tapRow('Live $tag');
+    await tester.waitFor(find.widgetWithText(FilledButton, 'Join class'));
     await tester.goBack();
     await tester.goBack();
 
-    await tester.tapText('Fees and receipts');
+    await tester.openMore('Doubts and discussions');
+    await tester.tapText('Ask or discuss');
+    await tester.waitFor(find.byKey(const Key('class')));
+    await tester.tapOn(find.byKey(const Key('class')));
+    await tester.tapOn(find.textContaining('Mathematics').last);
+    await tester.write('title', 'Doubt $tag');
+    await tester.write('body', 'Why is 1 not prime?');
+    await tester.tapText('Send');
+    await tester.waitFor(find.text('Why is 1 not prime?'));
+    await tester.waitFor(find.byKey(const Key('reply')));
+    await tester.goBack();
+    await tester.goBack();
+
+    await tester.openMore('Study planner');
+    await tester.tapText('Add to plan');
+    await tester.write('title', 'Revise $tag');
+    await tester.write('minutes', '4');
+    await tester.tapText('Save');
+    await tester.waitFor(find.text('Enter 5 to 720'));
+    await tester.write('minutes', '45');
+    await tester.tapText('Save');
+    final task = find.text('Revise $tag');
+    final list = find.byType(Scrollable).hitTestable().first;
+    await tester.waitFor(find.textContaining('(today)', skipOffstage: false));
+    await tester.scrollUntilVisible(task, 200, scrollable: list);
+    await tester.tapOn(
+      find.descendant(
+        of: find.ancestor(of: task, matching: find.byType(ListTile)),
+        matching: find.byType(Checkbox),
+      ),
+    );
+    await tester.waitFor(find.text('45 minutes, done'));
+    await tester.goBack();
+
+    await tester.openMore('ID card');
+    await tester.waitFor(find.byType(QrImageView));
+    await tester.goBack();
+
+    await tester.openMore('Leave');
+    await tester.tapText('Apply for leave');
+    await tester.write('reason', 'Family visit $tag');
+    await tester.tapOn(find.widgetWithText(FilledButton, 'Send'));
+    await tester.waitFor(find.textContaining('Family visit $tag'));
+    await tester.goBack();
+
+    await tester.openMore('Leaderboard and badges');
+    await tester.waitFor(find.textContaining('(you)'));
+    await tester.goBack();
+
+    await tester.openMore('Current affairs');
+    await tester.waitFor(find.text('News $tag'));
+    await tester.goBack();
+
+    await tester.openMore('Helpdesk');
+    await tester.tapText('Ask for help');
+    await tester.choose('category', 'Login or app');
+    await tester.write('title', 'Ticket $tag');
+    await tester.write('body', 'The app is slow.');
+    await tester.tapText('Send');
+    await tester.waitFor(find.text('The app is slow.'));
+    await tester.write('reply', 'It works again.');
+    await tester.tapOn(find.widgetWithText(FilledButton, 'Send'));
+    await tester.waitFor(
+      find.byWidgetPredicate(
+        (widget) => widget is SelectableText && widget.data == 'It works again.',
+      ),
+    );
+    await tester.goBack();
+    await tester.goBack();
+
+    await tester.openMore('Results');
+    await tester.waitFor(find.textContaining('percentile'));
+    await tester.tapText('Topics to work on');
+    await tester.waitFor(find.text('All topics'));
+  });
+
+  testWidgets('a teacher answers a doubt and decides about leave', (tester) async {
+    await tester.startAs('teacher');
+    await tester.openMore('Doubts and discussions');
+    await tester.tapRow('Doubt $tag');
+    await tester.write('reply', 'It has one divisor.');
+    await tester.tapOn(find.widgetWithText(FilledButton, 'Send'));
+    await tester.waitFor(
+      find.byWidgetPredicate(
+        (widget) => widget is SelectableText && widget.data == 'It has one divisor.',
+      ),
+    );
+    await tester.waitFor(find.widgetWithText(StatusChip, 'Teacher'));
+    await tester.goBack();
+    await tester.goBack();
+
+    await tester.openMore('Leave');
+    final own = find.ancestor(
+      of: find.textContaining('Family visit $tag'),
+      matching: find.byType(Section),
+    );
+    await tester.waitFor(own);
+    await tester.tapOn(find.descendant(of: own, matching: find.text('Reject')));
+    await tester.write('note', 'Exam on that day');
+    await tester.tapOn(find.widgetWithText(FilledButton, 'Reject'));
+    await tester.waitFor(find.textContaining('Answer: Exam on that day'));
+  });
+
+  testWidgets('a student sees a marked paper, fees and notices', (tester) async {
+    await tester.startAs('student1');
+    await tester.openMore('Results');
+    await tester.tapRow('Closed exam $tag');
+    await tester.waitFor(find.text('Four (correct) (your answer)'));
+    // The pictures push the second question below the screen.
+    for (final text in ['Your answer: Nine', 'Feedback: Nine is 3 x 3.']) {
+      await tester.scrollUntilVisible(
+        find.text(text),
+        200,
+        scrollable: find.byType(Scrollable).hitTestable().first,
+      );
+    }
+    await tester.goBack();
+    await tester.goBack();
+
+    await tester.openMore('Fees and receipts');
     await tester.waitFor(find.byType(ListTile));
     await tester.tapOn(find.byType(ListTile).first);
     await tester.waitFor(find.text('Tuition $tag'));
@@ -166,7 +335,7 @@ void main() {
     await tester.goBack();
     await tester.goBack();
 
-    await tester.tapText('Calendar');
+    await tester.openMore('Calendar');
     await tester.waitFor(find.text('Sports day $tag'));
     await tester.goBack();
 
@@ -204,6 +373,9 @@ void main() {
       await tester.waitFor(find.text('Submitted'));
       await tester.tapOn(find.textContaining('Mathematics'));
     }
+    // A student who joined after the first run has no status yet.
+    await tester.waitFor(find.byType(ChoiceChip));
+    await tester.tapText('Rest present');
     await tester.tapOn(chip('Late'));
     await tester.tapText('Save correction');
     await tester.waitFor(find.text('Write a reason for the correction.'));
@@ -228,8 +400,32 @@ void main() {
     await tester.tapOn(find.text('Results').last);
     await tester.waitFor(find.text('Closed exam $tag'));
     await tester.waitFor(find.text('2.5 of 4'));
+    await tester.openMore('Study planner');
+    await tester.waitFor(find.textContaining('(today)', skipOffstage: false));
+    expect(find.text('Add to plan'), findsNothing);
+    await tester.goBack();
+    await tester.openMore('Live classes');
+    await tester.tapRow('Live $tag');
+    await tester.waitFor(find.text('Subject'));
+    expect(find.text('Join class'), findsNothing);
+    expect(await db.from('discussion_topics').select('id').eq('title', 'Doubt $tag'), isEmpty);
+    expect(await db.from('help_tickets').select('id').eq('title', 'Ticket $tag'), isEmpty);
+    await tester.goBack();
+    await tester.goBack();
+
+    // A parent learns that work was handed in, but not the work or its marks.
+    await tester.openMore('Assignments');
+    await tester.tapRow('Worksheet $tag');
+    await tester.waitFor(find.widgetWithText(StatusChip, 'Submitted'));
+    expect(find.text('9 of 10'), findsNothing);
+    expect(find.text('Hand in'), findsNothing);
+    await tester.goBack();
+    await tester.goBack();
+    await tester.openMore('Exams');
+    await tester.tapRow('Exam $tag');
+    await tester.waitFor(find.text('Time'));
+    expect(find.text('Start exam'), findsNothing);
     // The menu is not the protection. The database refuses as well.
-    expect(await db.from('assignments').select('id').eq('title', 'Worksheet $tag'), isEmpty);
     expect(
       await db
           .from('exam_attempts')
@@ -239,13 +435,19 @@ void main() {
     );
   });
 
+  testWidgets('a receptionist can use the app', (tester) async {
+    await tester.startAs('reception');
+    await tester.openMore('Helpdesk');
+    await tester.tapRow('Ticket $tag');
+    await tester.waitFor(find.text('The app is slow.'));
+  });
+
   testWidgets('office staff get notices and signing out ends the session', (tester) async {
     await tester.startAs('accountant');
     await tester.waitFor(find.textContaining('on the website'));
     await tester.tapText('Notices');
     await tester.waitFor(find.text('Notice $tag'));
-    await tester.tapText('More');
-    await tester.tapText('Sign out');
+    await tester.openMore('Sign out');
     await tester.tapOn(find.widgetWithText(FilledButton, 'Sign out'));
     await tester.waitFor(find.byKey(const Key('email')));
     expect(db.auth.currentSession, isNull);

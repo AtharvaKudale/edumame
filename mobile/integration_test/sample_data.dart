@@ -1,10 +1,15 @@
 import 'dart:convert';
 
+import 'package:edumame/core/files.dart';
 import 'package:edumame/core/format.dart';
 import 'package:edumame/core/session.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide Session;
 
 import 'sample_video.dart';
+
+/// A black square, for the picture of a question.
+const _picture =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==';
 
 const password = String.fromEnvironment('SEED_PASSWORD');
 
@@ -69,6 +74,14 @@ Future<void> prepare(String tag) async {
   // Two exams with the same questions. One stays open. The other closes soon,
   // because results can only be published after an exam has closed.
   final bank = await insert('question_banks', {...subject, 'name': 'Bank $tag'});
+  final picture = '${session.instituteId}/$bank/${randomId()}';
+  await db.storage
+      .from('questions')
+      .uploadBinary(
+        picture,
+        base64Decode(_picture),
+        fileOptions: const FileOptions(contentType: 'image/png'),
+      );
   for (final (kind, prompt, options) in [
     (
       'single',
@@ -92,22 +105,31 @@ Future<void> prepare(String tag) async {
         'p_options': options,
         'p_model_answer': null,
         'p_explanation': null,
+        'p_image_path': kind == 'single' ? picture : null,
       },
     );
   }
   final questions = await db.from('questions').select('id').eq('bank_id', bank);
-  Future<String> makeExam(String title, DateTime closesAt) async {
+  Future<String> makeExam(String title, DateTime closesAt, {bool hasSections = false}) async {
     final exam = await insert('exams', {
       ...subject,
       'title': title,
       'opens_at': '2026-01-01T00:00:00Z',
       'closes_at': closesAt.toUtc().toIso8601String(),
-      'duration_minutes': 30,
+      'duration_minutes': hasSections ? 2 : 30,
       'max_attempts': 1,
       'pass_marks': 1,
     });
     await db.from('exam_batches').insert(owned({'exam_id': exam, 'batch_id': batch}));
-    for (final question in questions) {
+    for (final (index, question) in questions.indexed) {
+      final section = !hasSections
+          ? null
+          : await insert('exam_sections', {
+              'exam_id': exam,
+              'title': 'Part ${index + 1}',
+              'position': index + 1,
+              'minutes': 1,
+            });
       await db
           .from('exam_questions')
           .insert(
@@ -117,6 +139,7 @@ Future<void> prepare(String tag) async {
               'marks': 2,
               'negative_marks': 0,
               'position': null,
+              'section_id': ?section,
             }),
           );
     }
@@ -125,6 +148,25 @@ Future<void> prepare(String tag) async {
   }
 
   await makeExam('Exam $tag', DateTime.utc(2099));
+  await makeExam('Timed exam $tag', DateTime.utc(2099), hasSections: true);
+
+  final now = DateTime.now().toUtc();
+  await db.rpc(
+    'schedule_live_class',
+    params: {
+      'p_batch_id': batch,
+      'p_subject_id': own['subject_id'],
+      'p_title': 'Live $tag',
+      'p_starts_at': now.add(const Duration(minutes: 5)).toIso8601String(),
+      'p_ends_at': now.add(const Duration(minutes: 35)).toIso8601String(),
+    },
+  );
+  await insert('current_affairs', {
+    'title': 'News $tag',
+    'body': 'A bridge was opened.',
+    'category': 'national',
+    'happened_on': session.today,
+  });
   final closesAt = DateTime.now().add(const Duration(seconds: 6));
   final closed = await makeExam('Closed exam $tag', closesAt);
   await signIn('student1');
@@ -146,7 +188,12 @@ Future<void> prepare(String tag) async {
 
   final (batchRow, enrollment) = await (
     db.from('batches').select('course_id, academic_year_id').eq('id', batch).single(),
-    db.from('enrollments').select('id').eq('batch_id', batch).eq('status', 'active').single(),
+    db
+        .from('enrollments')
+        .select('id, student_id')
+        .eq('batch_id', batch)
+        .eq('status', 'active')
+        .single(),
   ).wait;
 
   // The office: notices, the calendar and today's class.
@@ -160,6 +207,15 @@ Future<void> prepare(String tag) async {
       'p_roles': <String>[],
       'p_batch_ids': <String>[],
       'p_expires_on': null,
+    },
+  );
+  // Does nothing when an earlier run has issued the card.
+  await db.rpc(
+    'issue_student_cards',
+    params: {
+      'p_institute_id': session.instituteId,
+      'p_student_ids': [enrollment['student_id']],
+      'p_valid_until': addDays(session.today, 365),
     },
   );
   await insert('academic_events', {

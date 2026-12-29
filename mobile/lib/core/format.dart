@@ -50,6 +50,32 @@ String humanize(String value) {
   return words.isEmpty ? words : words[0].toUpperCase() + words.substring(1);
 }
 
+/// '2026-12-01' becomes 'December 2026'.
+String formatMonth(String value) => DateFormat('MMMM y', 'en').format(DateTime.parse(value));
+
+/// Plain days such as 2026-12-28. They are counted in UTC, so no clock change moves them.
+String addDays(String day, int count) =>
+    isoDate(DateTime.parse('${day}T00:00:00Z').add(Duration(days: count)));
+
+/// The Monday of the week that holds the day.
+String startOfWeek(String day) => addDays(day, 1 - DateTime.parse('${day}T00:00:00Z').weekday);
+
+/// The day at the institute on which an instant falls.
+String dayOf(String instant, String timeZone) =>
+    isoDate(tz.TZDateTime.from(DateTime.parse(instant), _zone(timeZone)));
+
+/// The first instant of a day at the institute.
+String startOfDay(String day, String timeZone) {
+  final date = DateTime.parse(day);
+  return tz.TZDateTime(_zone(timeZone), date.year, date.month, date.day).toUtc().toIso8601String();
+}
+
+/// The first days of this month and the months before it, newest first.
+List<String> recentMonths(String today, [int count = 12]) {
+  final date = DateTime.parse(today);
+  return [for (var i = 0; i < count; i++) isoDate(DateTime.utc(date.year, date.month - i))];
+}
+
 String isoDate(DateTime date) => DateFormat('yyyy-MM-dd', 'en').format(date);
 
 /// Late counts as attended, and excused classes are left out of the total.

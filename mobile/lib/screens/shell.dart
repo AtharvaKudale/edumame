@@ -217,13 +217,28 @@ class MoreBody extends ConsumerWidget {
               link('Attendance', Icons.how_to_reg_outlined, '/attendance'),
               link('Fees and receipts', Icons.receipt_long_outlined, '/fees'),
             ],
-            if (portal == Portal.parent) link('Timetable', Icons.calendar_view_week, '/timetable'),
+            if (portal == Portal.parent) ...[
+              link('Timetable', Icons.calendar_view_week, '/timetable'),
+              link('Assignments', Icons.assignment_outlined, '/assignments'),
+              link('Exams', Icons.quiz_outlined, '/exams'),
+            ],
             if (portal == Portal.teacher)
               link('Learning content', Icons.menu_book_outlined, '/learning'),
             if (portal != Portal.office) ...[
+              link('Live classes', Icons.video_camera_front_outlined, '/live-classes'),
+              if (portal != Portal.parent)
+                link('Doubts and discussions', Icons.forum_outlined, '/discussions'),
+              if (portal != Portal.teacher) ...[
+                link('Study planner', Icons.checklist, '/planner'),
+                link('ID card', Icons.badge_outlined, '/id-cards'),
+              ],
+              link('Leave', Icons.event_busy_outlined, '/leave'),
+              link('Leaderboard and badges', Icons.leaderboard_outlined, '/leaderboard'),
+              link('Current affairs', Icons.newspaper_outlined, '/current-affairs'),
               link('Calendar', Icons.event_outlined, '/calendar'),
               link('Announcements', Icons.campaign_outlined, '/announcements'),
             ],
+            link('Helpdesk', Icons.support_agent, '/helpdesk'),
             ListTile(
               leading: const Icon(Icons.open_in_browser),
               title: const Text('Open the website'),

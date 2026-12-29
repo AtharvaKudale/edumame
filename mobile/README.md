@@ -36,5 +36,6 @@ must remove this one first.
 
 ## What stays on the website
 
-Admissions, billing, users, reports, marking exam papers, and creating lessons, assignments and exams. Receipts open on the
+Live classes (they open in the browser), admissions, billing, users, reports, marking exam papers, video notes and
+bookmarks, mentoring, certificates, payslips, staff leave, and creating lessons, assignments, exams, live classes and news. Receipts open on the
 website. YouTube and Vimeo lessons open in their own app. Notifications appear inside the app, not as push messages.

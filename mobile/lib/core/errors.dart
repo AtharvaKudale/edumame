@@ -18,6 +18,12 @@ const _messages = {
   'over_email_send_rate_limit': 'Too many emails. Wait a few minutes.',
 };
 
+/// A problem that the app itself finds, with a text for the user.
+class UserError implements Exception {
+  const UserError(this.message);
+  final String message;
+}
+
 /// Requests that run side by side fail together in a wrapper. This is the first
 /// real error in it, so that people see the same message as for one request.
 Object rootCause(Object error) {
@@ -58,6 +64,7 @@ Object rootCause(Object error) {
 /// is written for users. Anything else gets a general message.
 String describeError(Object thrown) {
   final error = rootCause(thrown);
+  if (error is UserError) return error.message;
   if (error is PostgrestException) {
     final details = error.details;
     if (error.code == 'P0001' && _messages.containsKey(error.message)) {

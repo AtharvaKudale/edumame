@@ -24,21 +24,21 @@ in progress. The [feature matrix](FEATURE_MATRIX.md) and [changelog](CHANGELOG.m
 
 ## Android app
 
-Version 0.1.0 covers students, parents and teachers. It was tested on an emulator with Android 17 and not yet on a real
-phone. Testing found and fixed these faults before the first release:
+Version 0.2.0 fits website version 0.7.0. It was tested on an emulator with Android 17 and not yet on a real phone. Photos
+from the camera and the browser page of a live class were not part of the device tests. Testing found and fixed these faults before the first release:
 
 - The assignments screens could not load, because two of the 37 data requests were ambiguous.
 - Every time on screen failed for an institute with an older zone name, such as Asia/Calcutta, which the website offers.
 - An app that stayed open overnight would have offered yesterday for attendance.
 - A failed refresh replaced the whole screen, and what the person was typing was lost.
 
-| Check                                                               | Result           |
-| ------------------------------------------------------------------- | ---------------- |
-| `flutter analyze`                                                   | No issue found   |
-| `flutter test`                                                      | 26 of 26 passed  |
-| Device tests as student, parent, teacher and accountant             | 6 of 6 passed    |
-| 24 screens in light mode, dark mode, and 320 dp wide with 130% text | No text overflow |
-| Color contrast of the theme, light and dark                         | 4.5 or more      |
+| Check                                                                                | Result           |
+| ------------------------------------------------------------------------------------ | ---------------- |
+| `flutter analyze`                                                                    | No issue found   |
+| `flutter test`                                                                       | 32 of 32 passed  |
+| Device tests as student, parent, teacher, accountant and receptionist                | 11 of 11 passed  |
+| 24 screens of version 0.1.0 in light mode, dark mode, and 320 dp wide with 130% text | No text overflow |
+| Color contrast of the theme, light and dark                                          | 4.5 or more      |
 
 ## Web test results
 

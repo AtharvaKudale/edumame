@@ -70,7 +70,7 @@ final examProvider = FutureProvider.autoDispose.family<({Json exam, List<Json> a
         .from('exams')
         .select(
           'id, title, instructions, status, opens_at, closes_at, duration_minutes, max_attempts, '
-          'results_published_at, subjects(name)',
+          'results_published_at, is_on_paper, subjects(name)',
         )
         .eq('id', id)
         .single(),
@@ -106,6 +106,7 @@ class ExamScreen extends ConsumerWidget {
           );
           final canStart =
               isStudent &&
+              exam['is_on_paper'] != true &&
               state == 'open' &&
               (running || data.attempts.length < exam['max_attempts']);
           return [
@@ -121,7 +122,9 @@ class ExamScreen extends ConsumerWidget {
                 LabelValue('Opens', formatDateTime(exam['opens_at'], timeZone)),
                 LabelValue('Closes', formatDateTime(exam['closes_at'], timeZone)),
                 LabelValue('Time', formatCount(exam['duration_minutes'], 'minute')),
-                LabelValue('Attempts', '${data.attempts.length} of ${exam['max_attempts']} used'),
+                LabelValue('Written', exam['is_on_paper'] == true ? 'On paper' : 'In the app'),
+                if (exam['is_on_paper'] != true)
+                  LabelValue('Attempts', '${data.attempts.length} of ${exam['max_attempts']} used'),
                 LabelValue('Status', humanize(state)),
               ],
             ),

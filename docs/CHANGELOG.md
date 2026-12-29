@@ -1,5 +1,19 @@
 # Changelog
 
+## Android 0.2.0 (unreleased)
+
+- The app fits website version 0.7.0. Exams with timed sections, pictures in questions, and a photo or PDF as an answer
+  work. An exam on paper can no longer be started in the app.
+- Branch managers, receptionists and librarians can use the app. Version 0.1.0 gave them no access.
+- New for students and parents: live classes, study planner, ID card with QR code, leave applications, leaderboard and
+  badges, current affairs, progress by topic, rank and percentile. Students also have doubts and discussions.
+- New for teachers: live classes, doubts and discussions, decisions about leave, leaderboard and current affairs.
+- Parents can open assignments and exams in the app. They see whether work was handed in, not the work or its marks.
+- Approved leave is preselected as excused when a teacher takes attendance.
+- Helpdesk for everyone.
+- A live class opens in the browser of the phone. A page that the app does not have offers a button to the website.
+- New packages: `qr_flutter` (draws the QR code) and `image_picker` (takes a photo with the camera app).
+
 ## Android 0.1.0 (unreleased)
 
 - Flutter app for students, parents and teachers, on the same Supabase project as the website.

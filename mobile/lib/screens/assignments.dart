@@ -84,6 +84,9 @@ typedef _Assignment = ({
   List<Json> files,
   List<Json> work,
   List<Json> enrollments,
+
+  /// Parents only learn whether work was handed in, not the work or its marks.
+  Set<String> handedIn,
 });
 
 final _assignmentProvider = FutureProvider.autoDispose.family<_Assignment, String>((ref, id) async {
@@ -114,12 +117,23 @@ final _assignmentProvider = FutureProvider.autoDispose.family<_Assignment, Strin
         .eq('batch_id', row['batch_id'])
         .eq('status', 'active'),
   ).wait;
+  final handedIn = ref.watch(portalProvider) != Portal.parent
+      ? const <Json>[]
+      : rowsOf(
+          await db.rpc(
+            'list_handed_in',
+            params: {
+              'p_assignment_ids': [id],
+            },
+          ),
+        );
   return (
     row: row,
     subject: subjects[row['subject_id']],
     files: files,
     work: work,
     enrollments: enrollments,
+    handedIn: {for (final row in handedIn) row['enrollment_id'] as String},
   );
 });
 
@@ -154,7 +168,8 @@ class AssignmentScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(activeSessionProvider);
-    final isStudent = ref.watch(portalProvider) == Portal.student;
+    final portal = ref.watch(portalProvider);
+    final isStudent = portal == Portal.student;
     void reload() => ref
       ..invalidate(_assignmentProvider(id))
       ..invalidate(_assignmentsProvider);
@@ -208,7 +223,19 @@ class AssignmentScreen extends ConsumerWidget {
                 )
               else if (!isOpen)
                 const EmptyNotice('The due date has passed.'),
-            ] else
+            ] else if (portal == Portal.parent)
+              for (final enrollment in data.enrollments)
+                Section(
+                  children: [
+                    ListTile(
+                      title: Text(enrollment['students']['full_name']),
+                      trailing: StatusChip(
+                        data.handedIn.contains(enrollment['id']) ? 'submitted' : 'not_handed_in',
+                      ),
+                    ),
+                  ],
+                )
+            else
               ..._classWork(context, data, session.timeZone, reload),
           ];
         },

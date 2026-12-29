@@ -1,9 +1,12 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'errors.dart';
 import 'session.dart';
 
 /// Matches what the "submissions" bucket accepts.
@@ -51,6 +54,52 @@ Future<String> uploadSubmission(PlatformFile file, String folder) async {
         await file.readAsBytes(),
         fileOptions: FileOptions(contentType: submissionTypes[file.extension!.toLowerCase()]),
       );
+  return path;
+}
+
+typedef PickedFile = ({String name, Uint8List bytes, String type});
+
+/// Matches what the buckets for exam answers and discussions accept.
+const photoTypes = {
+  'pdf': 'application/pdf',
+  'png': 'image/png',
+  'jpg': 'image/jpeg',
+  'jpeg': 'image/jpeg',
+  'webp': 'image/webp',
+};
+
+/// The camera app of the phone takes the photo, so EduMame needs no camera
+/// permission. It is made smaller, because a page stays readable at this size.
+Future<PickedFile?> takePhoto() async {
+  final photo = await ImagePicker().pickImage(
+    source: ImageSource.camera,
+    maxWidth: 2200,
+    maxHeight: 2200,
+    imageQuality: 85,
+  );
+  if (photo == null) return null;
+  return (name: 'Photo', bytes: await photo.readAsBytes(), type: 'image/jpeg');
+}
+
+Future<PickedFile?> choosePhotoOrPdf() async {
+  final file = await FilePicker.pickFile(
+    type: FileType.custom,
+    allowedExtensions: photoTypes.keys.toList(),
+  );
+  if (file == null) return null;
+  final type = photoTypes[file.extension?.toLowerCase()];
+  if (type == null) throw const UserError('Use a photo or a PDF.');
+  if ((await file.length() ?? 0) > maxSubmissionBytes) {
+    throw const UserError('Use a file under 10 MB.');
+  }
+  return (name: file.name, bytes: await file.readAsBytes(), type: type);
+}
+
+Future<String> uploadPicked(String bucket, String folder, PickedFile file) async {
+  final path = '$folder/${randomId()}';
+  await db.storage
+      .from(bucket)
+      .uploadBinary(path, file.bytes, fileOptions: FileOptions(contentType: file.type));
   return path;
 }
 
