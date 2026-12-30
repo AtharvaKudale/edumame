@@ -107,7 +107,7 @@ final _assignmentProvider = FutureProvider.autoDispose.family<_Assignment, Strin
         .from('assignment_submissions')
         .select(
           'id, enrollment_id, attempt_no, body, file_name, storage_path, submitted_at, is_late, '
-          'assignment_evaluations(marks, feedback, published_at)',
+          'assignment_evaluations(marks, feedback, published_at), assignment_returns(comment)',
         )
         .eq('assignment_id', id)
         .order('attempt_no', ascending: false),
@@ -141,6 +141,13 @@ final _assignmentProvider = FutureProvider.autoDispose.family<_Assignment, Strin
 Json? _evaluationOf(Json work) {
   final value = work['assignment_evaluations'];
   return value is List ? rowsOf(value).firstOrNull : value as Json?;
+}
+
+/// What the teacher wrote when the work came back. Null when it did not.
+String? _returnedWith(Json work) {
+  final value = work['assignment_returns'];
+  final row = value is List ? rowsOf(value).firstOrNull : value as Json?;
+  return row?['comment'];
 }
 
 /// Every student with their newest work: first what waits for marks, then what is
@@ -185,6 +192,9 @@ class AssignmentScreen extends ConsumerWidget {
               .firstOrNull;
           final isOpen =
               row['allow_late'] == true || DateTime.parse(row['due_at']).isAfter(DateTime.now());
+          // The newest work is first. A returned one may come again, also after the due date.
+          final isReturned =
+              isStudent && data.work.isNotEmpty && _returnedWith(data.work.first) != null;
           return [
             Section(
               title: row['title'],
@@ -215,7 +225,7 @@ class AssignmentScreen extends ConsumerWidget {
             if (isStudent) ...[
               for (final work in data.work)
                 _OwnVersion(work, maxMarks: row['max_marks'], timeZone: session.timeZone),
-              if (own != null && isOpen)
+              if (own != null && (isOpen || isReturned))
                 _HandIn(
                   assignmentId: id,
                   folder: '${session.instituteId}/$id/${own['id']}',
@@ -321,6 +331,12 @@ class _OwnVersion extends StatelessWidget {
             bucket: 'submissions',
             path: work['storage_path'],
             name: work['file_name'] ?? 'File',
+          ),
+        if (_returnedWith(work) case final comment?)
+          ListTile(
+            leading: const Icon(Icons.assignment_return_outlined),
+            title: const Text('Returned. Hand in a new version.'),
+            subtitle: Text(comment),
           ),
         if (evaluation != null)
           ListTile(

@@ -16,11 +16,13 @@ import 'screens/id_card.dart';
 import 'screens/learning.dart';
 import 'screens/leave.dart';
 import 'screens/live_classes.dart';
+import 'screens/live_room.dart';
 import 'screens/login.dart';
 import 'screens/notices.dart';
 import 'screens/planner.dart';
 import 'screens/progress.dart';
 import 'screens/results.dart';
+import 'screens/saved_videos.dart';
 import 'screens/shell.dart';
 import 'screens/take_attendance.dart';
 import 'screens/timetable.dart';
@@ -91,6 +93,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       page('/results/student/:id', (state) => StudentProgressScreen(id(state))),
       page('/live-classes', (_) => const LiveClassesScreen()),
       page('/live-classes/:id', (state) => LiveClassScreen(id(state))),
+      page('/live-classes/:id/room', (state) => LiveRoomScreen(id(state))),
+      page('/saved-videos', (_) => const SavedVideosScreen()),
+      page('/saved-videos/:id', (state) => SavedVideoScreen(id(state))),
       page('/leaderboard', (_) => const LeaderboardScreen()),
       page('/current-affairs', (_) => const CurrentAffairsScreen()),
       page('/planner', (_) => const PlannerScreen()),

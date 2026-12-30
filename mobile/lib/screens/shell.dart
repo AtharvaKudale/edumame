@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/downloads.dart';
 import '../core/errors.dart';
 import '../core/files.dart';
 import '../core/session.dart';
@@ -81,7 +84,14 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(portalProvider, (_, _) => setState(() => _index = 0));
+    ref
+      ..listen(portalProvider, (_, _) => setState(() => _index = 0))
+      // Online again: EduMame says which saved videos this person may still watch.
+      ..listen(sessionProvider, (_, next) {
+        if (next.hasValue && !next.isLoading && next.value != null) {
+          unawaited(ref.read(downloadsProvider.notifier).check());
+        }
+      });
     final session = ref.watch(sessionProvider);
     final portal = ref.watch(portalProvider);
     final user = ref.watch(userIdProvider);
@@ -91,9 +101,20 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     if (session.hasError && !session.isLoading && !isLoaded) {
       return Scaffold(
         body: Center(
-          child: ErrorNotice(
-            message: describeError(session.error!),
-            onRetry: () => ref.invalidate(sessionProvider),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ErrorNotice(
+                message: describeError(session.error!),
+                onRetry: () => ref.invalidate(sessionProvider),
+              ),
+              if (ref.watch(downloadsProvider).value?.saved.isNotEmpty ?? false)
+                FilledButton.icon(
+                  icon: const Icon(Icons.download_done),
+                  label: const Text('Saved videos'),
+                  onPressed: () => context.push('/saved-videos'),
+                ),
+            ],
           ),
         ),
       );
@@ -212,6 +233,7 @@ class MoreBody extends ConsumerWidget {
         Section(
           children: [
             if (portal == Portal.student) ...[
+              link('Saved videos', Icons.download_outlined, '/saved-videos'),
               link('Exams', Icons.quiz_outlined, '/exams'),
               link('Results', Icons.emoji_events_outlined, '/results'),
               link('Attendance', Icons.how_to_reg_outlined, '/attendance'),
@@ -274,11 +296,14 @@ class MoreBody extends ConsumerWidget {
                 if (await confirm(
                       context,
                       'Sign out?',
-                      'You need your password to sign in again.',
+                      'You need your password to sign in again. Saved videos are removed from this phone.',
                       'Sign out',
                     ) &&
                     context.mounted) {
-                  await runAction(context, () => db.auth.signOut());
+                  await runAction(context, () async {
+                    await ref.read(downloadsProvider.notifier).removeAll();
+                    await db.auth.signOut();
+                  });
                 }
               },
             ),

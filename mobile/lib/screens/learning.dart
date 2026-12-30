@@ -1,12 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:video_player/video_player.dart';
 
 import '../core/files.dart';
 import '../core/format.dart';
 import '../core/session.dart';
 import '../ui/common.dart';
+import '../ui/lesson_quiz.dart';
+import '../ui/video.dart';
+import '../ui/watermark.dart';
 
 final _modulesProvider =
     FutureProvider.autoDispose<({List<Json> rows, Map<String, String> subjects})>((ref) async {
@@ -114,11 +116,14 @@ final _lessonProvider = FutureProvider.autoDispose.family<Json, String>((ref, id
   return db
       .from('lessons')
       .select(
-        'id, title, body, module_id, learning_resources(id, kind, title, url, storage_path, mime_type), '
+        'id, title, body, module_id, learning_resources(id, kind, title, url, storage_path, mime_type, '
+        'hosted_videos(id, live_class_id, recorded_at)), '
+        'lesson_questions(id, prompt, options, is_multiple, position), '
         'learning_progress(enrollment_id)',
       )
       .eq('id', id)
       .order('created_at', referencedTable: 'learning_resources', ascending: true)
+      .order('position', referencedTable: 'lesson_questions', ascending: true)
       .single();
 });
 
@@ -136,11 +141,13 @@ class LessonScreen extends ConsumerWidget {
         refresh: _lessonProvider(id).future,
         builder: (context, lesson) {
           final resources = rowsOf(lesson['learning_resources']);
+          final questions = rowsOf(lesson['lesson_questions']);
           final isDone = rowsOf(lesson['learning_progress']).isNotEmpty;
           return [
             if ((lesson['body'] as String?)?.isNotEmpty ?? false)
               Section(padded: true, children: [SelectableText(lesson['body'])]),
             for (final resource in resources) _Resource(resource, key: ValueKey(resource['id'])),
+            if (isStudent && questions.isNotEmpty) LessonQuiz(lessonId: id, questions: questions),
             if (isStudent)
               BusyButton(
                 label: isDone ? 'Mark as not done' : 'Mark as done',
@@ -168,12 +175,13 @@ class LessonScreen extends ConsumerWidget {
 
 /// Plays an uploaded video here. YouTube and Vimeo open in their own app, and
 /// other files in the app that the phone has for them.
-class _Resource extends StatelessWidget {
+class _Resource extends ConsumerWidget {
   const _Resource(this.resource, {super.key});
   final Json resource;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hosted = resource['hosted_videos'] as Json?;
     final path = resource['storage_path'] as String?;
     final isUploadedVideo = (resource['mime_type'] as String?)?.startsWith('video/') ?? false;
     return Section(
@@ -185,8 +193,8 @@ class _Resource extends StatelessWidget {
             _ => isUploadedVideo ? Icons.movie_outlined : Icons.description_outlined,
           }),
           title: Text(resource['title']),
-          trailing: isUploadedVideo ? null : const Icon(Icons.open_in_new),
-          onTap: isUploadedVideo
+          trailing: isUploadedVideo || hosted != null ? null : const Icon(Icons.open_in_new),
+          onTap: isUploadedVideo || hosted != null
               ? null
               : () => runAction(
                   context,
@@ -195,93 +203,25 @@ class _Resource extends StatelessWidget {
                       : openFile('learning', path, resource['title']),
                 ),
         ),
-        if (isUploadedVideo && path != null) _Video(path),
-      ],
-    );
-  }
-}
-
-class _Video extends StatefulWidget {
-  const _Video(this.path);
-  final String path;
-
-  @override
-  State<_Video> createState() => _VideoState();
-}
-
-class _VideoState extends State<_Video> {
-  VideoPlayerController? _controller;
-  bool _hasFailed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _open();
-  }
-
-  Future<void> _open() async {
-    setState(() => _hasFailed = false);
-    try {
-      // The player keeps asking for parts of the file while the video runs.
-      final url = await db.storage.from('learning').createSignedUrl(widget.path, 4 * 3600);
-      final controller = VideoPlayerController.networkUrl(Uri.parse(url));
-      try {
-        await controller.initialize();
-      } catch (_) {
-        await controller.dispose();
-        rethrow;
-      }
-      if (!mounted) {
-        await controller.dispose();
-        return;
-      }
-      setState(() => _controller = controller);
-    } catch (_) {
-      if (mounted) setState(() => _hasFailed = true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller?.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final controller = _controller;
-    if (_hasFailed) return ErrorNotice(message: 'The video could not be loaded.', onRetry: _open);
-    if (controller == null) {
-      return const AspectRatio(
-        aspectRatio: 16 / 9,
-        child: Center(child: CircularProgressIndicator()),
-      );
-    }
-    return ValueListenableBuilder(
-      valueListenable: controller,
-      builder: (context, value, _) => Column(
-        children: [
-          AspectRatio(aspectRatio: value.aspectRatio, child: VideoPlayer(controller)),
-          Row(
-            children: [
-              IconButton(
-                key: const Key('play'),
-                tooltip: value.isPlaying ? 'Pause' : 'Play',
-                icon: Icon(value.isPlaying ? Icons.pause : Icons.play_arrow),
-                onPressed: value.isPlaying ? controller.pause : controller.play,
-              ),
-              Expanded(child: VideoProgressIndicator(controller, allowScrubbing: true)),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  '${formatRemaining(value.position.inSeconds)} / ${formatRemaining(value.duration.inSeconds)}',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-            ],
+        if (hosted != null)
+          HostedVideo(
+            id: hosted['id'],
+            title: resource['title'],
+            classId: hosted['live_class_id'],
+            recordedAt: hosted['recorded_at'],
+          )
+        else if (isUploadedVideo && path != null)
+          VideoBox(
+            mark: viewerMark(ref.watch(activeSessionProvider)),
+            // The player keeps asking for parts of the file while the video runs.
+            source: () async => (
+              address: Uri.parse(await db.storage.from('learning').createSignedUrl(path, 4 * 3600)),
+              isList: false,
+              start: 0,
+              end: null,
+            ),
           ),
-        ],
-      ),
+      ],
     );
   }
 }

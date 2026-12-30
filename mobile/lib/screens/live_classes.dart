@@ -6,12 +6,12 @@ import '../core/files.dart';
 import '../core/format.dart';
 import '../core/session.dart';
 import '../ui/common.dart';
-
-const _webUrl = String.fromEnvironment('WEB_URL');
+import '../ui/video.dart';
 
 const _columns =
     'id, title, batch_id, subject_id, starts_at, ends_at, status, recording_url, '
-    'batches(name, courses(name)), subjects(name)';
+    'batches(name, courses(name)), subjects(name), '
+    'hosted_videos(id, title, recorded_at, uploaded_at)';
 
 final _classesProvider = FutureProvider.autoDispose<List<Json>>((ref) async {
   await requireSession(ref);
@@ -33,11 +33,15 @@ final _classesProvider = FutureProvider.autoDispose<List<Json>>((ref) async {
   return [...coming, ...past];
 });
 
+List<Json> _recordings(Json row) =>
+    rowsOf(row['hosted_videos']).where((video) => video['uploaded_at'] != null).toList();
+
 /// Students get in from 10 minutes before the start. The server decides again.
 String liveClassState(Json row, DateTime now) {
   if (row['status'] == 'cancelled') return 'cancelled';
   if (!now.isBefore(DateTime.parse(row['ends_at']))) {
-    return row['recording_url'] == null ? 'over' : 'recorded';
+    final hasRecording = row['recording_url'] != null || _recordings(row).isNotEmpty;
+    return hasRecording ? 'recorded' : 'over';
   }
   final opens = DateTime.parse(row['starts_at']).subtract(const Duration(minutes: 10));
   return now.isBefore(opens) ? 'coming' : 'open';
@@ -116,13 +120,27 @@ class LiveClassScreen extends ConsumerWidget {
                 label: portal == Portal.teacher ? 'Start class' : 'Join class',
                 onPressed: portal == Portal.student && state == 'coming'
                     ? null
-                    : () => runAction(context, () => openLink('$_webUrl/live-classes/$id/room')),
+                    : () => context.push('/live-classes/$id/room'),
               ),
-              const EmptyNotice(
-                'The class opens on the EduMame website in your browser. Sign in there once with the '
-                'same email. Students can join from 10 minutes before the start.',
-              ),
+              if (portal == Portal.student)
+                const EmptyNotice('You can join from 10 minutes before the start.')
+              else
+                const EmptyNotice(
+                  'Use a computer and the website to share your screen, draw on the whiteboard or record.',
+                ),
             ],
+            for (final video in _recordings(row))
+              Section(
+                title: 'Recording',
+                children: [
+                  HostedVideo(
+                    id: video['id'],
+                    title: video['title'],
+                    classId: id,
+                    recordedAt: video['recorded_at'],
+                  ),
+                ],
+              ),
             if (row['recording_url'] != null)
               FilledButton.icon(
                 icon: const Icon(Icons.play_circle_outline),
