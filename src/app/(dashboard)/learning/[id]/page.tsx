@@ -16,14 +16,17 @@ import {
   withdrawModule,
 } from "@/features/learning/actions";
 import { lessonFields } from "@/features/learning/forms";
+import { inOrder } from "@/features/learning/order";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { isUuid } from "@/lib/list-params";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Module" };
+
+const isLater = (time: string | null) => time !== null && Date.parse(time) > new Date().getTime();
 
 export default async function ModulePage({ params }: PageProps<"/learning/[id]">) {
   const session = await requirePermission("content.read");
@@ -34,11 +37,10 @@ export default async function ModulePage({ params }: PageProps<"/learning/[id]">
     .from("learning_modules")
     .select(
       `id, title, position, archived_at, course_id, subject_id, courses(name),
-       lessons(id, title, position, status, learning_progress(enrollment_id)),
+       lessons(id, title, position, created_at, status, available_from, learning_progress(enrollment_id)),
        module_batches!module_batches_institute_id_module_id_fkey(batch_id, published_at)`,
     )
     .eq("id", id)
-    .order("position", { referencedTable: "lessons" })
     .maybeSingle();
   if (!module_) notFound();
 
@@ -103,7 +105,11 @@ export default async function ModulePage({ params }: PageProps<"/learning/[id]">
                 trigger="Add lesson"
                 title="Add a lesson"
                 action={saveLesson}
-                fields={lessonFields(id, { position: module_.lessons.length + 1 })}
+                fields={lessonFields(
+                  id,
+                  { position: module_.lessons.length + 1 },
+                  session.timeZone,
+                )}
               />
             </>
           )
@@ -111,7 +117,7 @@ export default async function ModulePage({ params }: PageProps<"/learning/[id]">
       />
       <DataTable
         caption="Lessons"
-        rows={module_.lessons}
+        rows={inOrder(module_.lessons)}
         getRowKey={(row) => row.id}
         emptyState={<EmptyState title="No lessons yet" />}
         columns={[
@@ -133,6 +139,11 @@ export default async function ModulePage({ params }: PageProps<"/learning/[id]">
             cell: (row) =>
               isStudent ? (
                 <StatusBadge status={row.learning_progress.length > 0 ? "completed" : "not_done"} />
+              ) : row.status === "published" && isLater(row.available_from) ? (
+                <span className="flex flex-wrap items-center gap-2">
+                  <StatusBadge status="scheduled" />
+                  {formatDateTime(row.available_from, session.timeZone)}
+                </span>
               ) : (
                 <StatusBadge status={row.status} />
               ),

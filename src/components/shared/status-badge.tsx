@@ -39,6 +39,7 @@ const STATUS_TONES: Record<string, keyof typeof TONES> = {
   pending: "warning",
   partly_paid: "warning",
   late: "warning",
+  returned: "warning",
   in_progress: "warning",
   rejected: "negative",
   lost: "negative",

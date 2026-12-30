@@ -38,7 +38,7 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/assi
   let query = supabase
     .from("assignments")
     .select(
-      "id, title, due_at, published_at, batch_id, subject_id, assignment_submissions(enrollment_id)",
+      "id, title, due_at, published_at, batch_id, subject_id, assignment_submissions(enrollment_id, attempt_no, assignment_returns(submission_id))",
       {
         count: "exact",
       },
@@ -128,7 +128,17 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/assi
               const handedIn = new Set(
                 row.assignment_submissions.map(({ enrollment_id }) => enrollment_id),
               ).size;
-              if (isStudent) return <StatusBadge status={handedIn ? "handed_in" : "not_done"} />;
+              if (isStudent) {
+                const newest = row.assignment_submissions.toSorted(
+                  (a, b) => b.attempt_no - a.attempt_no,
+                )[0];
+                const isReturned = newest && newest.assignment_returns.length > 0;
+                return (
+                  <StatusBadge
+                    status={isReturned ? "returned" : newest ? "handed_in" : "not_done"}
+                  />
+                );
+              }
               return row.published_at ? `${handedIn} handed in` : <StatusBadge status="draft" />;
             },
           },

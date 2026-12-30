@@ -31,34 +31,37 @@ A caller who may not see a record gets `not_found`, so the answer does not confi
 
 ## Functions
 
-| Function                                                                              | Permission             | Result and key rules                                                                                          | Milestone |
-| ------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------- | --------- |
-| `set_member_roles(membership_id, role_keys)`                                          | `users.manage`         | Replaces roles. Refuses to remove the last administrator.                                                     | M2        |
-| `set_member_status(membership_id, status)`                                            | `users.manage`         | Enables or disables access, with the same safeguard.                                                          | M2        |
-| `decide_application(application_id, decision, reason)`                                | `applications.approve` | Approves or rejects a reviewed application.                                                                   | M4        |
-| `convert_application(application_id, batch_id, existing_student_id?)`                 | `admissions.convert`   | Creates student, guardian link and enrollment. Returns the same student on a repeat call. Reports lookalikes. | M4        |
-| `change_enrollment(enrollment_id, batch_id?, status?, reason)`                        | `enrollments.manage`   | Checks capacity and writes history.                                                                           | M4        |
-| `publish_timetable(timetable_id)`                                                     | `timetable.manage`     | Refuses clashes and lists them.                                                                               | M5        |
-| `save_attendance(batch_id, subject_id, held_on, records, entry_id?, submit, reason?)` | `attendance.record`    | Accepts active enrollments of the batch only.                                                                 | M5        |
-| `save_attendance` with a reason, after submission                                     | `attendance.correct`   | Keeps the old value.                                                                                          | M5        |
-| `issue_invoice(enrollment_id, fee_structure_id)`                                      | `invoices.manage`      | Copies items and installments and gives a number.                                                             | M6        |
-| `record_payment(invoice_id, amount, method, reference_no, paid_on, key)`              | `payments.record`      | Allocates to the oldest dues and issues a receipt. The same key returns the first result.                     | M6        |
-| `void_payment(payment_id, reason)`                                                    | `payments.void`        | Restores the balance. The receipt stays, marked void.                                                         | M6        |
-| `import_bank_statement(institute_id, account_name, file_name, lines)`                 | `payments.reconcile`   | Stores new deposits and matches the clear pairs.                                                              |
-| `match_bank_lines(institute_id)`, `match_bank_line(line_id, payment_ids, note)`       | `payments.reconcile`   | Matches all clear pairs, or one deposit by hand.                                                              |
-| `ignore_bank_line(line_id, note)`, `reopen_bank_line(line_id)`                        | `payments.reconcile`   | Marks a deposit that is not a fee, or undoes a decision.                                                      |
-| `save_cash_count(institute_id, counted_on, counted, note)`                            | `payments.reconcile`   | Stores the count of a day.                                                                                    |
-| `request_adjustment(invoice_id, kind, amount, reason)`                                | `adjustments.request`  | Has no effect on the balance yet.                                                                             | M6        |
-| `decide_adjustment(adjustment_id, decision, note)`                                    | `adjustments.approve`  | Refuses the person who asked.                                                                                 | M6        |
-| `submit_assignment(assignment_id, body, storage_path)`                                | `submissions.create`   | Server time decides if it is late.                                                                            | M7        |
-| `evaluate_submission(submission_id, marks, feedback, publish)`                        | `submissions.evaluate` | Marks stay within the maximum.                                                                                | M7        |
-| `publish_exam(exam_id)`                                                               | `exams.manage`         | Checks completeness and locks questions.                                                                      | M8        |
-| `start_exam_attempt(exam_id)`                                                         | `exams.attempt`        | Checks window, batch and attempts. Resumes an open attempt.                                                   | M8        |
-| `get_attempt_paper(attempt_id)`                                                       | `exams.attempt`        | Returns questions and options without keys, plus the server time and deadline.                                | M8        |
-| `save_exam_answer(attempt_id, exam_question_id, selected_option_ids, text)`           | `exams.attempt`        | Refuses after the deadline.                                                                                   | M8        |
-| `submit_exam_attempt(attempt_id)`                                                     | `exams.attempt`        | Closes the attempt and scores objective answers. A repeat call is harmless.                                   | M8        |
-| `evaluate_answer(answer_id, marks, feedback)`                                         | `exams.evaluate`       | Marks stay within the question's maximum.                                                                     | M8        |
-| `publish_results(exam_id)`                                                            | `results.publish`      | Refuses while an answer is unmarked. Notifies students and parents.                                           | M8        |
+| Function                                                                               | Permission             | Result and key rules                                                                                          | Milestone |
+| -------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------- | --------- |
+| `set_member_roles(membership_id, role_keys)`                                           | `users.manage`         | Replaces roles. Refuses to remove the last administrator.                                                     | M2        |
+| `set_member_status(membership_id, status)`                                             | `users.manage`         | Enables or disables access, with the same safeguard.                                                          | M2        |
+| `decide_application(application_id, decision, reason)`                                 | `applications.approve` | Approves or rejects a reviewed application.                                                                   | M4        |
+| `convert_application(application_id, batch_id, existing_student_id?)`                  | `admissions.convert`   | Creates student, guardian link and enrollment. Returns the same student on a repeat call. Reports lookalikes. | M4        |
+| `change_enrollment(enrollment_id, batch_id?, status?, reason)`                         | `enrollments.manage`   | Checks capacity and writes history.                                                                           | M4        |
+| `publish_timetable(timetable_id)`                                                      | `timetable.manage`     | Refuses clashes and lists them.                                                                               | M5        |
+| `save_attendance(batch_id, subject_id, held_on, records, entry_id?, submit, reason?)`  | `attendance.record`    | Accepts active enrollments of the batch only.                                                                 | M5        |
+| `save_attendance` with a reason, after submission                                      | `attendance.correct`   | Keeps the old value.                                                                                          | M5        |
+| `issue_invoice(enrollment_id, fee_structure_id)`                                       | `invoices.manage`      | Copies items and installments and gives a number.                                                             | M6        |
+| `record_payment(invoice_id, amount, method, reference_no, paid_on, key)`               | `payments.record`      | Allocates to the oldest dues and issues a receipt. The same key returns the first result.                     | M6        |
+| `void_payment(payment_id, reason)`                                                     | `payments.void`        | Restores the balance. The receipt stays, marked void.                                                         | M6        |
+| `import_bank_statement(institute_id, account_name, file_name, lines)`                  | `payments.reconcile`   | Stores new deposits and matches the clear pairs.                                                              |
+| `match_bank_lines(institute_id)`, `match_bank_line(line_id, payment_ids, note)`        | `payments.reconcile`   | Matches all clear pairs, or one deposit by hand.                                                              |
+| `ignore_bank_line(line_id, note)`, `reopen_bank_line(line_id)`                         | `payments.reconcile`   | Marks a deposit that is not a fee, or undoes a decision.                                                      |
+| `save_cash_count(institute_id, counted_on, counted, note)`                             | `payments.reconcile`   | Stores the count of a day.                                                                                    |
+| `request_adjustment(invoice_id, kind, amount, reason)`                                 | `adjustments.request`  | Has no effect on the balance yet.                                                                             | M6        |
+| `decide_adjustment(adjustment_id, decision, note)`                                     | `adjustments.approve`  | Refuses the person who asked.                                                                                 | M6        |
+| `submit_assignment(assignment_id, body, storage_path)`                                 | `submissions.create`   | Server time decides if it is late.                                                                            | M7        |
+| `evaluate_submission(submission_id, marks, feedback, publish)`                         | `submissions.evaluate` | Marks stay within the maximum.                                                                                | M7        |
+| `return_submission(submission_id, comment)`                                            | `submissions.evaluate` | Only the newest version without marks. Opens the task again for this student.                                 | LMS       |
+| `save_lesson_question(id, lesson_id, position, prompt, options, correct, explanation)` | `content.manage`       | Needs 2 to 8 options and one that is right.                                                                   | LMS       |
+| `check_lesson_quiz(lesson_id, answers)`                                                | `submissions.create`   | Returns the key after a try and keeps the best result. Only for open lessons.                                 | LMS       |
+| `publish_exam(exam_id)`                                                                | `exams.manage`         | Checks completeness and locks questions.                                                                      | M8        |
+| `start_exam_attempt(exam_id)`                                                          | `exams.attempt`        | Checks window, batch and attempts. Resumes an open attempt.                                                   | M8        |
+| `get_attempt_paper(attempt_id)`                                                        | `exams.attempt`        | Returns questions and options without keys, plus the server time and deadline.                                | M8        |
+| `save_exam_answer(attempt_id, exam_question_id, selected_option_ids, text)`            | `exams.attempt`        | Refuses after the deadline.                                                                                   | M8        |
+| `submit_exam_attempt(attempt_id)`                                                      | `exams.attempt`        | Closes the attempt and scores objective answers. A repeat call is harmless.                                   | M8        |
+| `evaluate_answer(answer_id, marks, feedback)`                                          | `exams.evaluate`       | Marks stay within the question's maximum.                                                                     | M8        |
+| `publish_results(exam_id)`                                                             | `results.publish`      | Refuses while an answer is unmarked. Notifies students and parents.                                           | M8        |
 
 Also available:
 
@@ -66,7 +69,7 @@ Also available:
   `move_application`, `verify_student_document`, `find_enquiry_matches`.
 - Timetable: `copy_timetable`, `list_timetable`, `list_attendance_classes`, `list_my_classes`.
 - Fees: `issue_batch_invoices`, `cancel_invoice`, `set_fee_structure_status`, `get_fee_totals`.
-- Learning and exams: `list_handed_in` (families: whether work was handed in), `set_lesson_done`, `batch_progress`, `save_question`, `archive_question`, `extend_exam`,
+- Learning and exams: `list_handed_in` (families: whether work was handed in), `set_lesson_done`, `batch_progress`, `lesson_participation`, `save_question`, `archive_question`, `extend_exam`,
   `cancel_exam`, `reopen_results`, `get_attempt_review`.
 - Communication: `publish_announcement`, `withdraw_announcement`.
 - Reports: `report_enquiries`, `report_attendance`, `report_attendance_days`, `report_attendance_entries`,
@@ -81,6 +84,8 @@ Reads use tables and `security_invoker` views under RLS. Reports use functions t
 | ---------------------- | ---------------- | ------------------------------------------------------------------------ | --------- |
 | Close expired attempts | Every minute     | Submits attempts past their deadline. Late saves are refused either way. | M8        |
 | Fee reminders          | Daily, 03:30 UTC | Creates notifications for upcoming and overdue dues, once per rule       | M9        |
+| Lesson notices         | Every 15 minutes | Tells students about lessons that opened, once for each lesson and batch | LMS       |
+| Assignment reminders   | Every hour       | Reminds families of missing work in the last 24 hours, once              | LMS       |
 | Old notifications      | Daily            | Deletes notifications older than 180 days                                | M9        |
 
 ## Edge Functions

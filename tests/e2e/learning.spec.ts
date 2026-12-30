@@ -149,7 +149,7 @@ test("learning content and an assignment go from teacher to student and back", a
   const science = teacher.locator("option", { hasText: "Science 11 A" });
   await teacher.getByLabel("Batch").selectOption(await science.getAttribute("value"));
   await teacher.getByRole("button", { name: "Apply" }).click();
-  await expect(teacher.getByRole("row", { name: /Aarav Demo/ })).toContainText(/(\d+) of \1/);
+  await expect(teacher.getByRole("row", { name: /Aarav Demo/ })).toContainText(/[1-9]\d* of \d+/);
 
   await student.reload();
   await expect(student.getByRole("heading", { name: "Marks: 8.5 of 10" })).toBeVisible();

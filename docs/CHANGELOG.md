@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.0 (unreleased)
+
+- Practice questions in lessons. The teacher writes them with one or more right options and an explanation. The student sees
+  the right answers after each try, as often as they like. They never count as marks.
+- A student's learning page shows each subject with its progress and the next lesson. Lessons link to the previous and the
+  next one.
+- A lesson can open at a chosen time. Students get one notice for all new lessons of a module, within 15 minutes.
+- Teachers and administrators see for each lesson who finished it, and the best practice result.
+- A teacher returns handed in work with a comment. The student hands in a new version, also after the due date, and it is
+  late only if the first version was.
+- One reminder in the last day before the due date, to students without work and their parents.
+- Migration `20261230100000_lesson_tools.sql`.
+
 ## 0.7.0, 29 December 2026
 
 - Videos in lessons continue where the student stopped, and the dashboard lists unfinished ones. Students add private notes

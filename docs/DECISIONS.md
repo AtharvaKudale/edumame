@@ -158,3 +158,12 @@ between the two by changing three settings. Vercel and Supabase cannot carry the
 The percentile is the share of students with the same or fewer marks, as entrance exams in India use it. A topic is weak below
 50% of the marks in at least 3 questions. The leaderboard counts exams 60, attendance 20 and work on time 20, and leaves out
 a part that has no records in that month. An absent student gets 0 for that exam. Families see only the points of others.
+
+### D26. Practice is not an exam
+
+Practice questions sit in the lesson, show the answers after a try and never touch marks, ranks or the leaderboard. Teachers see
+the best result and the number of tries. Where a student stopped in a video stays private.
+
+### D27. Returned work
+
+A teacher returns work before it is marked. Only this student may then hand in after the due date. Marks stay final.

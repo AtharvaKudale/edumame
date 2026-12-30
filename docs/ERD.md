@@ -96,6 +96,10 @@ erDiagram
   lessons ||--o{ learning_resources : has
   assignments ||--o{ assignment_attachments : has
   lessons ||--o{ learning_progress : tracks
+  lessons ||--o{ lesson_questions : practises
+  lesson_questions ||--|| lesson_question_keys : "is answered by"
+  lessons ||--o{ lesson_quiz_results : scores
+  assignment_submissions ||--o| assignment_returns : "comes back with"
   enrollments ||--o{ learning_progress : makes
   batches ||--o{ assignments : receives
   assignments ||--o{ assignment_submissions : collects

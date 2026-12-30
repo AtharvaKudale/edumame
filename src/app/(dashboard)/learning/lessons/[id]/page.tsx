@@ -9,6 +9,7 @@ import { Section } from "@/components/shared/details";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   addFileResource,
@@ -18,11 +19,15 @@ import {
   setLessonDone,
 } from "@/features/learning/actions";
 import { LEARNING_FILE_TYPES, lessonFields } from "@/features/learning/forms";
+import { inOrder, neighbours } from "@/features/learning/order";
+import { LessonParticipation } from "@/features/learning/participation";
+import { PracticeSection } from "@/features/learning/practice-section";
 import { StudyPlayer } from "@/features/learning/study-player";
 import { embedUrl } from "@/features/learning/video";
 import { VIDEO_FRAME, VideoFrame } from "@/features/learning/video-frame";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
+import { formatDateTime } from "@/lib/format";
 import { isUuid } from "@/lib/list-params";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -39,7 +44,7 @@ export default async function LessonPage({ params }: PageProps<"/learning/lesson
   const { data: lesson } = await supabase
     .from("lessons")
     .select(
-      `id, title, body, position, status, learning_modules(id, title, course_id, subject_id),
+      `id, title, body, position, status, available_from, learning_modules(id, title, course_id, subject_id),
        learning_resources(id, kind, title, url, mime_type), learning_progress(enrollment_id)`,
     )
     .eq("id", id)
@@ -69,6 +74,18 @@ export default async function LessonPage({ params }: PageProps<"/learning/lesson
           .then(unwrap),
       ])
     : [[], []];
+  const { previous, next } = neighbours(
+    inOrder(
+      unwrap(
+        await supabase
+          .from("lessons")
+          .select("id, title, position, created_at")
+          .eq("module_id", parent.id)
+          .neq("status", "archived"),
+      ),
+    ),
+    id,
+  );
   const isDone = isStudent && lesson.learning_progress.length > 0;
 
   return (
@@ -94,7 +111,7 @@ export default async function LessonPage({ params }: PageProps<"/learning/lesson
                   variant="outline"
                   title="Edit lesson"
                   action={saveLesson}
-                  fields={lessonFields(parent.id, lesson)}
+                  fields={lessonFields(parent.id, lesson, session.timeZone)}
                 />
               </>
             )}
@@ -107,6 +124,11 @@ export default async function LessonPage({ params }: PageProps<"/learning/lesson
       >
         {parent.title}
       </Link>
+      {!isStudent && lesson.available_from && (
+        <p className="text-sm text-muted-foreground">
+          Students can open it from {formatDateTime(lesson.available_from, session.timeZone)}.
+        </p>
+      )}
       {lesson.body && (
         <Card>
           <CardContent className="max-w-prose text-sm leading-relaxed whitespace-pre-wrap">
@@ -220,7 +242,33 @@ export default async function LessonPage({ params }: PageProps<"/learning/lesson
           </ul>
         )}
       </Section>
+      <PracticeSection lessonId={id} isStudent={isStudent} canManage={canManage} />
+      {!isStudent && can(session.roles, "progress.read") && (
+        <LessonParticipation lessonId={id} timeZone={session.timeZone} />
+      )}
+      {(previous || next) && (
+        <nav aria-label="Lessons of this module" className="flex flex-wrap justify-between gap-3">
+          {previous && <LessonLink lesson={previous} label="Previous" />}
+          {next && <LessonLink lesson={next} label="Next" />}
+        </nav>
+      )}
     </>
+  );
+}
+
+type LessonLinkProps = { lesson: { id: string; title: string }; label: "Previous" | "Next" };
+
+function LessonLink({ lesson, label }: LessonLinkProps) {
+  return (
+    <Button
+      asChild
+      variant="outline"
+      className={`h-auto max-w-full whitespace-normal ${label === "Next" ? "ml-auto" : ""}`}
+    >
+      <Link href={`/learning/lessons/${lesson.id}` as Route}>
+        {label}: {lesson.title}
+      </Link>
+    </Button>
   );
 }
 

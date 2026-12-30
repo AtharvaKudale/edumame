@@ -4,7 +4,7 @@ import type { Route } from "next";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { parseOptions } from "@/features/exams/parse-options";
+import { parseOptions } from "@/lib/option-lines";
 import { IMPORT_LIMIT } from "@/features/exams/values";
 import { defineAction } from "@/lib/actions/define-action";
 import { requirePermission } from "@/lib/auth/session";

@@ -12,6 +12,7 @@ import { Progress } from "@/components/ui/progress";
 import { getBatchOptions, getSubjectOptions } from "@/features/academics/options";
 import { createModule } from "@/features/learning/actions";
 import { ContinueWatching } from "@/features/learning/continue-watching";
+import { MyCourses } from "@/features/learning/my-courses";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import {
@@ -90,7 +91,15 @@ export default async function LearningPage({ searchParams }: PageProps<"/learnin
       ) : (
         <>
           <ContinueWatching />
-          <Modules params={params} />
+          {can(session.roles, "submissions.create") ? (
+            <MyCourses
+              subjects={
+                new Map((await getSubjectOptions()).map(({ value, label }) => [value, label]))
+              }
+            />
+          ) : (
+            <Modules params={params} />
+          )}
         </>
       )}
     </>

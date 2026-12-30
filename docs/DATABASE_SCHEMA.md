@@ -125,13 +125,18 @@ Reconciliation:
 | ------------------------ | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | `learning_modules`       | course_id, subject_id, title, position, created_by                                     |                                                                               |
 | `module_batches` †       | module_id, batch_id, published_at                                                      | PK (module_id, batch_id). Content is published to chosen batches.             |
-| `lessons`                | module_id, title, body, position, status                                               |                                                                               |
+| `lessons`                | module_id, title, body, position, status, available_from                               |                                                                               |
 | `learning_resources`     | lesson_id, kind (file, video, link), storage_path or url, mime_type                    | Check: exactly one of path and url. Links must use https.                     |
 | `assignment_attachments` | assignment_id, title, storage_path                                                     | Read with the assignment; written by its teacher.                             |
 | `assignments`            | batch_id, subject_id, title, instructions, due_at, max_marks, allow_late, published_at |                                                                               |
 | `assignment_submissions` | assignment_id, enrollment_id, body, storage_path, submitted_at, is_late, attempt_no    | Unique (assignment_id, enrollment_id, attempt_no). The server sets the time.  |
 | `assignment_evaluations` | submission_id, marks, feedback, evaluated_by, published_at                             | One per submission. Marks between 0 and the maximum, checked by the function. |
 | `learning_progress`      | lesson_id, enrollment_id, completed_at                                                 | Unique (lesson_id, enrollment_id).                                            |
+| `lesson_questions`       | lesson_id, position, prompt, options, is_multiple                                      | Practice only. 2 to 8 options.                                                |
+| `lesson_question_keys`   | question_id, correct, explanation                                                      | Staff only. A student gets the key from `check_lesson_quiz`.                  |
+| `lesson_quiz_results`    | lesson_id, enrollment_id, attempts, best_percent, last_percent                         | One row per student and lesson, written by the function.                      |
+| `assignment_returns`     | submission_id, comment, returned_by, returned_at                                       | At most one per version.                                                      |
+| `app.lesson_notices`     | lesson_id, batch_id                                                                    | Which lessons a batch was told about. Used by the job only.                   |
 | `video_positions`        | user_id, resource_id, position_seconds, is_finished                                    | Private to the person.                                                        |
 | `video_notes`            | user_id, resource_id, at_seconds, body                                                 | Private to the person. A note without text is a bookmark.                     |
 | `live_classes`           | batch_id, subject_id, starts_at, ends_at, status, recording_url                        | `enter_live_class` decides who gets into the classroom, and when.             |

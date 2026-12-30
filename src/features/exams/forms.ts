@@ -1,5 +1,5 @@
 import type { Field, Option } from "@/components/forms/fields";
-import { formatOptions } from "@/features/exams/parse-options";
+import { formatOptions } from "@/lib/option-lines";
 import { DIFFICULTIES, QUESTION_KINDS, type QuestionKind } from "@/features/exams/values";
 import { isoToZoned } from "@/lib/format";
 import type { Database } from "@/types/database";
