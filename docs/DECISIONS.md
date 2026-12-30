@@ -151,7 +151,7 @@ between the two by changing three settings. Vercel and Supabase cannot carry the
 - A student only watches, listens and writes until the teacher allows more.
 - The teacher's browser records the class into a file, because a recording service on the server needs about 4 more
   processors and paid storage. If that browser closes, the unsaved recording is lost.
-- The chat is not stored.
+- The chat was not stored at first. Since 0.8.0 it is, see D28.
 
 ### D23. Percentile, weak topics and leaderboard points
 
@@ -167,3 +167,14 @@ the best result and the number of tries. Where a student stopped in a video stay
 ### D27. Returned work
 
 A teacher returns work before it is marked. Only this student may then hand in after the due date. Marks stay final.
+
+### D28. What is kept from a live class
+
+The database holds polls, votes, questions, hands and the chat. The video server only tells the others that something changed.
+Students are told this before they enter.
+
+- The log measures two things: when the student was in the class, and whether the page was in front. No camera analysis.
+- It counts a student as present after half of the class, and as late after 10 minutes. This only fills in the sheet. The
+  teacher checks and submits it, as in D19.
+- A right quiz answer earns 500 points and up to 500 more for speed. They count in this class only, never as marks.
+- The right answer and the points of a quiz are not sent to students before it closes.

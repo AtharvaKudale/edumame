@@ -99,6 +99,13 @@ erDiagram
   lessons ||--o{ lesson_questions : practises
   lesson_questions ||--|| lesson_question_keys : "is answered by"
   lessons ||--o{ lesson_quiz_results : scores
+  live_classes ||--o{ live_class_joins : admits
+  live_class_joins ||--o{ live_class_stays : logs
+  live_classes ||--o{ live_class_messages : keeps
+  live_classes ||--o{ live_class_polls : asks
+  live_class_polls ||--o{ live_class_votes : counts
+  live_classes ||--o{ live_class_questions : collects
+  live_class_questions ||--o{ live_class_question_votes : ranks
   assignment_submissions ||--o| assignment_returns : "comes back with"
   enrollments ||--o{ learning_progress : makes
   batches ||--o{ assignments : receives

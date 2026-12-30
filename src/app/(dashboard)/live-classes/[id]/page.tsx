@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { ActionButton } from "@/components/forms/action-button";
 import { FormDialog } from "@/components/forms/form-dialog";
+import { DataTable } from "@/components/shared/data-table";
 import { DetailList, Section } from "@/components/shared/details";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -20,7 +21,7 @@ import { liveClassFields } from "@/features/live-classes/forms";
 import { embedUrl } from "@/features/learning/video";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, isoToZoned } from "@/lib/format";
 import { isUuid } from "@/lib/list-params";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -52,16 +53,8 @@ export default async function LiveClassPage({ params }: PageProps<"/live-classes
         ({ value }) => value === `${row.batch_id}|${row.subject_id}`,
       ));
   const isStudent = can(session.roles, "submissions.create");
-  const joins = canManage
-    ? unwrap(
-        await supabase
-          .from("live_class_joins")
-          .select("enrollment_id, joined_at, removed_at, enrollments(students(full_name))")
-          .eq("live_class_id", id)
-          .order("joined_at")
-          .limit(1000),
-      )
-    : [];
+  const log = canManage ? unwrap(await supabase.rpc("live_class_log", { p_id: id })) : [];
+  const joined = log.filter((entry) => entry.first_joined_at).length;
   const embed = row.recording_url && embedUrl(row.recording_url);
 
   return (
@@ -154,25 +147,78 @@ export default async function LiveClassPage({ params }: PageProps<"/live-classes
           )}
         </Section>
       )}
-      {canManage && (row.starts_at <= now || joins.length > 0) && (
-        <Section title={`Joined: ${joins.length}`}>
-          <ul className="divide-y text-sm">
-            {joins.map((join) => (
-              <li key={join.enrollment_id} className="flex justify-between gap-2 py-2">
-                <span>{join.enrollments?.students?.full_name}</span>
-                <span className="flex items-center gap-2 text-muted-foreground">
-                  {formatDateTime(join.joined_at, session.timeZone)}
-                  {join.removed_at && isOpen && (
+      {canManage && (row.starts_at <= now || joined > 0) && (
+        <Section
+          title={`Joined: ${joined}`}
+          actions={
+            <>
+              <Button asChild size="sm" variant="outline">
+                <a href={`/live-classes/${id}/log`} download>
+                  Download log
+                </a>
+              </Button>
+              {isOver && can(session.roles, "attendance.record") && (
+                <Button asChild size="sm">
+                  <Link
+                    href={
+                      `/attendance/take?batch=${row.batch_id}&subject=${row.subject_id}&date=${isoToZoned(row.starts_at, session.timeZone).slice(0, 10)}` as Route
+                    }
+                  >
+                    Take attendance
+                  </Link>
+                </Button>
+              )}
+            </>
+          }
+        >
+          <DataTable
+            caption="Time in the class"
+            rows={log}
+            getRowKey={(entry) => entry.enrollment_id}
+            emptyState={null}
+            columns={[
+              { id: "student", header: "Student", cell: (entry) => entry.student_name },
+              {
+                id: "joined",
+                header: "Joined",
+                cell: (entry) => formatDateTime(entry.first_joined_at, session.timeZone),
+              },
+              {
+                id: "left",
+                header: "Last seen",
+                cell: (entry) => formatDateTime(entry.last_left_at, session.timeZone),
+              },
+              {
+                id: "minutes",
+                header: "Minutes",
+                align: "end",
+                cell: (entry) => Math.round(entry.minutes),
+              },
+              {
+                id: "active",
+                header: "Class in front",
+                align: "end",
+                cell: (entry) =>
+                  entry.minutes > 0
+                    ? `${Math.min(100, Math.round((entry.active_minutes / entry.minutes) * 100))}%`
+                    : "–",
+              },
+              {
+                id: "actions",
+                header: "Actions",
+                align: "end",
+                cell: (entry) =>
+                  entry.removed_at &&
+                  isOpen && (
                     <ActionButton
                       action={controlStudent}
-                      values={{ id, student: join.enrollment_id, what: "readmit" }}
+                      values={{ id, student: entry.enrollment_id, what: "readmit" }}
                       label="Let in again"
                     />
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
+                  ),
+              },
+            ]}
+          />
         </Section>
       )}
     </>

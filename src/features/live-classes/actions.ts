@@ -86,6 +86,12 @@ export const controlStudent = defineAction(
     }
     if (input.what === "speak" || input.what === "listen") {
       await allowSpeaking(server, input.id, input.student, input.what === "speak");
+      unwrap(
+        await supabase.rpc("lower_live_hand", {
+          p_id: input.id,
+          p_enrollment_id: input.student,
+        }),
+      );
       return input.what === "speak" ? "The student can speak now" : "The student only listens now";
     }
     unwrap(

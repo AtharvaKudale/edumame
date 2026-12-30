@@ -101,6 +101,64 @@ test("only the batch enters a class, and only while it is open", async ({ browse
   }
 });
 
+test("polls, a quiz, questions and the log of a class", async ({ browser, isMobile }) => {
+  test.skip(isMobile, "One viewport is enough for the workflow");
+  test.setTimeout(120_000);
+  const teacher = await open(browser, "teacher");
+  const path = await schedule(teacher, unique("Toolkit"), 1);
+  await teacher.goto(`${path}/room`);
+  await teacher.getByRole("button", { name: "Enter classroom" }).click();
+  const student = await open(browser, "student1");
+  await student.goto(`${path}/room`);
+  await student.getByRole("button", { name: "Enter classroom" }).click();
+  await expect(student.getByRole("button", { name: "Raise hand" })).toBeVisible();
+
+  const start = async (question: string, options: string) => {
+    const form = teacher.locator("details", { hasText: "New poll or quiz" });
+    if ((await form.getAttribute("open")) === null) await form.locator("summary").click();
+    await form.getByLabel("Question").fill(question);
+    await form.getByLabel("Options").fill(options);
+    await form.getByRole("button", { name: "Start" }).click();
+  };
+  await start("Is this clear?", "Yes\nNo");
+  await student.getByRole("button", { name: "Yes" }).click();
+  await expect(
+    student.getByRole("button", { name: /Yes \(your answer\).*1 \(100%\)/ }),
+  ).toBeVisible();
+  await expect(teacher.getByText("1 answered")).toBeVisible();
+
+  await start("Two plus two?", "3\n*4");
+  await student.getByRole("button", { name: "4", exact: true }).click();
+  await expect(student.getByText(/The right answer shows when the time is up/)).toBeVisible();
+  await expect(student.getByText("(correct)")).toHaveCount(0);
+  await teacher.getByRole("button", { name: "Close now" }).click();
+  await expect(student.getByText(/You earned \d+ points/)).toBeVisible();
+  await expect(teacher.getByRole("list", { name: "Leaderboard" })).toContainText("1. Aarav Demo");
+
+  await student.getByRole("textbox", { name: "Your question" }).fill("Why is it four?");
+  await student.getByRole("button", { name: "Ask", exact: true }).click();
+  const questions = teacher.getByRole("list", { name: "Questions" });
+  await expect(questions).toContainText("Why is it four?");
+  await questions.getByRole("button", { name: "Answered", exact: true }).click();
+  await expect(student.getByText("You, answered")).toBeVisible();
+
+  // Someone who comes back still sees the chat.
+  await student.getByRole("textbox", { name: "Message" }).fill("Thank you");
+  await student.getByRole("button", { name: "Send" }).click();
+  await expect(teacher.getByText("Aarav Demo: Thank you")).toBeVisible();
+  await student.reload();
+  await student.getByRole("button", { name: "Enter classroom" }).click();
+  await expect(student.getByText("You: Thank you")).toBeVisible();
+
+  const second = await open(browser, "teacher");
+  await second.goto(path);
+  await expect(second.getByRole("heading", { name: "Joined: 1" })).toBeVisible();
+  await expect(second.getByRole("row", { name: /Aarav Demo/ })).toBeVisible();
+  const log = await second.request.get(`${path}/log`);
+  expect(await log.text()).toContain("Aarav Demo");
+  expect(await (await student.request.get(`${path}/log`)).text()).not.toContain("Minutes in front");
+});
+
 test("a teacher teaches inside EduMame and a student takes part", async ({ browser, isMobile }) => {
   test.skip(isMobile, "One viewport is enough for the workflow");
   test.setTimeout(120_000);
@@ -132,7 +190,10 @@ test("a teacher teaches inside EduMame and a student takes part", async ({ brows
 
   await student.getByRole("button", { name: "Raise hand" }).click();
   await expect(teacher.getByLabel("Hand is up")).toBeVisible();
-  await teacher.getByRole("button", { name: "Let speak" }).click();
+  await teacher
+    .getByRole("list", { name: "Hands up" })
+    .getByRole("button", { name: "Let speak" })
+    .click();
   await expect(teacher.getByLabel("Hand is up")).toBeHidden();
   await student.getByRole("button", { name: "Camera" }).click();
   await student.getByRole("button", { name: "Microphone" }).click();

@@ -11,7 +11,11 @@
 - A teacher returns handed in work with a comment. The student hands in a new version, also after the due date, and it is
   late only if the first version was.
 - One reminder in the last day before the due date, to students without work and their parents.
-- Migration `20261230100000_lesson_tools.sql`.
+- Live classes have polls, quick quizzes with a timer and a leaderboard, a queue of raised hands, and questions that students
+  vote for. The chat is kept, and someone who joins late sees the earlier messages.
+- EduMame logs when each student was in a live class and how long the class was in front. The teacher sees it, downloads it,
+  and finds the attendance sheet filled in, to check and submit.
+- Migrations `20261230100000_lesson_tools.sql` and `20261230110000_live_toolkit.sql`.
 
 ## 0.7.0, 29 December 2026
 
