@@ -10,9 +10,9 @@ in progress. The [feature matrix](FEATURE_MATRIX.md) and [changelog](CHANGELOG.m
 
 ## Pending
 
-- Version 0.8.0 (practice questions, course progress, lessons that open on a date, returned work, live class tools, videos on Bunny Stream) is on the branch
-  `build/lms` and waits for release. Migrations `20261230100000_lesson_tools.sql`, `20261230110000_live_toolkit.sql` and
-  `20261231100000_hosted_videos.sql`.
+- Version 0.8.0 (practice questions, course progress, lessons that open on a date, returned work, live class tools, videos
+  on Bunny Stream) was released on 31 December 2026 with the owner's approval. No video was uploaded to the real Bunny
+  account yet.
 - Versions 0.4.0 to 0.7.0 were released on 29 December 2026 with the owner's approval.
 - A video server for live classes, which the owner has to choose and pay for. See [DEPLOYMENT.md](DEPLOYMENT.md).
 - The owner chose more features on 28 December 2026. All of them are built: small additions; branches,
