@@ -15,7 +15,14 @@
   vote for. The chat is kept, and someone who joins late sees the earlier messages.
 - EduMame logs when each student was in a live class and how long the class was in front. The teacher sees it, downloads it,
   and finds the attendance sheet filled in, to check and submit.
-- Migrations `20261230100000_lesson_tools.sql` and `20261230110000_live_toolkit.sql`.
+- A whiteboard in live classes with several pages, on which a teacher also writes over a PDF or picture. A student who may speak
+  can draw on it. Shared screens are sharper, for code and small text.
+- The name and email of the viewer move over every video and live class, also in full screen.
+- Videos on Bunny Stream: recordings of live classes upload by themselves, lose the silence at both ends and become a lesson in
+  the module that the teacher chose, with the chat beside them. Teachers also upload long videos into lessons. They play in
+  360p to 720p, whichever fits the connection, from links that expire. New packages: `hls.js` and `tus-js-client`.
+- Addresses for the Android app: `/api/live-classes/{id}` and `/api/videos/{id}`.
+- Migrations `20261230100000_lesson_tools.sql`, `20261230110000_live_toolkit.sql` and `20261231100000_hosted_videos.sql`.
 
 ## 0.7.0, 29 December 2026
 

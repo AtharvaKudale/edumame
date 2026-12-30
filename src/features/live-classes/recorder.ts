@@ -3,6 +3,9 @@ import type { Room, Track } from "livekit-client";
 const WIDTH = 1280;
 const HEIGHT = 720;
 const FRAME_MS = 100;
+/** Kept before the first and after the last voice. */
+const QUIET_BEFORE = 3;
+const QUIET_AFTER = 5;
 
 // Chrome and Edge have these, but the TypeScript library does not know them yet.
 type FrameReader = { readable: ReadableStream<VideoFrame> };
@@ -24,6 +27,15 @@ const fit = (frame: VideoFrame, x: number, y: number, width: number, height: num
   return [x + (width - w) / 2, y + (height - h) / 2, w, h] as const;
 };
 
+/** Leaves the silence at both ends out, in whole seconds. */
+export function quietEnds(length: number, firstVoice: number | undefined, lastVoice: number) {
+  const duration = Math.max(1, Math.floor(length));
+  if (firstVoice === undefined) return { duration };
+  const trimStart = Math.max(0, Math.floor(firstVoice - QUIET_BEFORE));
+  const trimEnd = Math.min(duration, Math.ceil(lastVoice + QUIET_AFTER));
+  return trimEnd > trimStart ? { duration, trimStart, trimEnd } : { duration };
+}
+
 type Source = { track: MediaStreamTrack; stop: () => void; frame?: VideoFrame };
 
 /**
@@ -44,7 +56,11 @@ export function startRecording(
   const started = performance.now();
   const pictures: { screen?: Source; camera?: Source } = {};
   let lastDraw = -FRAME_MS;
+  const startedAt = new Date();
   let isStopped = false;
+  let isSpeaking = false;
+  let firstVoice: number | undefined;
+  let lastVoice = 0;
 
   const draw = () => {
     const now = performance.now() - started;
@@ -107,6 +123,12 @@ export function startRecording(
   const sync = () => {
     if (isStopped) return;
     const people = [room.localParticipant, ...room.remoteParticipants.values()];
+    const wasSpeaking = isSpeaking;
+    isSpeaking = people.some((person) => person.isSpeaking);
+    if (isSpeaking || wasSpeaking) {
+      lastVoice = performance.now() - started;
+      firstVoice ??= lastVoice;
+    }
     const audible = new Set<MediaStreamTrack>();
     for (const person of people) {
       for (const publication of person.audioTrackPublications.values()) {
@@ -155,6 +177,8 @@ export function startRecording(
   /** Ends the recording and gives the video file. */
   const stop = async () => {
     draw();
+    const length = performance.now() - started;
+    if (isSpeaking) lastVoice = length;
     await new Promise((resolve) => {
       recorder.onstop = resolve;
       recorder.stop();
@@ -169,6 +193,8 @@ export function startRecording(
     return {
       file: new Blob(parts, { type: isMp4 ? "video/mp4" : "video/webm" }),
       extension: isMp4 ? "mp4" : "webm",
+      recordedAt: startedAt.toISOString(),
+      ...quietEnds(length / 1000, firstVoice && firstVoice / 1000, lastVoice / 1000),
     };
   };
   return { sync, stop };

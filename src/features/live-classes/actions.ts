@@ -4,12 +4,8 @@ import type { Route } from "next";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import {
-  allowSpeaking,
-  closeRoom,
-  getVideoServer,
-  sendOut,
-} from "@/features/live-classes/video-server";
+import { controlInClass, finishClass, STUDENT_CONTROLS } from "@/features/live-classes/control";
+import { closeRoom, getVideoServer } from "@/features/live-classes/video-server";
 import { defineAction } from "@/lib/actions/define-action";
 import { ActionError, unwrap } from "@/lib/errors";
 import { zonedToIso } from "@/lib/format";
@@ -76,45 +72,14 @@ export const cancelLiveClass = defineAction(
 export const controlStudent = defineAction(
   {
     permission: "live_classes.manage",
-    schema: z.object({ id, student: id, what: z.enum(["speak", "listen", "remove", "readmit"]) }),
+    schema: z.object({ id, student: id, what: z.enum(STUDENT_CONTROLS) }),
   },
-  async ({ input, supabase }) => {
-    const server = getVideoServer();
-    if (!server) throw new ActionError("The video server is not set up yet");
-    if (!unwrap(await supabase.rpc("runs_live_class", { p_id: input.id }))) {
-      throw new ActionError("You do not run this class");
-    }
-    if (input.what === "speak" || input.what === "listen") {
-      await allowSpeaking(server, input.id, input.student, input.what === "speak");
-      unwrap(
-        await supabase.rpc("lower_live_hand", {
-          p_id: input.id,
-          p_enrollment_id: input.student,
-        }),
-      );
-      return input.what === "speak" ? "The student can speak now" : "The student only listens now";
-    }
-    unwrap(
-      await supabase.rpc("set_live_class_removed", {
-        p_id: input.id,
-        p_enrollment_id: input.student,
-        p_is_removed: input.what === "remove",
-      }),
-    );
-    if (input.what === "readmit") return "The student can join again";
-    await sendOut(server, input.id, input.student);
-    return "The student was removed";
-  },
+  ({ input, supabase }) => controlInClass(supabase, input.id, input.student, input.what),
 );
 
 export const finishLiveClass = defineAction(
   { permission: "live_classes.manage", schema: z.object({ id }) },
-  async ({ input, supabase }) => {
-    unwrap(await supabase.rpc("finish_live_class", { p_id: input.id }));
-    const server = getVideoServer();
-    if (server) await closeRoom(server, input.id);
-    return "The class is over";
-  },
+  ({ input, supabase }) => finishClass(supabase, input.id),
 );
 
 export const setRecording = defineAction(

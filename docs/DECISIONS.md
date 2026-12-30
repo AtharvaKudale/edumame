@@ -178,3 +178,23 @@ Students are told this before they enter.
   teacher checks and submits it, as in D19.
 - A right quiz answer earns 500 points and up to 500 more for speed. They count in this class only, never as marks.
 - The right answer and the points of a quiz are not sent to students before it closes.
+
+### D29. Videos at a video host
+
+Recordings and long videos go to Bunny Stream, which makes the smaller sizes. The owner chose it on 30 December 2026.
+
+- The browser uploads the file straight to the host with a pass for this one video. The key of the library stays on the
+  web server.
+- The database decides who may watch. The web server then signs a link for one video that works for three hours. Someone who
+  copies it can use it until then.
+- Trimming only tells the player where to start and stop. The file stays complete, so a wrong trim can be undone, and a
+  student with technical skill could see the rest.
+- The silence at the ends is found by the voices in the class. A teacher who only writes at the end moves the end by hand.
+- The player asks the host whether a video is ready, so no address for messages from the host is needed.
+- The teacher's browser still records. If it closes during a class, the recording is lost. If an upload fails, the browser
+  saves the file on the computer.
+
+### D30. Watermark instead of DRM
+
+A moving name and email makes a leaked video traceable. It does not stop a screen recording in a browser. Real copy protection
+(Widevine, FairPlay) costs extra at the video host and waits until the owner asks for it. The app will block screenshots.

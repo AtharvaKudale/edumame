@@ -3,9 +3,12 @@ import { describe, expect, it } from "vitest";
 import { isPublicRoute, safeRedirectPath } from "@/lib/auth/routes";
 
 describe("isPublicRoute", () => {
-  it.each(["/", "/login", "/preview", "/preview/teacher"])("allows %s", (path) => {
-    expect(isPublicRoute(path)).toBe(true);
-  });
+  it.each(["/", "/login", "/preview", "/preview/teacher", "/api/live-classes/1"])(
+    "allows %s",
+    (path) => {
+      expect(isPublicRoute(path)).toBe(true);
+    },
+  );
 
   it.each(["/dashboard", "/students/1", "/login/extra", "/previewer", "/api/reports", "/new-page"])(
     "protects %s",

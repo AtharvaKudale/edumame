@@ -22,10 +22,17 @@ import { LEARNING_FILE_TYPES, lessonFields } from "@/features/learning/forms";
 import { inOrder, neighbours } from "@/features/learning/order";
 import { LessonParticipation } from "@/features/learning/participation";
 import { PracticeSection } from "@/features/learning/practice-section";
+import { VideoStage } from "@/components/shared/video-stage";
 import { StudyPlayer } from "@/features/learning/study-player";
 import { embedUrl } from "@/features/learning/video";
 import { VIDEO_FRAME, VideoFrame } from "@/features/learning/video-frame";
-import { requirePermission } from "@/lib/auth/session";
+import { AddVideo } from "@/features/videos/add-video";
+import { getChat } from "@/features/videos/chat";
+import type { ReplayMessage } from "@/features/videos/chat-replay";
+import { getVideoHost } from "@/features/videos/host";
+import { VideoTools } from "@/features/videos/video-tools";
+import { WatchVideo } from "@/features/videos/watch-video";
+import { requirePermission, viewerMark } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
 import { isUuid } from "@/lib/list-params";
@@ -45,7 +52,8 @@ export default async function LessonPage({ params }: PageProps<"/learning/lesson
     .from("lessons")
     .select(
       `id, title, body, position, status, available_from, learning_modules(id, title, course_id, subject_id),
-       learning_resources(id, kind, title, url, mime_type), learning_progress(enrollment_id)`,
+       learning_resources(id, kind, title, url, mime_type,
+         hosted_videos(id, live_class_id, recorded_at, duration_seconds, trim_start, trim_end)), learning_progress(enrollment_id)`,
     )
     .eq("id", id)
     .order("created_at", { referencedTable: "learning_resources" })
@@ -85,6 +93,14 @@ export default async function LessonPage({ params }: PageProps<"/learning/lesson
       ),
     ),
     id,
+  );
+  const chats = Object.fromEntries(
+    await Promise.all(
+      lesson.learning_resources.map(
+        async ({ id, hosted_videos: video }) =>
+          [id, video ? await getChat(supabase, video) : []] as const,
+      ),
+    ),
   );
   const isDone = isStudent && lesson.learning_progress.length > 0;
 
@@ -141,9 +157,11 @@ export default async function LessonPage({ params }: PageProps<"/learning/lesson
         actions={
           canManage && (
             <>
+              {getVideoHost() && <AddVideo lessonId={id} />}
               <FormDialog
                 trigger="Add file"
                 size="sm"
+                variant={getVideoHost() ? "outline" : "default"}
                 title="Add a file"
                 action={addFileResource}
                 submitLabel="Upload"
@@ -202,27 +220,38 @@ export default async function LessonPage({ params }: PageProps<"/learning/lesson
                 <li key={resource.id} className="space-y-3 py-3 text-sm">
                   <div className="flex items-center gap-3">
                     <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                    <a
-                      href={resource.url ?? `/files/resource/${resource.id}`}
-                      {...(resource.url ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      className="min-w-0 flex-1 break-words text-primary hover:underline"
-                    >
-                      {resource.title}
-                    </a>
-                    {canManage && (
-                      <ActionButton
-                        action={removeResource}
-                        values={{ id: resource.id }}
-                        label="Remove"
-                        confirm={{
-                          title: "Remove this resource?",
-                          description: "Students can no longer open it here.",
-                        }}
-                      />
+                    {resource.hosted_videos ? (
+                      <span className="min-w-0 flex-1 break-words">{resource.title}</span>
+                    ) : (
+                      <a
+                        href={resource.url ?? `/files/resource/${resource.id}`}
+                        {...(resource.url ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                        className="min-w-0 flex-1 break-words text-primary hover:underline"
+                      >
+                        {resource.title}
+                      </a>
                     )}
+                    {canManage && resource.hosted_videos && (
+                      <VideoTools video={resource.hosted_videos} />
+                    )}
+                    {/* A video of this lesson has no other place, so it can only be deleted. */}
+                    {canManage &&
+                      (!resource.hosted_videos || resource.hosted_videos.live_class_id) && (
+                        <ActionButton
+                          action={removeResource}
+                          values={{ id: resource.id }}
+                          label="Remove"
+                          confirm={{
+                            title: "Remove this resource?",
+                            description: "Students can no longer open it here.",
+                          }}
+                        />
+                      )}
                   </div>
                   <ResourcePlayer
+                    mark={viewerMark(session)}
                     resource={resource}
+                    chat={chats[resource.id] ?? []}
                     study={
                       isStudent
                         ? {
@@ -279,29 +308,52 @@ type PlayerProps = {
     title: string;
     url: string | null;
     mime_type: string | null;
+    hosted_videos: { id: string } | null;
   };
+  chat: readonly ReplayMessage[];
   /** Given for students, who get notes and continue where they stopped. */
   study?: Pick<React.ComponentProps<typeof StudyPlayer>, "startSeconds" | "notes">;
+  mark: string | undefined;
 };
 
 /** Plays an uploaded video, or a YouTube or Vimeo one. Other resources open as a link. */
-function ResourcePlayer({ resource, study }: PlayerProps) {
+function ResourcePlayer({ resource, chat, study, mark }: PlayerProps) {
   const isUpload = resource.mime_type?.startsWith("video/");
   const embed = resource.kind === "video" && resource.url ? embedUrl(resource.url) : null;
-  if (study && (isUpload || embed)) {
-    return <StudyPlayer resourceId={resource.id} title={resource.title} embed={embed} {...study} />;
-  }
-  if (isUpload) {
+  const hosted = resource.hosted_videos ? { id: resource.hosted_videos.id, chat } : undefined;
+  if (study && (isUpload || embed || hosted)) {
     return (
-      <video
-        controls
-        preload="metadata"
-        aria-label={resource.title}
-        src={`/files/resource/${resource.id}?play`}
-        className={VIDEO_FRAME}
+      <StudyPlayer
+        resourceId={resource.id}
+        title={resource.title}
+        embed={embed}
+        hosted={hosted}
+        mark={mark}
+        {...study}
       />
     );
   }
+  if (hosted) {
+    return <WatchVideo videoId={hosted.id} title={resource.title} mark={mark} chat={chat} />;
+  }
+  if (isUpload) {
+    return (
+      <VideoStage mark={mark} className="max-w-3xl">
+        <video
+          controls
+          controlsList="nofullscreen"
+          preload="metadata"
+          aria-label={resource.title}
+          src={`/files/resource/${resource.id}?play`}
+          className={VIDEO_FRAME}
+        />
+      </VideoStage>
+    );
+  }
   if (!embed) return null;
-  return <VideoFrame src={embed} title={resource.title} />;
+  return (
+    <VideoStage mark={mark} className="max-w-3xl">
+      <VideoFrame src={embed} title={resource.title} />
+    </VideoStage>
+  );
 }

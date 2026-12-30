@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } fro
 
 import { ActionButton } from "@/components/forms/action-button";
 import { ActionForm } from "@/components/forms/action-form";
+import { VideoStage } from "@/components/shared/video-stage";
 import { Button } from "@/components/ui/button";
 import { addVideoNote, removeVideoNote } from "@/features/learning/actions";
 import { saveVideoPosition } from "@/features/learning/position-action";
@@ -15,6 +16,8 @@ import {
   trackedUrl,
 } from "@/features/learning/video";
 import { VIDEO_FRAME, VideoFrame } from "@/features/learning/video-frame";
+import type { ReplayMessage } from "@/features/videos/chat-replay";
+import { WatchVideo } from "@/features/videos/watch-video";
 
 const SAVE_EVERY_SECONDS = 10;
 
@@ -23,12 +26,23 @@ type StudyPlayerProps = {
   title: string;
   /** A YouTube or Vimeo player, or null for an uploaded video. */
   embed: string | null;
+  /** A video at the video host, with the chat when it is a recording. */
+  hosted?: { id: string; chat: readonly ReplayMessage[] };
   startSeconds: number;
+  mark: string | undefined;
   notes: { id: string; at_seconds: number; body: string | null }[];
 };
 
 /** A lesson video that continues where the student stopped, with private notes. */
-export function StudyPlayer({ resourceId, title, embed, startSeconds, notes }: StudyPlayerProps) {
+export function StudyPlayer({
+  resourceId,
+  title,
+  embed,
+  hosted,
+  startSeconds,
+  mark,
+  notes,
+}: StudyPlayerProps) {
   // The page refreshes after a note is saved. The player keeps its first start time.
   const [start] = useState(startSeconds);
   const [now, setNow] = useState(start);
@@ -116,32 +130,50 @@ export function StudyPlayer({ resourceId, title, embed, startSeconds, notes }: S
 
   return (
     <div className="space-y-3">
-      {embed ? (
-        <VideoFrame
-          ref={frame}
-          // The address is set in the browser, so the load event is never missed.
-          src={isMounted ? trackedUrl(embed, start) : undefined}
-          onLoad={() => isMounted && setIsLoaded(true)}
+      {hosted ? (
+        <WatchVideo
+          ref={video}
+          videoId={hosted.id}
           title={title}
+          start={start}
+          mark={mark}
+          chat={hosted.chat}
+          onTime={report}
+          onStop={save}
         />
       ) : (
-        <video
-          ref={video}
-          controls
-          preload="metadata"
-          aria-label={title}
-          // The fragment makes the browser start there, also before this script runs.
-          src={`/files/resource/${resourceId}?play${start > 0 ? `#t=${start}` : ""}`}
-          onTimeUpdate={(event) =>
-            report(event.currentTarget.currentTime, event.currentTarget.duration)
-          }
-          onPause={save}
-          onSeeked={(event) => {
-            report(event.currentTarget.currentTime, event.currentTarget.duration);
-            save();
-          }}
-          className={VIDEO_FRAME}
-        />
+        <VideoStage mark={mark} className="max-w-3xl">
+          {embed ? (
+            <VideoFrame
+              ref={frame}
+              // The address is set in the browser, so the load event is never missed.
+              src={isMounted ? trackedUrl(embed, start) : undefined}
+              onLoad={() => isMounted && setIsLoaded(true)}
+              title={title}
+            />
+          ) : (
+            <video
+              ref={video}
+              controls
+              preload="metadata"
+              aria-label={title}
+              // The fragment makes the browser start there, also before this script runs.
+              src={`/files/resource/${resourceId}?play${start > 0 ? `#t=${start}` : ""}`}
+              onTimeUpdate={(event) =>
+                report(event.currentTarget.currentTime, event.currentTarget.duration)
+              }
+              onPause={save}
+              onSeeked={(event) => {
+                report(event.currentTarget.currentTime, event.currentTarget.duration);
+                save();
+              }}
+              className={VIDEO_FRAME}
+              controlsList="nofullscreen nodownload"
+              disablePictureInPicture
+              onContextMenu={(event) => event.preventDefault()}
+            />
+          )}
+        </VideoStage>
       )}
       {start > 0 && (
         <p className="text-xs text-muted-foreground">You stopped at {formatSeconds(start)}.</p>

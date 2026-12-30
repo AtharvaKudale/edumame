@@ -1361,6 +1361,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"hosted_videos": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"duration_seconds": number | null,"host_id": string,"id": string,"institute_id": string,"lesson_id": string | null,"live_class_id": string | null,"recorded_at": string | null,"title": string,"trim_end": number | null,"trim_start": number,"uploaded_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"duration_seconds"?: number | null,"host_id": string,"id"?: string,"institute_id": string,"lesson_id"?: string | null,"live_class_id"?: string | null,"recorded_at"?: string | null,"title": string,"trim_end"?: number | null,"trim_start"?: number,"uploaded_at"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"duration_seconds"?: number | null,"host_id"?: string,"id"?: string,"institute_id"?: string,"lesson_id"?: string | null,"live_class_id"?: string | null,"recorded_at"?: string | null,"title"?: string,"trim_end"?: number | null,"trim_start"?: number,"uploaded_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hosted_videos_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hosted_videos_institute_id_lesson_id_fkey"
+      columns: ["institute_id","lesson_id"]
+isOneToOne: false
+      referencedRelation: "lessons"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "hosted_videos_institute_id_live_class_id_fkey"
+      columns: ["institute_id","live_class_id"]
+isOneToOne: false
+      referencedRelation: "live_classes"
+      referencedColumns: ["institute_id","id"]
+    }
+                  ]
                 },"institute_memberships": {
                   Row: {
                     "created_at": string,"id": string,"institute_id": string,"status": string,"updated_at": string,"user_id": string
@@ -1559,17 +1591,23 @@ isOneToOne: false
                   ]
                 },"learning_resources": {
                   Row: {
-                    "created_at": string,"id": string,"institute_id": string,"kind": string,"lesson_id": string,"mime_type": string | null,"storage_path": string | null,"title": string,"url": string | null
+                    "created_at": string,"hosted_video_id": string | null,"id": string,"institute_id": string,"kind": string,"lesson_id": string,"mime_type": string | null,"storage_path": string | null,"title": string,"url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"institute_id": string,"kind": string,"lesson_id": string,"mime_type"?: string | null,"storage_path"?: string | null,"title": string,"url"?: string | null
+                    "created_at"?: string,"hosted_video_id"?: string | null,"id"?: string,"institute_id": string,"kind": string,"lesson_id": string,"mime_type"?: string | null,"storage_path"?: string | null,"title": string,"url"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"institute_id"?: string,"kind"?: string,"lesson_id"?: string,"mime_type"?: string | null,"storage_path"?: string | null,"title"?: string,"url"?: string | null
+                    "created_at"?: string,"hosted_video_id"?: string | null,"id"?: string,"institute_id"?: string,"kind"?: string,"lesson_id"?: string,"mime_type"?: string | null,"storage_path"?: string | null,"title"?: string,"url"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "learning_resources_institute_id_hosted_video_id_fkey"
+      columns: ["institute_id","hosted_video_id"]
+isOneToOne: false
+      referencedRelation: "hosted_videos"
+      referencedColumns: ["institute_id","id"]
+    },{
       foreignKeyName: "learning_resources_institute_id_lesson_id_fkey"
       columns: ["institute_id","lesson_id"]
 isOneToOne: false
@@ -1873,14 +1911,14 @@ isOneToOne: false
                   ]
                 },"live_classes": {
                   Row: {
-                    "batch_id": string,"created_at": string,"created_by": string | null,"ends_at": string,"id": string,"institute_id": string,"recording_url": string | null,"starts_at": string,"status": string,"subject_id": string,"title": string,"updated_at": string
+                    "batch_id": string,"created_at": string,"created_by": string | null,"ends_at": string,"id": string,"institute_id": string,"module_id": string | null,"recording_url": string | null,"starts_at": string,"status": string,"subject_id": string,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "batch_id": string,"created_at"?: string,"created_by"?: string | null,"ends_at": string,"id"?: string,"institute_id": string,"recording_url"?: string | null,"starts_at": string,"status"?: string,"subject_id": string,"title": string,"updated_at"?: string
+                    "batch_id": string,"created_at"?: string,"created_by"?: string | null,"ends_at": string,"id"?: string,"institute_id": string,"module_id"?: string | null,"recording_url"?: string | null,"starts_at": string,"status"?: string,"subject_id": string,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "batch_id"?: string,"created_at"?: string,"created_by"?: string | null,"ends_at"?: string,"id"?: string,"institute_id"?: string,"recording_url"?: string | null,"starts_at"?: string,"status"?: string,"subject_id"?: string,"title"?: string,"updated_at"?: string
+                    "batch_id"?: string,"created_at"?: string,"created_by"?: string | null,"ends_at"?: string,"id"?: string,"institute_id"?: string,"module_id"?: string | null,"recording_url"?: string | null,"starts_at"?: string,"status"?: string,"subject_id"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1894,6 +1932,12 @@ isOneToOne: false
       columns: ["institute_id","batch_id"]
 isOneToOne: false
       referencedRelation: "batches"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "live_classes_institute_id_module_id_fkey"
+      columns: ["institute_id","module_id"]
+isOneToOne: false
+      referencedRelation: "learning_modules"
       referencedColumns: ["institute_id","id"]
     },{
       foreignKeyName: "live_classes_institute_id_subject_id_fkey"
@@ -2962,6 +3006,9 @@ isOneToOne: false
               "completed": number,"enrollment_id": string,"lessons": number,"student_name": string,"subject_id": string,"subject_name": string
             }[]
                            },
+"can_host_video":
+{ Args: { "p_lesson_id": string,"p_live_class_id": string }; Returns: boolean
+                           },
 "cancel_exam":
 { Args: { "p_exam_id": string }; Returns: undefined
                            },
@@ -3046,6 +3093,9 @@ isOneToOne: false
 { Args: { "p_except"?: string,"p_institute_id": string,"p_phone": string }; Returns: {
               "id": string,"prospect_name": string,"status": string
             }[]
+                           },
+"finish_hosted_video":
+{ Args: { "p_duration": number,"p_id": string,"p_recorded_at": string,"p_trim_end": number,"p_trim_start": number }; Returns: undefined
                            },
 "finish_live_class":
 { Args: { "p_id": string }; Returns: undefined
@@ -3231,6 +3281,9 @@ isOneToOne: false
 "record_payslip_payment":
 { Args: { "p_method": string,"p_paid_on": string,"p_payslip_id": string,"p_reference"?: string }; Returns: undefined
                            },
+"remove_hosted_video":
+{ Args: { "p_id": string }; Returns: string
+                           },
 "reopen_bank_line":
 { Args: { "p_line_id": string }; Returns: undefined
                            },
@@ -3391,6 +3444,9 @@ isOneToOne: false
 "set_mentor":
 { Args: { "p_staff_id"?: string,"p_student_id": string }; Returns: undefined
                            },
+"set_recording_module":
+{ Args: { "p_id": string,"p_module_id": string }; Returns: undefined
+                           },
 "set_topic_solved":
 { Args: { "p_is_solved": boolean,"p_topic_id": string }; Returns: undefined
                            },
@@ -3407,6 +3463,9 @@ isOneToOne: false
                            },
 "start_exam_attempt":
 { Args: { "p_exam_id": string }; Returns: string
+                           },
+"start_hosted_video":
+{ Args: { "p_host_id": string,"p_lesson_id": string,"p_live_class_id": string,"p_title": string }; Returns: string
                            },
 "start_topic":
 { Args: { "p_batch_id": string,"p_body": string,"p_kind": string,"p_storage_path"?: string,"p_subject_id": string,"p_title": string }; Returns: string
@@ -3426,6 +3485,9 @@ isOneToOne: false
 { Args: { "p_line_id": string,"p_search"?: string }; Returns: {
               "amount": number,"invoice_no": string,"method": string,"paid_on": string,"payment_id": string,"reference_no": string,"student_name": string
             }[]
+                           },
+"trim_hosted_video":
+{ Args: { "p_id": string,"p_trim_end": number,"p_trim_start": number }; Returns: undefined
                            },
 "update_ticket":
 { Args: { "p_assigned_to": string,"p_priority": string,"p_status": string,"p_ticket_id": string }; Returns: undefined

@@ -63,6 +63,16 @@ The files are in `infra/video-server`. Without the three settings, the live clas
 For a first try, a free LiveKit Cloud project gives the same three values. In December 2026 it included 5,000 participant
 minutes a month and 100 people at once: about two classes of one hour with 40 students.
 
+## Video host for recordings and lesson videos
+
+Without these settings, recordings download as a file and lessons take videos up to 50 MB.
+
+1. Create a video library in Bunny Stream. Keep only the sizes 360p, 480p and 720p, and do not keep the original files.
+2. Open the pull zone of the library and turn on token authentication.
+3. In Vercel, set `BUNNY_LIBRARY_ID`, `BUNNY_API_KEY`, `BUNNY_CDN_HOST` (ends in `.b-cdn.net`) and `BUNNY_TOKEN_KEY` (from the
+   security settings of the pull zone), and publish again.
+4. Upload one short video into a lesson and play it as a student.
+
 ## Backup and recovery
 
 - Supabase makes daily backups on paid plans only. On the free plan, run `supabase db dump` on a schedule and keep the

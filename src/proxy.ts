@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { isPublicRoute, LOGIN_ROUTE } from "@/lib/auth/routes";
 import { buildContentSecurityPolicy } from "@/lib/security/csp";
+import { videoHostOrigins } from "@/lib/video-host";
 import { updateSession } from "@/lib/supabase/proxy";
 
 /**
@@ -15,6 +16,7 @@ export async function proxy(request: NextRequest) {
     isDevelopment: process.env.NODE_ENV === "development",
     supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || undefined,
     videoUrl: process.env.LIVEKIT_URL || undefined,
+    videoHost: videoHostOrigins(process.env),
   });
 
   const requestHeaders = new Headers(request.headers);

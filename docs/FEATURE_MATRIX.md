@@ -106,7 +106,8 @@ and waits for release. A feature becomes Verified when the owner has accepted it
 
 Notes:
 
-- Feature 30 plays uploaded, YouTube and Vimeo videos inside the lesson. Other hosts open through a link.
+- Feature 30 plays uploaded, YouTube and Vimeo videos inside the lesson, and videos from Bunny Stream in several sizes. Other
+  hosts open through a link.
 - Feature 55: a backup was restored on the local stack. The hosted project has not been rehearsed yet.
 
 Feature 48 is deferred for the mobile apps only. Responsive web access is tested with every page.

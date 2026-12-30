@@ -102,7 +102,7 @@ export function PollPanel({
                   <li key={number}>
                     <Button
                       variant={poll.my_choice === number ? "default" : "outline"}
-                      className="h-auto w-full justify-between gap-3 text-left whitespace-normal"
+                      className="h-auto min-h-10 w-full justify-between gap-3 py-2 text-left whitespace-normal disabled:opacity-100"
                       aria-pressed={poll.my_choice === number}
                       disabled={!canVote || isVoting}
                       onClick={() =>

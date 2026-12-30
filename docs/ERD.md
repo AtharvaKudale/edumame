@@ -99,6 +99,10 @@ erDiagram
   lessons ||--o{ lesson_questions : practises
   lesson_questions ||--|| lesson_question_keys : "is answered by"
   lessons ||--o{ lesson_quiz_results : scores
+  live_classes |o--o{ hosted_videos : records
+  lessons |o--o{ hosted_videos : holds
+  hosted_videos |o--o{ learning_resources : plays
+  learning_modules |o--o{ live_classes : receives
   live_classes ||--o{ live_class_joins : admits
   live_class_joins ||--o{ live_class_stays : logs
   live_classes ||--o{ live_class_messages : keeps

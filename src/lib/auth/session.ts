@@ -58,6 +58,12 @@ export const requireSession = cache(async () => {
 
 export type Session = Awaited<ReturnType<typeof requireSession>>;
 
+/** What moves over a video while a student or parent watches. Staff see the plain picture. */
+export const viewerMark = ({ roles, name, email, userId }: Session) =>
+  roles.every((role) => role === "student" || role === "parent")
+    ? `${name}, ${email ?? userId.slice(0, 8)}`
+    : undefined;
+
 /** For pages: a user without the permission sees "not found". */
 export async function requirePermission(...anyOf: Permission[]): Promise<Session> {
   const session = await requireSession();
