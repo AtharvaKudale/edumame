@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.0 (unreleased)
+## 0.8.0, 31 December 2026
 
 - Practice questions in lessons. The teacher writes them with one or more right options and an explanation. The student sees
   the right answers after each try, as often as they like. They never count as marks.
