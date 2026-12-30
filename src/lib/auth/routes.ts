@@ -1,8 +1,11 @@
 /** Routes that work without a session. Every other route needs one. */
 const PUBLIC_ROUTES = ["/", "/login", "/forgot-password", "/auth/confirm"] as const;
 
-/** Guards itself with isLayoutPreviewEnabled and holds no data. */
-const PUBLIC_PREFIXES = ["/preview"] as const;
+/**
+ * The preview guards itself with isLayoutPreviewEnabled and holds no data. The addresses of the app
+ * check the access token in each request, because the app has no cookies.
+ */
+const PUBLIC_PREFIXES = ["/preview", "/api/live-classes", "/api/videos"] as const;
 
 export const LOGIN_ROUTE = "/login";
 

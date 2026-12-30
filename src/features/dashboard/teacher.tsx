@@ -21,7 +21,9 @@ export async function TeacherOverview({ session }: { session: Session }) {
       .then(unwrap),
     supabase
       .from("assignment_submissions")
-      .select("id, assignment_id, enrollment_id, attempt_no, assignment_evaluations(submission_id)")
+      .select(
+        "id, assignment_id, enrollment_id, attempt_no, assignment_evaluations(submission_id), assignment_returns(submission_id)",
+      )
       .order("attempt_no", { ascending: false })
       .limit(1000)
       .then(unwrap),
@@ -36,7 +38,8 @@ export async function TeacherOverview({ session }: { session: Session }) {
     const key = `${row.assignment_id}|${row.enrollment_id}`;
     if (seen.has(key)) return false;
     seen.add(key);
-    return row.assignment_evaluations.length === 0;
+    // Returned work waits for the student.
+    return row.assignment_evaluations.length === 0 && row.assignment_returns.length === 0;
   }).length;
 
   return (

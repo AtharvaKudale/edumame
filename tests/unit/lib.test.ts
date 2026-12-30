@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { attendancePercentage } from "@/features/attendance/totals";
-import { formatOptions, parseOptions } from "@/features/exams/parse-options";
+import { formatOptions, parseOptions } from "@/lib/option-lines";
 import { examState, formatScore } from "@/features/exams/values";
 import { readReportFilters } from "@/features/reports/filters";
 import { isoToZoned, sumAmounts, zonedToIso } from "@/lib/format";

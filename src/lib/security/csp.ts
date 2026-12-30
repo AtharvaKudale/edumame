@@ -3,6 +3,8 @@ type CspOptions = {
   isDevelopment: boolean;
   supabaseUrl?: string;
   videoUrl?: string;
+  /** Where hosted videos are uploaded to, and where they play from. */
+  videoHost?: readonly string[];
 };
 
 export function buildContentSecurityPolicy({
@@ -10,6 +12,7 @@ export function buildContentSecurityPolicy({
   isDevelopment,
   supabaseUrl,
   videoUrl,
+  videoHost = [],
 }: CspOptions) {
   const supabase = supabaseUrl ? new URL(supabaseUrl) : undefined;
   const supabaseHttp = supabase ? [supabase.origin] : [];
@@ -31,13 +34,14 @@ export function buildContentSecurityPolicy({
     // nonce cannot cover.
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "blob:", "data:", ...supabaseHttp],
-    "media-src": ["'self'", "blob:", ...supabaseHttp],
+    "media-src": ["'self'", "blob:", ...supabaseHttp, ...videoHost],
     "font-src": ["'self'"],
     "connect-src": [
       "'self'",
       ...supabaseHttp,
       ...supabaseSocket,
       ...videoServer,
+      ...videoHost,
       ...(isDevelopment ? ["ws:"] : []),
     ],
     // Recorded lessons play from these two hosts only. See src/features/learning/video.ts.

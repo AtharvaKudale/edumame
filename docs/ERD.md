@@ -96,6 +96,21 @@ erDiagram
   lessons ||--o{ learning_resources : has
   assignments ||--o{ assignment_attachments : has
   lessons ||--o{ learning_progress : tracks
+  lessons ||--o{ lesson_questions : practises
+  lesson_questions ||--|| lesson_question_keys : "is answered by"
+  lessons ||--o{ lesson_quiz_results : scores
+  live_classes |o--o{ hosted_videos : records
+  lessons |o--o{ hosted_videos : holds
+  hosted_videos |o--o{ learning_resources : plays
+  learning_modules |o--o{ live_classes : receives
+  live_classes ||--o{ live_class_joins : admits
+  live_class_joins ||--o{ live_class_stays : logs
+  live_classes ||--o{ live_class_messages : keeps
+  live_classes ||--o{ live_class_polls : asks
+  live_class_polls ||--o{ live_class_votes : counts
+  live_classes ||--o{ live_class_questions : collects
+  live_class_questions ||--o{ live_class_question_votes : ranks
+  assignment_submissions ||--o| assignment_returns : "comes back with"
   enrollments ||--o{ learning_progress : makes
   batches ||--o{ assignments : receives
   assignments ||--o{ assignment_submissions : collects

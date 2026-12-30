@@ -115,6 +115,22 @@ export const submitAssignment = defineAction(
   },
 );
 
+export const returnSubmission = defineAction(
+  {
+    permission: "submissions.evaluate",
+    schema: z.object({ submission_id: id, comment: text(5000) }),
+  },
+  async ({ input, supabase }) => {
+    unwrap(
+      await supabase.rpc("return_submission", {
+        p_submission_id: input.submission_id,
+        p_comment: input.comment,
+      }),
+    );
+    return "Work returned to the student";
+  },
+);
+
 export const evaluateSubmission = defineAction(
   {
     permission: "submissions.evaluate",

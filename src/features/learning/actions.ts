@@ -6,7 +6,9 @@ import { z } from "zod";
 
 import { defineAction } from "@/lib/actions/define-action";
 import { ActionError, unwrap, unwrapChanged } from "@/lib/errors";
-import { checkbox, id, integer, optionalText, text } from "@/lib/validations/fields";
+import { zonedToIso } from "@/lib/format";
+import { parseOptions } from "@/lib/option-lines";
+import { checkbox, id, integer, localDateTime, optionalText, text } from "@/lib/validations/fields";
 
 const position = integer(1, 1000);
 
@@ -84,9 +86,14 @@ export const saveLesson = defineAction(
       body: optionalText(50_000),
       position,
       status: z.enum(["draft", "published", "archived"]),
+      available_from: localDateTime.optional(),
     }),
   },
-  async ({ input: { id, module_id, ...values }, session, supabase }) => {
+  async ({ input: { id, module_id, available_from, ...rest }, session, supabase }) => {
+    const values = {
+      ...rest,
+      available_from: available_from ? zonedToIso(available_from, session.timeZone) : null,
+    };
     if (id) {
       unwrapChanged(await supabase.from("lessons").update(values).eq("id", id).select("id"));
     } else {
@@ -157,6 +164,43 @@ export const removeResource = defineAction(
       await supabase.from("learning_resources").delete().eq("id", input.id).select("id"),
     );
     return "Resource removed";
+  },
+);
+
+export const saveLessonQuestion = defineAction(
+  {
+    permission: "content.manage",
+    schema: z.object({
+      id: id.optional(),
+      lesson_id: id,
+      position,
+      prompt: text(2000),
+      options: text(4000),
+      explanation: optionalText(2000),
+    }),
+  },
+  async ({ input, supabase }) => {
+    const options = parseOptions(input.options);
+    unwrap(
+      await supabase.rpc("save_lesson_question", {
+        p_id: (input.id ?? null)!,
+        p_lesson_id: input.lesson_id,
+        p_position: input.position,
+        p_prompt: input.prompt,
+        p_options: options.map(({ body }) => body),
+        p_correct: options.flatMap(({ is_correct }, index) => (is_correct ? [index + 1] : [])),
+        p_explanation: input.explanation!,
+      }),
+    );
+    return "Question saved";
+  },
+);
+
+export const removeLessonQuestion = defineAction(
+  { permission: "content.manage", schema: z.object({ id }) },
+  async ({ input, supabase }) => {
+    unwrapChanged(await supabase.from("lesson_questions").delete().eq("id", input.id).select("id"));
+    return "Question removed";
   },
 );
 

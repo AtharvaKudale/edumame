@@ -11,11 +11,13 @@ import { DetailList, Section } from "@/components/shared/details";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   addAttachment,
   evaluateSubmission,
   removeAttachment,
+  returnSubmission,
   saveAssignment,
   submitAssignment,
 } from "@/features/assignments/actions";
@@ -204,7 +206,7 @@ async function ChildrenWork({ assignment }: { assignment: Assignment }) {
 const isPenReadable = (name: string | null) => /\.(pdf|png|jpe?g|webp)$/i.test(name ?? "");
 
 const SUBMISSION_COLUMNS =
-  "id, enrollment_id, attempt_no, body, file_name, storage_path, submitted_at, is_late, assignment_evaluations(marks, feedback, published_at)";
+  "id, enrollment_id, attempt_no, body, file_name, storage_path, submitted_at, is_late, assignment_evaluations(marks, feedback, published_at), assignment_returns(comment)";
 
 async function OwnWork({ assignment, session }: PartProps) {
   const supabase = await createClient();
@@ -223,8 +225,13 @@ async function OwnWork({ assignment, session }: PartProps) {
       .eq("students.user_id", session.userId)
       .maybeSingle(),
   ]);
-  const isOpen = assignment.allow_late || Date.parse(assignment.due_at) > new Date().getTime();
   const evaluation = versions.flatMap((row) => row.assignment_evaluations)[0];
+  // Returned work may come back after the due date.
+  const returned = evaluation ? undefined : versions[0]?.assignment_returns[0];
+  const isOpen =
+    returned !== undefined ||
+    assignment.allow_late ||
+    Date.parse(assignment.due_at) > new Date().getTime();
 
   return (
     <>
@@ -232,6 +239,12 @@ async function OwnWork({ assignment, session }: PartProps) {
         <Section title={`Marks: ${evaluation.marks} of ${assignment.max_marks}`}>
           <p className="text-sm whitespace-pre-wrap">{evaluation.feedback ?? "No feedback"}</p>
         </Section>
+      )}
+      {returned && (
+        <Alert>
+          <AlertTitle>Your teacher asks you to correct this work</AlertTitle>
+          <AlertDescription className="whitespace-pre-wrap">{returned.comment}</AlertDescription>
+        </Alert>
       )}
       {versions.length > 0 && (
         <Section title="Handed in">
@@ -344,6 +357,7 @@ async function Submissions({ assignment, session }: PartProps) {
                 <span className="flex items-center gap-2">
                   {formatDateTime(work.submitted_at, session.timeZone)}
                   {work.is_late && <StatusBadge status="late" />}
+                  {work.assignment_returns.length > 0 && <StatusBadge status="returned" />}
                 </span>
               ) : (
                 "–"
@@ -383,36 +397,58 @@ async function Submissions({ assignment, session }: PartProps) {
             cell: ({ work, name, evaluation }) =>
               canEvaluate &&
               work && (
-                <FormDialog
-                  trigger={evaluation ? "Change marks" : "Mark"}
-                  size="sm"
-                  variant="outline"
-                  title={`Mark the work of ${name}`}
-                  description={work.body ?? undefined}
-                  action={evaluateSubmission}
-                  fields={[
-                    { type: "hidden", name: "submission_id", value: work.id },
-                    {
-                      type: "amount",
-                      name: "marks",
-                      label: `Marks, up to ${assignment.max_marks}`,
-                      required: true,
-                      defaultValue: evaluation?.marks,
-                    },
-                    {
-                      type: "textarea",
-                      name: "feedback",
-                      label: "Feedback",
-                      defaultValue: evaluation?.feedback,
-                    },
-                    {
-                      type: "checkbox",
-                      name: "is_published",
-                      label: "Show marks and feedback to the student",
-                      defaultChecked: true,
-                    },
-                  ]}
-                />
+                <div className="flex flex-wrap justify-end gap-2">
+                  {!evaluation && work.assignment_returns.length === 0 && (
+                    <FormDialog
+                      trigger="Return"
+                      size="sm"
+                      variant="outline"
+                      title={`Return the work of ${name}`}
+                      description="The student corrects it and hands in a new version, even after the due date."
+                      action={returnSubmission}
+                      submitLabel="Return work"
+                      fields={[
+                        { type: "hidden", name: "submission_id", value: work.id },
+                        {
+                          type: "textarea",
+                          name: "comment",
+                          label: "What to correct",
+                          required: true,
+                        },
+                      ]}
+                    />
+                  )}
+                  <FormDialog
+                    trigger={evaluation ? "Change marks" : "Mark"}
+                    size="sm"
+                    variant="outline"
+                    title={`Mark the work of ${name}`}
+                    description={work.body ?? undefined}
+                    action={evaluateSubmission}
+                    fields={[
+                      { type: "hidden", name: "submission_id", value: work.id },
+                      {
+                        type: "amount",
+                        name: "marks",
+                        label: `Marks, up to ${assignment.max_marks}`,
+                        required: true,
+                        defaultValue: evaluation?.marks,
+                      },
+                      {
+                        type: "textarea",
+                        name: "feedback",
+                        label: "Feedback",
+                        defaultValue: evaluation?.feedback,
+                      },
+                      {
+                        type: "checkbox",
+                        name: "is_published",
+                        label: "Show marks and feedback to the student",
+                        defaultChecked: true,
+                      },
+                    ]}
+                  />
+                </div>
               ),
           },
         ]}

@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { Classroom } from "@/features/live-classes/classroom";
-import { requirePermission } from "@/lib/auth/session";
+import { getVideoHost } from "@/features/videos/host";
+import { requirePermission, viewerMark } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { isUuid } from "@/lib/list-params";
 import { can } from "@/lib/permissions";
@@ -25,7 +26,13 @@ export default async function ClassroomPage({ params }: PageProps<"/live-classes
   return (
     <>
       <PageHeader title={row.title} />
-      <Classroom id={id} title={row.title} isHost={isHost} />
+      <Classroom
+        id={id}
+        title={row.title}
+        isHost={isHost}
+        hasVideoHost={Boolean(getVideoHost())}
+        mark={isHost ? undefined : viewerMark(session)}
+      />
     </>
   );
 }

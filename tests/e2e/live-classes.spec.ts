@@ -1,5 +1,3 @@
-import { readFile } from "node:fs/promises";
-
 import { type Browser, expect, type Page, test } from "@playwright/test";
 
 import { confirm, signedIn, submitDialog, unique } from "./helpers";
@@ -66,6 +64,7 @@ test("only the batch enters a class, and only while it is open", async ({ browse
 
   // Two hours early, the student sees the class but does not get in.
   const student = await open(browser, "student1");
+  await student.goto("/live-classes");
   await expect(student.getByRole("link", { name: topic })).toBeVisible();
   expect((await student.request.post(`${path}/token`)).status()).toBe(403);
   await student.goto(`${path}/room`);
@@ -86,6 +85,32 @@ test("only the batch enters a class, and only while it is open", async ({ browse
   });
   expect(claims.video.roomAdmin).toBeUndefined();
 
+  // The app sends an access token. Cookies alone do not count there.
+  const api = `/api${path}`;
+  const ask = (data: object, bearer?: string) =>
+    student.request.post(api, {
+      data,
+      headers: bearer ? { Authorization: `Bearer ${bearer}` } : {},
+    });
+  expect((await ask({ what: "enter" })).status()).toBe(401);
+  expect((await ask({ what: "enter" }, "wrong")).status()).toBe(401);
+  const accessOf = async (page: Page) => {
+    const parts = (await page.context().cookies())
+      .filter(({ name }) => /auth-token(\.\d+)?$/.test(name))
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map(({ value }) => value)
+      .join("");
+    return JSON.parse(Buffer.from(parts.replace(/^base64-/, ""), "base64url").toString())
+      .access_token as string;
+  };
+  const access = await accessOf(student);
+  const entered = await ask({ what: "enter" }, access);
+  expect(entered.status()).toBe(200);
+  expect((await entered.json()).isHost).toBe(false);
+  expect((await ask({ what: "end" }, access)).status()).toBe(403);
+  const { sub } = claims;
+  expect((await ask({ what: "speak", student: sub }, access)).status()).toBe(403);
+
   await teacher.reload();
   await expect(teacher.getByRole("heading", { name: "Joined: 1" })).toBeVisible();
   await submitDialog(teacher, "Add recording", { Address: "https://youtu.be/dQw4w9WgXcQ" });
@@ -101,11 +126,163 @@ test("only the batch enters a class, and only while it is open", async ({ browse
   }
 });
 
+test("polls, a quiz, questions and the log of a class", async ({ browser, isMobile }) => {
+  test.skip(isMobile, "One viewport is enough for the workflow");
+  test.setTimeout(120_000);
+  const teacher = await open(browser, "teacher");
+  const path = await schedule(teacher, unique("Toolkit"), 1);
+  await teacher.goto(`${path}/room`);
+  await teacher.getByRole("button", { name: "Enter classroom" }).click();
+  const student = await open(browser, "student1");
+  await student.goto(`${path}/room`);
+  await student.getByRole("button", { name: "Enter classroom" }).click();
+  await expect(student.getByRole("button", { name: "Raise hand" })).toBeVisible();
+
+  const start = async (question: string, options: string) => {
+    const form = teacher.locator("details", { hasText: "New poll or quiz" });
+    if ((await form.getAttribute("open")) === null) await form.locator("summary").click();
+    await form.getByLabel("Question").fill(question);
+    await form.getByLabel("Options").fill(options);
+    await form.getByRole("button", { name: "Start" }).click();
+  };
+  await start("Is this clear?", "Yes\nNo");
+  await student.getByRole("button", { name: "Yes" }).click();
+  await expect(
+    student.getByRole("button", { name: /Yes \(your answer\).*1 \(100%\)/ }),
+  ).toBeVisible();
+  await expect(teacher.getByText("1 answered")).toBeVisible();
+
+  await start("Two plus two?", "3\n*4");
+  await student.getByRole("button", { name: "4", exact: true }).click();
+  await expect(student.getByText(/The right answer shows when the time is up/)).toBeVisible();
+  await expect(student.getByText("(correct)")).toHaveCount(0);
+  await teacher.getByRole("button", { name: "Close now" }).click();
+  await expect(student.getByText(/You earned \d+ points/)).toBeVisible();
+  await expect(teacher.getByRole("list", { name: "Leaderboard" })).toContainText("1. Aarav Demo");
+
+  await student.getByRole("textbox", { name: "Your question" }).fill("Why is it four?");
+  await student.getByRole("button", { name: "Ask", exact: true }).click();
+  const questions = teacher.getByRole("list", { name: "Questions" });
+  await expect(questions).toContainText("Why is it four?");
+  await questions.getByRole("button", { name: "Answered", exact: true }).click();
+  await expect(student.getByText("You, answered")).toBeVisible();
+
+  // Someone who comes back still sees the chat.
+  await student.getByRole("textbox", { name: "Message" }).fill("Thank you");
+  await student.getByRole("button", { name: "Send" }).click();
+  await expect(teacher.getByText("Aarav Demo: Thank you")).toBeVisible();
+  await student.reload();
+  await student.getByRole("button", { name: "Enter classroom" }).click();
+  await expect(student.getByText("You: Thank you")).toBeVisible();
+
+  const second = await open(browser, "teacher");
+  await second.goto(path);
+  await expect(second.getByRole("heading", { name: "Joined: 1" })).toBeVisible();
+  await expect(second.getByRole("row", { name: /Aarav Demo/ })).toBeVisible();
+  const log = await second.request.get(`${path}/log`);
+  expect(await log.text()).toContain("Aarav Demo");
+  expect(await (await student.request.get(`${path}/log`)).text()).not.toContain("Minutes in front");
+});
+
+test("the class sees the whiteboard, a PDF and the lines of a student", async ({
+  browser,
+  isMobile,
+}) => {
+  test.skip(isMobile, "One viewport is enough for the workflow");
+  test.setTimeout(120_000);
+  const teacher = await open(browser, "teacher");
+  const path = await schedule(teacher, unique("Board"), 1);
+  await teacher.goto(`${path}/room`);
+  await teacher.getByRole("button", { name: "Enter classroom" }).click();
+  await teacher.getByRole("button", { name: "Whiteboard" }).click();
+  const student = await open(browser, "student1");
+  await student.goto(`${path}/room`);
+  await student.getByRole("button", { name: "Enter classroom" }).click();
+  await plays(student, "Whiteboard of Tara Teacher");
+
+  /** The part of the picture that has a color, seen by the student. */
+  const share = (kind: "red" | "violet" | "dark") =>
+    student.getByLabel("Whiteboard of Tara Teacher").evaluate((node, wanted) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 480;
+      canvas.height = 270;
+      const context = canvas.getContext("2d")!;
+      context.drawImage(node as HTMLVideoElement, 0, 0, 480, 270);
+      const { data } = context.getImageData(0, 0, 480, 270);
+      let count = 0;
+      for (let at = 0; at < data.length; at += 4) {
+        const [r, g, b] = [data[at]!, data[at + 1]!, data[at + 2]!];
+        const is = {
+          red: r > g + 60 && r > b + 60,
+          violet: b > g + 50 && r > g + 15,
+          dark: r + g + b < 300,
+        };
+        if (is[wanted]) count++;
+      }
+      return count;
+    }, kind);
+  const drag = async (page: Page, target: ReturnType<Page["getByRole"]>, y: number) => {
+    const box = (await target.boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * y, { steps: 12 });
+    await page.mouse.up();
+  };
+
+  // The name of the student moves over the picture, also in full screen. The teacher sees none.
+  const mark = student.locator("[data-watermark]");
+  await expect(mark).toContainText("Aarav Demo, ");
+  await expect(teacher.locator("[data-watermark]")).toHaveCount(0);
+  await student.getByRole("button", { name: "Full screen" }).click();
+  await expect
+    .poll(() => mark.evaluate((node) => document.fullscreenElement?.contains(node)))
+    .toBe(true);
+  const before = await mark.getAttribute("style");
+  await expect.poll(() => mark.getAttribute("style"), { timeout: 10_000 }).not.toBe(before);
+  await student.evaluate(() => document.exitFullscreen());
+
+  const board = teacher.getByRole("img", { name: /^Whiteboard, page/ });
+  await teacher.getByRole("button", { name: "Red" }).click();
+  await drag(teacher, board, 0.3);
+  await expect.poll(() => share("red"), { timeout: 15_000 }).toBeGreaterThan(100);
+  await teacher.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(() => share("red"), { timeout: 15_000 }).toBe(0);
+
+  // A student draws only while the teacher lets them speak.
+  await expect(student.getByRole("img", { name: "Draw on the whiteboard" })).toHaveCount(0);
+  await teacher.getByRole("button", { name: "Let speak" }).click();
+  await drag(student, student.getByRole("img", { name: "Draw on the whiteboard" }), 0.6);
+  await student.waitForTimeout(1500);
+  await expect.poll(() => share("violet"), { timeout: 15_000 }).toBeGreaterThan(100);
+
+  const pdf = await browser.newPage();
+  await pdf.setContent("<h1 style='font-size:90px'>Chapter one</h1>");
+  const buffer = await pdf.pdf({ landscape: true });
+  await pdf.close();
+  const [chooser] = await Promise.all([
+    teacher.waitForEvent("filechooser"),
+    teacher.getByText("Open PDF or picture").click(),
+  ]);
+  await chooser.setFiles({ name: "chapter.pdf", mimeType: "application/pdf", buffer });
+  await expect(teacher.getByText("2 of 2")).toBeVisible();
+  await expect.poll(() => share("dark"), { timeout: 15_000 }).toBeGreaterThan(100);
+  await teacher.getByRole("button", { name: "Previous page" }).click();
+  await expect.poll(() => share("dark"), { timeout: 15_000 }).toBe(0);
+
+  await teacher.getByRole("button", { name: "Share screen" }).click();
+  await plays(student, "Screen of Tara Teacher");
+  await expect(board).toBeHidden();
+  await teacher.getByRole("button", { name: "Whiteboard" }).click();
+  await plays(student, "Whiteboard of Tara Teacher");
+  await expect(teacher.getByText("1 of 2")).toBeVisible();
+});
+
 test("a teacher teaches inside EduMame and a student takes part", async ({ browser, isMobile }) => {
   test.skip(isMobile, "One viewport is enough for the workflow");
   test.setTimeout(120_000);
   const teacher = await open(browser, "teacher");
-  const path = await schedule(teacher, unique("Live"), 1);
+  const topic = unique("Live");
+  const path = await schedule(teacher, topic, 1);
   await teacher.getByRole("link", { name: "Start class" }).click();
   await teacher.getByRole("button", { name: "Enter classroom" }).click();
   await plays(teacher, "Tara Teacher");
@@ -132,7 +309,10 @@ test("a teacher teaches inside EduMame and a student takes part", async ({ brows
 
   await student.getByRole("button", { name: "Raise hand" }).click();
   await expect(teacher.getByLabel("Hand is up")).toBeVisible();
-  await teacher.getByRole("button", { name: "Let speak" }).click();
+  await teacher
+    .getByRole("list", { name: "Hands up" })
+    .getByRole("button", { name: "Let speak" })
+    .click();
   await expect(teacher.getByLabel("Hand is up")).toBeHidden();
   await student.getByRole("button", { name: "Camera" }).click();
   await student.getByRole("button", { name: "Microphone" }).click();
@@ -147,10 +327,15 @@ test("a teacher teaches inside EduMame and a student takes part", async ({ brows
   await teacher.getByRole("button", { name: "Record", exact: true }).click();
   await expect(student.getByText("This class is being recorded.")).toBeVisible();
   await teacher.waitForTimeout(6000);
-  const download = teacher.waitForEvent("download");
+  const upload = teacher.waitForRequest(
+    (request) => request.method() === "POST" && request.url().endsWith("/tusupload"),
+  );
   await teacher.getByRole("button", { name: "Stop recording" }).click();
-  const file = await (await download).path();
-  const bytes = (await readFile(file)).toString("base64");
+  const videoId = (await upload).headers()["videoid"];
+  await expect(teacher.getByText(`${topic} is uploaded`)).toBeVisible();
+  const bytes = (
+    await (await teacher.request.get(`http://localhost:3199/uploaded/${videoId}`)).body()
+  ).toString("base64");
   // The file plays and holds a picture that is not one flat color.
   const video = await teacher.evaluate(async (data) => {
     const element = document.createElement("video");
@@ -188,4 +373,11 @@ test("a teacher teaches inside EduMame and a student takes part", async ({ brows
   await expect(student.getByText("The class is over.")).toBeVisible();
   await expect(teacher.getByText("The class is over.")).toBeVisible();
   expect((await student.request.post(`${path}/token`)).status()).toBe(403);
+
+  // The recording is on the page of the class, with what was written.
+  await student.goto(path);
+  await expect(student.getByLabel(`Recording of ${topic}`)).toBeVisible();
+  await expect(
+    student.getByRole("region", { name: "Chat of the class" }).getByText("Good morning"),
+  ).toBeVisible();
 });

@@ -151,7 +151,7 @@ between the two by changing three settings. Vercel and Supabase cannot carry the
 - A student only watches, listens and writes until the teacher allows more.
 - The teacher's browser records the class into a file, because a recording service on the server needs about 4 more
   processors and paid storage. If that browser closes, the unsaved recording is lost.
-- The chat is not stored.
+- The chat was not stored at first. Since 0.8.0 it is, see D28.
 
 ### D23. Percentile, weak topics and leaderboard points
 
@@ -169,3 +169,53 @@ reports, and creating content and exams stay on the website, which also works in
 The app lives in `mobile`, with Riverpod, GoRouter, Material 3 and the Supabase SDK, as the specification says. It holds no
 business rules: the database functions and policies that guard the website guard the app. Push notifications need a Firebase
 project of the owner, so the first version shows notifications inside the app only.
+
+### D26. Practice is not an exam
+
+Practice questions sit in the lesson, show the answers after a try and never touch marks, ranks or the leaderboard. Teachers see
+the best result and the number of tries. Where a student stopped in a video stays private.
+
+### D27. Returned work
+
+A teacher returns work before it is marked. Only this student may then hand in after the due date. Marks stay final.
+
+### D28. What is kept from a live class
+
+The database holds polls, votes, questions, hands and the chat. The video server only tells the others that something changed.
+Students are told this before they enter.
+
+- The log measures two things: when the student was in the class, and whether the page was in front. No camera analysis.
+- It counts a student as present after half of the class, and as late after 10 minutes. This only fills in the sheet. The
+  teacher checks and submits it, as in D19.
+- A right quiz answer earns 500 points and up to 500 more for speed. They count in this class only, never as marks.
+- The right answer and the points of a quiz are not sent to students before it closes.
+
+### D29. Videos at a video host
+
+Recordings and long videos go to Bunny Stream, which makes the smaller sizes. The owner chose it on 30 December 2026.
+
+- The browser uploads the file straight to the host with a pass for this one video. The key of the library stays on the
+  web server.
+- The database decides who may watch. The web server then signs a link for one video that works for three hours. Someone who
+  copies it can use it until then.
+- Trimming only tells the player where to start and stop. The file stays complete, so a wrong trim can be undone, and a
+  student with technical skill could see the rest.
+- The silence at the ends is found by the voices in the class. A teacher who only writes at the end moves the end by hand.
+- The player asks the host whether a video is ready, so no address for messages from the host is needed.
+- The teacher's browser still records. If it closes during a class, the recording is lost. If an upload fails, the browser
+  saves the file on the computer.
+
+### D30. Watermark instead of DRM
+
+A moving name and email makes a leaked video traceable. It does not stop a screen recording in a browser. Real copy protection
+(Widevine, FairPlay) costs extra at the video host and waits until the owner asks for it. The app will block screenshots.
+
+### D31. Videos without a connection
+
+A student saves a video in up to 480p. Each piece is encrypted with AES-256, and the key lies in the key store of Android.
+
+- It plays for 7 days without a connection. Each time the app is online it asks whether the student may still watch, and
+  deletes what they lost access to. Turning the clock back does not help.
+- Signing out deletes all saved videos.
+- The app decrypts one piece at a time in memory and hands it to its own player. A phone whose owner has broken its
+  protection can still leak a video, as with every app without DRM.

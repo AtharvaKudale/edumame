@@ -5,6 +5,7 @@ import {
   MicIcon,
   MicOffIcon,
   MonitorUpIcon,
+  PenLineIcon,
   PhoneOffIcon,
   VideoIcon,
   VideoOffIcon,
@@ -20,19 +21,41 @@ import type {
 } from "livekit-client";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { ActionButton } from "@/components/forms/action-button";
 import { Section } from "@/components/shared/details";
+import { VideoStage } from "@/components/shared/video-stage";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { controlStudent, finishLiveClass } from "@/features/live-classes/actions";
+import { BOARD_TOPIC, useBoard } from "@/features/live-classes/board";
+import { PollPanel, QuestionPanel } from "@/features/live-classes/engagement";
 import { canRecord, startRecording, type Recording } from "@/features/live-classes/recorder";
+import type { Drawing } from "@/features/live-classes/drawing";
+import {
+  addStudentInk,
+  DrawOver,
+  INK_TOPIC,
+  readInk,
+  Whiteboard,
+  WHITEBOARD_TRACK,
+} from "@/features/live-classes/whiteboard";
+import { describeDatabaseError } from "@/lib/errors";
+import { uploadVideo } from "@/features/videos/upload";
+import { createClient } from "@/lib/supabase/client";
 
 type Kit = typeof LiveKit;
-type Picture = { key: string; track: Track; label: string; isScreen: boolean; isMirrored: boolean };
+type Picture = {
+  key: string;
+  track: Track;
+  label: string;
+  isScreen: boolean;
+  isBoard: boolean;
+  isMirrored: boolean;
+};
 type Person = {
   identity: string;
   name: string;
@@ -75,13 +98,17 @@ function look(room: Room, kit: Kit): View {
         if (person !== me) voices.push({ key, track });
       } else {
         const isScreen = source === Source.ScreenShare;
+        const isBoard = isScreen && publication.trackName === WHITEBOARD_TRACK;
+        // The teacher writes on the board itself and does not need its picture.
+        if (isBoard && person === me) continue;
         const name = person.name || "Student";
         pictures.push({
           key,
           track,
           isScreen,
+          isBoard,
           isMirrored: person === me && !isScreen,
-          label: isScreen ? `Screen of ${name}` : name,
+          label: isBoard ? `Whiteboard of ${name}` : isScreen ? `Screen of ${name}` : name,
         });
       }
     }
@@ -104,7 +131,7 @@ function look(room: Room, kit: Kit): View {
     me: {
       microphone: me.isMicrophoneEnabled,
       camera: me.isCameraEnabled,
-      screen: me.isScreenShareEnabled,
+      screen: pictures.some(({ isScreen, key }) => isScreen && key.startsWith(`${me.identity}/`)),
       canSpeak: Boolean(me.permissions?.canPublish),
     },
     isReconnecting: room.state !== kit.ConnectionState.Connected,
@@ -129,22 +156,32 @@ function Media({ track, label, className }: { track: Track; label?: string; clas
   );
 }
 
-type ClassroomProps = { id: string; title: string; isHost: boolean };
+type ClassroomProps = {
+  id: string;
+  title: string;
+  isHost: boolean;
+  mark: string | undefined;
+  /** Recordings go to the video host. Otherwise they download as a file. */
+  hasVideoHost: boolean;
+};
 
-export function Classroom({ id, title, isHost }: ClassroomProps) {
+export function Classroom({ id, title, isHost, mark, hasVideoHost }: ClassroomProps) {
   const router = useRouter();
   const [isJoining, startJoining] = useTransition();
   const [connection, setConnection] = useState<{ room: Room; kit: Kit }>();
   const [view, setView] = useState<View>();
   const [ending, setEnding] = useState<string>();
   const [messages, setMessages] = useState<Message[]>([]);
-  const [hands, setHands] = useState<ReadonlySet<string>>(new Set());
-  const [isHandUp, setIsHandUp] = useState(false);
   const [recording, setRecording] = useState<Recording>();
-  const live = useRef<{ room?: Room; recording?: Recording; isHandUp: boolean }>({
-    isHandUp: false,
-  });
+  const live = useRef<{ room?: Room; recording?: Recording }>({});
   const nextMessage = useRef(0);
+  const drawing = useRef<Drawing>(undefined);
+  // The board stays in the page once it was open, so its pages are still there after a break.
+  const [whiteboard, setWhiteboard] = useState<"unused" | "live" | "away">("unused");
+  const keepDrawing = useCallback((next: Drawing | undefined) => {
+    drawing.current = next;
+  }, []);
+  const { board, refresh, announce } = useBoard(id, connection?.room);
 
   useEffect(() => {
     const current = live.current;
@@ -159,10 +196,10 @@ export function Classroom({ id, title, isHost }: ClassroomProps) {
 
   const addMessage = (name: string, text: string) =>
     setMessages((all) => [...all.slice(-199), { id: nextMessage.current++, name, text }]);
-  const send = (room: Room, topic: "chat" | "hand", text: string, only?: string[]) =>
+  const send = (room: Room, text: string, only?: string[]) =>
     room.localParticipant.publishData(new TextEncoder().encode(text), {
       reliable: true,
-      topic,
+      topic: "chat",
       destinationIdentities: only,
     });
 
@@ -171,7 +208,16 @@ export function Classroom({ id, title, isHost }: ClassroomProps) {
     if (!current) return;
     live.current.recording = undefined;
     setRecording(undefined);
-    const { file, extension } = await current.stop();
+    const { file, extension, ...details } = await current.stop();
+    if (hasVideoHost) {
+      try {
+        await uploadVideo(file, { title, target: { liveClassId: id }, ...details });
+        return;
+      } catch (error) {
+        toast.error((error as Error).message, { duration: Infinity });
+      }
+    }
+    // Without a video host, or when the upload failed, the teacher gets the file.
     const link = document.createElement("a");
     link.href = URL.createObjectURL(file);
     link.download = `${title.replace(/[^\p{L}\p{N} -]/gu, "") || "Class"}.${extension}`;
@@ -214,49 +260,42 @@ export function Classroom({ id, title, isHost }: ClassroomProps) {
       Event.AudioPlaybackStatusChanged,
     ];
     for (const event of changes) room.on(event, update);
-    room.on(Event.ParticipantDisconnected, ({ identity }) =>
-      setHands((all) => new Set([...all].filter((one) => one !== identity))),
-    );
-    // A teacher who comes back does not know which hands are up.
     room.on(Event.ParticipantConnected, (person) => {
-      if (live.current.recording) void send(room, "chat", RECORDED, [person.identity]);
-      if (isHostOf(person) && live.current.isHandUp) void send(room, "hand", "up");
+      if (live.current.recording) void send(room, RECORDED, [person.identity]);
     });
     room.on(Event.ParticipantPermissionsChanged, (_before, person) => {
       if (person !== room.localParticipant || isHost) return;
       if (person.permissions?.canPublish) {
-        live.current.isHandUp = false;
-        setIsHandUp(false);
-        void send(room, "hand", "down");
         toast.success("You can speak now. Turn your microphone on.");
       } else toast.info("You are listening again");
     });
-    const receive = (text: string, identity: string, topic?: string, tries = 0) => {
+    const receive = (text: string, identity: string, tries = 0) => {
       const person = room.getParticipantByIdentity(identity);
       if (!person) {
         // The server tells who joined every few seconds, so a first message can be here earlier.
-        if (tries < 10) setTimeout(() => receive(text, identity, topic, tries + 1), 1000);
+        if (tries < 10) setTimeout(() => receive(text, identity, tries + 1), 1000);
         return;
       }
-      if (topic === "chat" && text.trim()) addMessage(person.name || "Student", text);
-      if (topic === "hand") {
-        setHands((all) => {
-          const next = new Set(all);
-          if (text === "up") next.add(identity);
-          else next.delete(identity);
-          return next;
-        });
-      }
+      if (text.trim()) addMessage(person.name || "Student", text);
     };
     room.on(Event.DataReceived, (payload, _person, _kind, topic, _encryption, identity) => {
-      if (identity) {
-        receive(new TextDecoder().decode(payload).slice(0, MAX_MESSAGE), identity, topic);
+      if (topic === BOARD_TOPIC) refresh();
+      else if (topic === INK_TOPIC) {
+        // Only from a student who may speak at this moment.
+        const person = identity && room.getParticipantByIdentity(identity);
+        const line = readInk(new TextDecoder().decode(payload));
+        if (line && person && person.permissions?.canPublish && drawing.current) {
+          addStudentInk(drawing.current, line);
+        }
+      } else if (identity && topic === "chat") {
+        receive(new TextDecoder().decode(payload).slice(0, MAX_MESSAGE), identity);
       }
     });
     room.on(Event.Disconnected, (reason) => {
       void saveRecording();
       setConnection(undefined);
       setView(undefined);
+      setWhiteboard("unused");
       const { DisconnectReason: Reason } = kit;
       setEnding(
         reason === Reason.ROOM_DELETED
@@ -277,6 +316,15 @@ export function Classroom({ id, title, isHost }: ClassroomProps) {
       return;
     }
     live.current.room = room;
+    // What was written before this person came in.
+    const { data: earlier } = await createClient().rpc("live_class_chat", { p_id: id });
+    setMessages(
+      (earlier ?? []).map((row) => ({
+        id: nextMessage.current++,
+        name: row.is_mine ? "You" : row.author_name,
+        text: row.body,
+      })),
+    );
     setEnding(undefined);
     setConnection({ room, kit });
     update();
@@ -303,6 +351,12 @@ export function Classroom({ id, title, isHost }: ClassroomProps) {
               ? "Your browser asks for the camera and the microphone. You can turn both off in the class."
               : "You see and hear the teacher. Your camera and microphone stay off. Raise your hand to speak."}
           </p>
+          {!isHost && (
+            <p className="text-muted-foreground">
+              EduMame keeps the time you are in the class and whether this page is in front, for
+              your attendance. The chat, your questions and your answers are kept too.
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
             <Button disabled={isJoining} onClick={() => startJoining(join)}>
               {isJoining ? "Connecting" : ending ? "Join again" : "Enter classroom"}
@@ -324,10 +378,42 @@ export function Classroom({ id, title, isHost }: ClassroomProps) {
 
   const { room, kit } = connection;
   const { me, people, pictures, voices } = view;
-  const [main, ...others] = pictures;
+  const isBoardLive = whiteboard === "live";
+  const main = isBoardLive ? undefined : pictures[0];
+  const others = isBoardLive ? pictures : pictures.slice(1);
+  const shareScreen = async (isOn: boolean) => {
+    const me = room.localParticipant;
+    if (isOn) return void (await me.setScreenShareEnabled(false));
+    const shared = me.getTrackPublication(kit.Track.Source.ScreenShare);
+    if (shared?.track) await me.unpublishTrack(shared.track);
+    setWhiteboard((now) => (now === "live" ? "away" : now));
+    await me.setScreenShareEnabled(
+      true,
+      {
+        // The sound of a tab, but not of the whole computer, which would repeat the voices.
+        audio: true,
+        systemAudio: "exclude",
+        selfBrowserSurface: "exclude",
+        surfaceSwitching: "include",
+        resolution: { width: 1920, height: 1080, frameRate: 30 },
+        contentHint: "text",
+      },
+      {
+        // Small text stays sharp. A weak connection gets fewer pictures and not blurred ones.
+        screenShareEncoding: { maxBitrate: 3_000_000, maxFramerate: 30 },
+        degradationPreference: "maintain-resolution",
+      },
+    );
+  };
+  const toggleBoard = async () => {
+    if (isBoardLive) return setWhiteboard("away");
+    if (me.screen) await room.localParticipant.setScreenShareEnabled(false);
+    setWhiteboard("live");
+  };
   const toggle = async (what: "Microphone" | "Camera" | "ScreenShare", isOn: boolean) => {
     try {
-      await room.localParticipant[`set${what}Enabled`](!isOn);
+      if (what === "ScreenShare") await shareScreen(isOn);
+      else await room.localParticipant[`set${what}Enabled`](!isOn);
     } catch (error) {
       // Closing the browser's own window for choosing a screen is not a fault.
       if (what === "ScreenShare" && (error as Error).name === "NotAllowedError") return;
@@ -338,11 +424,15 @@ export function Classroom({ id, title, isHost }: ClassroomProps) {
       );
     }
   };
-  const raiseHand = () => {
-    const next = !isHandUp;
-    live.current.isHandUp = next;
-    setIsHandUp(next);
-    void send(room, "hand", next ? "up" : "down");
+  const hands = board?.hands ?? [];
+  const isHandUp = hands.some((hand) => hand.identity === room.localParticipant.identity);
+  const hosts = people.filter((person) => person.isHost).map((person) => person.identity);
+  /** Tells the teacher only. Does nothing for the others, who read the board soon anyway. */
+  const tellHosts = () => (hosts.length > 0 ? announce(hosts) : refresh());
+  const raiseHand = async () => {
+    const { error } = await createClient().rpc("raise_live_hand", { p_id: id, p_is_up: !isHandUp });
+    if (error) toast.error(describeDatabaseError(error));
+    tellHosts();
   };
   const record = () => {
     if (recording) return void saveRecording();
@@ -350,7 +440,7 @@ export function Classroom({ id, title, isHost }: ClassroomProps) {
     const started = startRecording(room, { screen: Source.ScreenShare, camera: Source.Camera });
     live.current.recording = started;
     setRecording(started);
-    void send(room, "chat", RECORDED);
+    void send(room, RECORDED);
     addMessage("You", RECORDED);
   };
 
@@ -365,22 +455,40 @@ export function Classroom({ id, title, isHost }: ClassroomProps) {
         {view.isSoundBlocked && (
           <Button onClick={() => void room.startAudio()}>Turn the sound on</Button>
         )}
-        <div className="overflow-hidden rounded-xl bg-neutral-900 text-white">
-          {main ? (
-            <Media
-              key={main.key}
-              track={main.track}
-              label={main.label}
-              className={`aspect-video max-h-[70dvh] w-full object-contain ${main.isMirrored ? "-scale-x-100" : ""}`}
-            />
-          ) : (
-            <p className="flex aspect-video max-h-[70dvh] w-full items-center justify-center p-4 text-center text-sm">
-              {people.some((person) => person.isHost)
-                ? "The teacher's camera is off"
-                : "The teacher is not here yet"}
-            </p>
-          )}
-        </div>
+        {isHost && whiteboard !== "unused" && (
+          <Whiteboard room={room} kit={kit} isLive={isBoardLive} onReady={keepDrawing} />
+        )}
+        {!isBoardLive && (
+          <VideoStage mark={mark} className="rounded-xl bg-neutral-900 text-white">
+            {main?.isBoard && me.canSpeak && !isHost && (
+              <DrawOver
+                onLine={(text) =>
+                  void room.localParticipant
+                    .publishData(new TextEncoder().encode(text), {
+                      reliable: true,
+                      topic: INK_TOPIC,
+                      destinationIdentities: hosts,
+                    })
+                    .catch(() => toast.error("The line was not sent"))
+                }
+              />
+            )}
+            {main ? (
+              <Media
+                key={main.key}
+                track={main.track}
+                label={main.label}
+                className={`aspect-video max-h-[70dvh] w-full object-contain in-[:fullscreen]:aspect-auto in-[:fullscreen]:h-full in-[:fullscreen]:max-h-none ${main.isMirrored ? "-scale-x-100" : ""}`}
+              />
+            ) : (
+              <p className="flex aspect-video max-h-[70dvh] w-full items-center justify-center p-4 text-center text-sm">
+                {people.some((person) => person.isHost)
+                  ? "The teacher's camera is off"
+                  : "The teacher is not here yet"}
+              </p>
+            )}
+          </VideoStage>
+        )}
         {others.length > 0 && (
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {others.map((picture) => (
@@ -429,6 +537,15 @@ export function Classroom({ id, title, isHost }: ClassroomProps) {
               <MonitorUpIcon aria-hidden /> Share screen
             </Button>
           )}
+          {isHost && (
+            <Button
+              variant={isBoardLive ? "default" : "outline"}
+              aria-pressed={isBoardLive}
+              onClick={() => void toggleBoard()}
+            >
+              <PenLineIcon aria-hidden /> Whiteboard
+            </Button>
+          )}
           {isHost && canRecord() && (
             <Button
               variant={recording ? "destructive" : "outline"}
@@ -442,7 +559,7 @@ export function Classroom({ id, title, isHost }: ClassroomProps) {
             <Button
               variant={isHandUp ? "default" : "outline"}
               aria-pressed={isHandUp}
-              onClick={raiseHand}
+              onClick={() => void raiseHand()}
             >
               <HandIcon aria-hidden /> {isHandUp ? "Lower hand" : "Raise hand"}
             </Button>
@@ -463,8 +580,40 @@ export function Classroom({ id, title, isHost }: ClassroomProps) {
             />
           )}
         </div>
+        {board && (
+          <PollPanel
+            classId={id}
+            board={board}
+            isHost={isHost}
+            onChange={announce}
+            onVote={tellHosts}
+          />
+        )}
       </div>
       <div className="space-y-4">
+        {isHost && hands.length > 0 && (
+          <Section title={`Hands up: ${hands.length}`}>
+            <ol aria-label="Hands up" className="divide-y text-sm">
+              {hands.map((hand, index) => (
+                <li key={hand.identity} className="flex items-center justify-between gap-2 py-2">
+                  <span className="min-w-0 truncate">
+                    {index + 1}. {hand.name}
+                  </span>
+                  <ActionButton
+                    action={async (state, data) => {
+                      const result = await controlStudent(state, data);
+                      announce();
+                      return result;
+                    }}
+                    values={{ id, student: hand.identity, what: "speak" }}
+                    label="Let speak"
+                  />
+                </li>
+              ))}
+            </ol>
+          </Section>
+        )}
+        {board && <QuestionPanel classId={id} board={board} isHost={isHost} onChange={announce} />}
         <Section title={`People: ${people.length}`}>
           <ul
             className="max-h-72 divide-y overflow-y-auto text-sm"
@@ -481,7 +630,7 @@ export function Classroom({ id, title, isHost }: ClassroomProps) {
                       <span className="text-xs text-muted-foreground"> Teacher</span>
                     )}
                   </span>
-                  {hands.has(person.identity) && (
+                  {hands.some((hand) => hand.identity === person.identity) && (
                     <HandIcon className="size-4 text-amber-600" aria-label="Hand is up" />
                   )}
                   {person.canSpeak &&
@@ -500,7 +649,11 @@ export function Classroom({ id, title, isHost }: ClassroomProps) {
                 {isHost && !person.isHost && (
                   <span className="flex flex-wrap gap-2">
                     <ActionButton
-                      action={controlStudent}
+                      action={async (state, data) => {
+                        const result = await controlStudent(state, data);
+                        announce();
+                        return result;
+                      }}
                       values={{
                         id,
                         student: person.identity,
@@ -533,7 +686,7 @@ export function Classroom({ id, title, isHost }: ClassroomProps) {
           >
             {messages.length === 0 && (
               <li className="text-muted-foreground">
-                Everyone in the class reads the chat. It is not stored.
+                Everyone in the class reads the chat. It is kept with the class.
               </li>
             )}
             {messages.map((message) => (
@@ -549,13 +702,16 @@ export function Classroom({ id, title, isHost }: ClassroomProps) {
               const form = event.currentTarget;
               const text = String(new FormData(form).get("text") ?? "").trim();
               if (!text) return;
-              void send(room, "chat", text).then(
-                () => {
-                  addMessage("You", text);
-                  form.reset();
-                },
-                () => toast.error("The message was not sent"),
-              );
+              void (async () => {
+                const { error } = await createClient().rpc("send_live_message", {
+                  p_id: id,
+                  p_body: text,
+                });
+                if (error) return void toast.error(describeDatabaseError(error));
+                addMessage("You", text);
+                form.reset();
+                await send(room, text);
+              })().catch(() => toast.error("The message was not sent"));
             }}
           >
             <Input name="text" aria-label="Message" maxLength={MAX_MESSAGE} autoComplete="off" />

@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.8.0 (unreleased)
+
+- Practice questions in lessons. The teacher writes them with one or more right options and an explanation. The student sees
+  the right answers after each try, as often as they like. They never count as marks.
+- A student's learning page shows each subject with its progress and the next lesson. Lessons link to the previous and the
+  next one.
+- A lesson can open at a chosen time. Students get one notice for all new lessons of a module, within 15 minutes.
+- Teachers and administrators see for each lesson who finished it, and the best practice result.
+- A teacher returns handed in work with a comment. The student hands in a new version, also after the due date, and it is
+  late only if the first version was.
+- One reminder in the last day before the due date, to students without work and their parents.
+- Live classes have polls, quick quizzes with a timer and a leaderboard, a queue of raised hands, and questions that students
+  vote for. The chat is kept, and someone who joins late sees the earlier messages.
+- EduMame logs when each student was in a live class and how long the class was in front. The teacher sees it, downloads it,
+  and finds the attendance sheet filled in, to check and submit.
+- A whiteboard in live classes with several pages, on which a teacher also writes over a PDF or picture. A student who may speak
+  can draw on it. Shared screens are sharper, for code and small text.
+- The name and email of the viewer move over every video and live class, also in full screen.
+- Videos on Bunny Stream: recordings of live classes upload by themselves, lose the silence at both ends and become a lesson in
+  the module that the teacher chose, with the chat beside them. Teachers also upload long videos into lessons. They play in
+  360p to 720p, whichever fits the connection, from links that expire. New packages: `hls.js` and `tus-js-client`.
+- Addresses for the Android app: `/api/live-classes/{id}` and `/api/videos/{id}`.
+- Migrations `20261230100000_lesson_tools.sql`, `20261230110000_live_toolkit.sql` and `20261231100000_hosted_videos.sql`.
+
+## Android 0.3.0 (unreleased)
+
+- Live classes open inside the app: camera and microphone when the teacher allows it, polls, quizzes, questions, chat and
+  raised hands. Teachers teach and lead polls from the phone. Screen sharing, the whiteboard and recording stay on the website.
+- Lesson videos and recordings from Bunny Stream, in the size that fits the connection, with the chat and a full screen view.
+- Students save these videos for the time without a connection. They are encrypted and play only in the app.
+- Screenshots and screen recordings are blocked. The name and email of the viewer move over every video.
+- Practice questions, and work that a teacher returned.
+- It needs website version 0.8.0. New packages: `livekit_client`, `http`, `cryptography`, `flutter_secure_storage` and
+  `path_provider`.
+
 ## Android 0.2.0 (unreleased)
 
 - The app fits website version 0.7.0. Exams with timed sections, pictures in questions, and a photo or PDF as an answer

@@ -39,34 +39,48 @@ export default async function TakeAttendancePage({ searchParams }: PageProps<"/a
     .eq("batch_id", batchId)
     .eq("subject_id", subjectId)
     .eq("held_on", date);
-  const [{ data: batch }, { data: subject }, { data: taken }, enrollments, leave, arrivals] =
-    await Promise.all([
-      supabase.from("batches").select("name, courses(name)").eq("id", batchId).maybeSingle(),
-      supabase.from("subjects").select("name").eq("id", subjectId).maybeSingle(),
-      (entryId
-        ? sessionQuery.eq("timetable_entry_id", entryId)
-        : sessionQuery.is("timetable_entry_id", null)
-      ).maybeSingle(),
-      supabase
-        .from("enrollments")
-        .select("id, student_id, students(full_name, admission_no)")
-        .eq("batch_id", batchId)
-        .lte("enrolled_on", date)
-        .or(`ended_on.is.null,ended_on.gte.${date}`)
-        .then(unwrap),
-      supabase
-        .from("leave_requests")
-        .select("student_id")
-        .eq("status", "approved")
-        .lte("starts_on", date)
-        .gte("ends_on", date)
-        .then(unwrap),
-      supabase
-        .from("student_check_ins")
-        .select("student_id, created_at")
-        .eq("held_on", date)
-        .then(unwrap),
-    ]);
+  const [
+    { data: batch },
+    { data: subject },
+    { data: taken },
+    enrollments,
+    leave,
+    arrivals,
+    online,
+  ] = await Promise.all([
+    supabase.from("batches").select("name, courses(name)").eq("id", batchId).maybeSingle(),
+    supabase.from("subjects").select("name").eq("id", subjectId).maybeSingle(),
+    (entryId
+      ? sessionQuery.eq("timetable_entry_id", entryId)
+      : sessionQuery.is("timetable_entry_id", null)
+    ).maybeSingle(),
+    supabase
+      .from("enrollments")
+      .select("id, student_id, students(full_name, admission_no)")
+      .eq("batch_id", batchId)
+      .lte("enrolled_on", date)
+      .or(`ended_on.is.null,ended_on.gte.${date}`)
+      .then(unwrap),
+    supabase
+      .from("leave_requests")
+      .select("student_id")
+      .eq("status", "approved")
+      .lte("starts_on", date)
+      .gte("ends_on", date)
+      .then(unwrap),
+    supabase
+      .from("student_check_ins")
+      .select("student_id, created_at")
+      .eq("held_on", date)
+      .then(unwrap),
+    supabase
+      .rpc("live_class_attendance", {
+        p_batch_id: batchId,
+        p_subject_id: subjectId,
+        p_on: date,
+      })
+      .then(unwrap),
+  ]);
   if (!batch || !subject) notFound();
 
   const records = new Map(taken?.attendance_records.map((row) => [row.enrollment_id, row]));
@@ -84,6 +98,7 @@ export default async function TakeAttendancePage({ searchParams }: PageProps<"/a
     : [];
   const onLeave = new Set(leave.map(({ student_id }) => student_id));
   const arrivedAt = new Map(arrivals.map((row) => [row.student_id, row.created_at]));
+  const inLiveClass = new Map(online.map((row) => [row.enrollment_id, row]));
   const students = enrollments
     .map((row) => ({
       id: row.id,
@@ -91,6 +106,7 @@ export default async function TakeAttendancePage({ searchParams }: PageProps<"/a
       number: row.students?.admission_no ?? "",
       isOnLeave: onLeave.has(row.student_id),
       arrivedAt: arrivedAt.get(row.student_id),
+      liveClass: inLiveClass.get(row.id),
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
   const nameOfRecord = new Map(
@@ -154,6 +170,8 @@ export default async function TakeAttendancePage({ searchParams }: PageProps<"/a
                           {student.isOnLeave && ", on approved leave"}
                           {student.arrivedAt &&
                             `, checked in ${formatDateTime(student.arrivedAt, session.timeZone)}`}
+                          {student.liveClass &&
+                            `, ${student.liveClass.minutes} min in the live class`}
                         </span>
                       </span>
                     </legend>
@@ -165,8 +183,9 @@ export default async function TakeAttendancePage({ searchParams }: PageProps<"/a
                             name={`status:${student.id}`}
                             value={status}
                             defaultChecked={
-                              (record?.status ?? (student.isOnLeave ? "excused" : undefined)) ===
-                              status
+                              (record?.status ??
+                                student.liveClass?.suggested ??
+                                (student.isOnLeave ? "excused" : undefined)) === status
                             }
                             required
                             className="size-4 accent-primary"
