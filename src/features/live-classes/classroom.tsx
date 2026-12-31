@@ -34,6 +34,7 @@ import { controlStudent, finishLiveClass } from "@/features/live-classes/actions
 import { BOARD_TOPIC, useBoard } from "@/features/live-classes/board";
 import { PollPanel, QuestionPanel } from "@/features/live-classes/engagement";
 import { canRecord, startRecording, type Recording } from "@/features/live-classes/recorder";
+import { SCREEN_SENDING, screenSize } from "@/features/live-classes/screen";
 import type { Drawing } from "@/features/live-classes/drawing";
 import {
   addStudentInk,
@@ -71,6 +72,7 @@ type View = {
   voices: { key: string; track: Track }[];
   me: Record<"microphone" | "camera" | "screen" | "canSpeak", boolean>;
   isReconnecting: boolean;
+  isWeak: boolean;
   isSoundBlocked: boolean;
 };
 type Message = { id: number; name: string; text: string };
@@ -135,6 +137,7 @@ function look(room: Room, kit: Kit): View {
       canSpeak: Boolean(me.permissions?.canPublish),
     },
     isReconnecting: room.state !== kit.ConnectionState.Connected,
+    isWeak: room.localParticipant.connectionQuality === kit.ConnectionQuality.Poor,
     isSoundBlocked: !room.canPlaybackAudio,
   };
 }
@@ -257,6 +260,7 @@ export function Classroom({ id, title, isHost, mark, hasVideoHost }: ClassroomPr
       Event.ActiveSpeakersChanged,
       Event.ParticipantPermissionsChanged,
       Event.ConnectionStateChanged,
+      Event.ConnectionQualityChanged,
       Event.AudioPlaybackStatusChanged,
     ];
     for (const event of changes) room.on(event, update);
@@ -395,14 +399,10 @@ export function Classroom({ id, title, isHost, mark, hasVideoHost }: ClassroomPr
         systemAudio: "exclude",
         selfBrowserSurface: "exclude",
         surfaceSwitching: "include",
-        resolution: { width: 1920, height: 1080, frameRate: 30 },
+        resolution: screenSize(),
         contentHint: "text",
       },
-      {
-        // Small text stays sharp. A weak connection gets fewer pictures and not blurred ones.
-        screenShareEncoding: { maxBitrate: 3_000_000, maxFramerate: 30 },
-        degradationPreference: "maintain-resolution",
-      },
+      SCREEN_SENDING,
     );
   };
   const toggleBoard = async () => {
@@ -450,6 +450,15 @@ export function Classroom({ id, title, isHost, mark, hasVideoHost }: ClassroomPr
         {view.isReconnecting && (
           <Alert>
             <AlertDescription>The connection is weak. Connecting again.</AlertDescription>
+          </Alert>
+        )}
+        {view.isWeak && !view.isReconnecting && (
+          <Alert>
+            <AlertDescription>
+              {isHost
+                ? "Your internet is weak, so the class may see a picture that stops. Turn your camera off, close other programs that use the internet, or use a cable."
+                : "Your internet is weak, so the picture may stop. Move closer to the router or change the network."}
+            </AlertDescription>
           </Alert>
         )}
         {view.isSoundBlocked && (
