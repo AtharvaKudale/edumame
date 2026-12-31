@@ -1,5 +1,10 @@
 # Changelog
 
+## Android 0.3.1
+
+- Live classes run smoothly in the app. A fault in the video library (livekit_client 2.16.0) showed one picture in about three
+  seconds. The app now uses a separate connection for what it receives, which avoids the fault.
+
 ## 0.8.1 (unreleased)
 
 - Shared screens and the whiteboard no longer stop on a weak upload. They are sent as VP9 with 15 pictures a second. At 1 Mbps

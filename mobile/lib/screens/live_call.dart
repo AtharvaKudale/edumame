@@ -107,7 +107,13 @@ class LiveCall extends ChangeNotifier {
       })
       ..on<RoomDisconnectedEvent>((event) => _onEnd(event.reason));
     try {
-      await room.connect(pass['url'], pass['token']);
+      await room.connect(
+        pass['url'],
+        pass['token'],
+        // Over a single connection livekit_client 2.16.0 shows one picture in three seconds:
+        // https://github.com/livekit/client-sdk-flutter/issues/1385
+        connectOptions: const ConnectOptions(singlePeerConnection: false),
+      );
     } catch (_) {
       await events.dispose();
       await room.dispose();
