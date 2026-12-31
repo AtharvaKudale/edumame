@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:livekit_client/livekit_client.dart';
 import 'package:material_ui/material_ui.dart'
@@ -24,7 +25,7 @@ class LiveCall extends ChangeNotifier {
 
   Room? _room;
   EventsListener<RoomEvent>? _events;
-  Timer? _pulse, _waiting;
+  Timer? _pulse, _waiting, _telling;
   DateTime _lastRead = DateTime(2000);
   int _reads = 0;
   bool _isClosed = false;
@@ -83,6 +84,12 @@ class LiveCall extends ChangeNotifier {
     if (!_isClosed) notifyListeners();
   }
 
+  /// In a big class many things happen at once. Four pictures of it a second are enough.
+  void _tellSoon() => _telling ??= Timer(const Duration(milliseconds: 250), () {
+    _telling = null;
+    _tell();
+  });
+
   Future<void> join() async {
     ending = null;
     final pass = await askWebsite('/api/live-classes/$classId', {'what': 'enter'});
@@ -128,7 +135,7 @@ class LiveCall extends ChangeNotifier {
     isHost = pass['isHost'] == true;
     _room = room;
     _events = events;
-    room.addListener(_tell);
+    room.addListener(_tellSoon);
     _pulse = Timer.periodic(const Duration(seconds: 20), (_) => _read(isPulse: true));
     _tell();
     final earlier = rowsOf(await db.rpc('live_class_chat', params: {'p_id': classId}));
@@ -170,13 +177,15 @@ class LiveCall extends ChangeNotifier {
     _waiting = null;
     board = null;
     chat = [];
-    room?.removeListener(_tell);
+    _telling?.cancel();
+    _telling = null;
+    room?.removeListener(_tellSoon);
     await _events?.dispose();
     await room?.dispose();
   }
 
   void _onData(DataReceivedEvent event) {
-    if (event.topic == 'board') return refresh();
+    if (event.topic == 'board') return isHost ? refresh() : refreshWithClass();
     if (event.topic != 'chat') return;
     final text = utf8.decode(event.data, allowMalformed: true).trim();
     if (text.isEmpty) return;
@@ -213,9 +222,17 @@ class LiveCall extends ChangeNotifier {
   }
 
   /// At most one read each second, so that forty votes do not cause forty reads.
-  void refresh() {
+  void refresh() => _readWithin(0);
+
+  /// After something that the whole class hears of at the same moment. Each phone waits a random
+  /// time, because 200 reads at once make a small database slow for seconds.
+  void refreshWithClass() => _readWithin(min(3000, (_room?.remoteParticipants.length ?? 0) * 15));
+
+  void _readWithin(int spread) {
     if (_waiting != null || !isIn) return;
-    final pause = _lastRead.add(const Duration(seconds: 1)).difference(DateTime.now());
+    final pause =
+        _lastRead.add(const Duration(seconds: 1)).difference(DateTime.now()) +
+        Duration(milliseconds: spread == 0 ? 0 : Random().nextInt(spread));
     _waiting = Timer(pause.isNegative ? Duration.zero : pause, () {
       _waiting = null;
       _read(isPulse: false);

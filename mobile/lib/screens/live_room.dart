@@ -360,7 +360,7 @@ class _PollTab extends StatelessWidget {
                 child: Text(poll['question'], style: Theme.of(context).textTheme.titleMedium),
               ),
               if (isOpen && call.quizEnds != null)
-                _Countdown(call.quizEnds!, key: ValueKey(poll['id']), onEnd: call.refresh)
+                _Countdown(call.quizEnds!, key: ValueKey(poll['id']), onEnd: call.refreshWithClass)
               else if (!isOpen)
                 const Text('Closed'),
             ],
@@ -663,7 +663,7 @@ class _QuestionTab extends StatelessWidget {
                             () => call.change('vote_live_question', {
                               'p_question_id': row['id'],
                               'p_is_up': row['is_voted'] != true,
-                            }),
+                            }, onlyHosts: true),
                           ),
                   ),
                   title: Text(row['body']),
@@ -757,38 +757,39 @@ class _PeopleTab extends StatelessWidget {
       int rank(Participant person) => turnOf(person) < 0 ? hands.length : turnOf(person);
       people.sort((a, b) => rank(a).compareTo(rank(b)));
     }
-    return ListView(
-      children: [
-        for (final person in people)
-          ListTile(
-            leading: Icon(
-              turnOf(person) >= 0
-                  ? Icons.back_hand
-                  : isHostOf(person)
-                  ? Icons.school_outlined
-                  : person.isMicrophoneEnabled()
-                  ? Icons.mic
-                  : Icons.person_outline,
-              semanticLabel: turnOf(person) >= 0 ? 'Hand is up' : null,
-            ),
-            title: Text(
-              '${person.name.isEmpty ? 'Student' : person.name}${person == call.me ? ' (you)' : ''}',
-            ),
-            subtitle: isHostOf(person) ? const Text('Teacher') : null,
-            trailing: !call.isHost || isHostOf(person)
-                ? null
-                : PopupMenuButton<String>(
-                    onSelected: (what) =>
-                        runAction(context, () => call.control(person.identity, what)),
-                    itemBuilder: (_) => [
-                      person.permissions.canPublish
-                          ? const PopupMenuItem(value: 'listen', child: Text('Stop speaking'))
-                          : const PopupMenuItem(value: 'speak', child: Text('Let speak')),
-                      const PopupMenuItem(value: 'remove', child: Text('Remove')),
-                    ],
-                  ),
+    return ListView.builder(
+      itemCount: people.length,
+      itemBuilder: (context, index) {
+        final person = people[index];
+        return ListTile(
+          leading: Icon(
+            turnOf(person) >= 0
+                ? Icons.back_hand
+                : isHostOf(person)
+                ? Icons.school_outlined
+                : person.isMicrophoneEnabled()
+                ? Icons.mic
+                : Icons.person_outline,
+            semanticLabel: turnOf(person) >= 0 ? 'Hand is up' : null,
           ),
-      ],
+          title: Text(
+            '${person.name.isEmpty ? 'Student' : person.name}${person == call.me ? ' (you)' : ''}',
+          ),
+          subtitle: isHostOf(person) ? const Text('Teacher') : null,
+          trailing: !call.isHost || isHostOf(person)
+              ? null
+              : PopupMenuButton<String>(
+                  onSelected: (what) =>
+                      runAction(context, () => call.control(person.identity, what)),
+                  itemBuilder: (_) => [
+                    person.permissions.canPublish
+                        ? const PopupMenuItem(value: 'listen', child: Text('Stop speaking'))
+                        : const PopupMenuItem(value: 'speak', child: Text('Let speak')),
+                    const PopupMenuItem(value: 'remove', child: Text('Remove')),
+                  ],
+                ),
+        );
+      },
     );
   }
 }

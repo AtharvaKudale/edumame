@@ -1,5 +1,11 @@
 # Changelog
 
+## Android 0.3.2
+
+- Live classes for 200 students. The app spreads its reads like the website, draws at most four times a second when many things
+  happen at once, and builds only the visible part of the list of people. New votes for a question reach the other students
+  within 20 seconds.
+
 ## Android 0.3.1
 
 - Live classes run smoothly in the app. A fault in the video library (livekit_client 2.16.0) showed one picture in about three
