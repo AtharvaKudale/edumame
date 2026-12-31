@@ -60,7 +60,8 @@ export function PollPanel({
   isHost,
   onChange,
   onVote,
-}: PanelProps & { onVote: () => void }) {
+  onEnd,
+}: PanelProps & { onVote: () => void; onEnd: () => void }) {
   const { poll, leaders } = board;
   const [call, isPending] = useCall(onChange);
   const [vote, isVoting] = useCall(onVote);
@@ -84,7 +85,7 @@ export function PollPanel({
                   // A new start for each reading, because the server knows the time.
                   key={`${poll.id} ${poll.seconds_left}`}
                   seconds={poll.seconds_left}
-                  onEnd={onVote}
+                  onEnd={onEnd}
                 />
               ) : (
                 !poll.is_open && <span className="text-muted-foreground">Closed</span>
@@ -232,8 +233,16 @@ export function PollPanel({
   );
 }
 
-export function QuestionPanel({ classId, board, isHost, onChange }: PanelProps) {
+export function QuestionPanel({
+  classId,
+  board,
+  isHost,
+  onChange,
+  onVote,
+}: PanelProps & { onVote: () => void }) {
   const [call, isPending] = useCall(onChange);
+  // The others see new votes with their next regular read.
+  const [vote, isVoting] = useCall(onVote);
   const settle = (id: string, action: "answered" | "open" | "hide") =>
     call(() => createClient().rpc("settle_live_question", { p_question_id: id, p_action: action }));
   return (
@@ -253,9 +262,9 @@ export function QuestionPanel({ classId, board, isHost, onChange }: PanelProps) 
               variant={question.is_voted ? "default" : "outline"}
               aria-pressed={question.is_voted}
               aria-label={`Vote for: ${question.body}. Votes: ${question.votes}`}
-              disabled={isHost || question.is_mine || question.is_answered || isPending}
+              disabled={isHost || question.is_mine || question.is_answered || isVoting}
               onClick={() =>
-                call(() =>
+                vote(() =>
                   createClient().rpc("vote_live_question", {
                     p_question_id: question.id,
                     p_is_up: !question.is_voted,

@@ -10,6 +10,11 @@
 - Shared screens and the whiteboard no longer stop on a weak upload. They are sent as VP9 with 15 pictures a second. At 1 Mbps
   a moving screen went from 1.5 to 14.8 pictures a second in a measurement, still in full size.
 - The classroom says when the internet of the teacher or the student is weak.
+- Live classes for 200 students. After a change that the whole class hears of, the reads spread over up to 3 seconds, because 200
+  at one moment kept a small database busy for up to 6 seconds. New votes for a question reach the other students within 20
+  seconds. The page of the teacher draws only the people who changed.
+- On an iPhone the video of a class or lesson fills the page, with the name of the viewer. The screen of a phone stays on in a
+  live class.
 
 ## 0.8.0, 31 December 2026
 

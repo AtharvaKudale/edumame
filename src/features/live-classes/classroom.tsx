@@ -21,7 +21,7 @@ import type {
 } from "livekit-client";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { memo, useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { ActionButton } from "@/components/forms/action-button";
@@ -142,6 +142,8 @@ function look(room: Room, kit: Kit): View {
   };
 }
 
+const LOOK_MS = 250;
+
 function Media({ track, label, className }: { track: Track; label?: string; className?: string }) {
   const element = useRef<HTMLVideoElement & HTMLAudioElement>(null);
   useEffect(() => {
@@ -158,6 +160,77 @@ function Media({ track, label, className }: { track: Track; label?: string; clas
     <audio ref={element} autoPlay />
   );
 }
+
+type PersonRowProps = Person & {
+  classId: string;
+  /** The user is the teacher and may let this person speak or send them out. */
+  isManaged: boolean;
+  isHandUp: boolean;
+  onChange: () => void;
+};
+
+/** Draws again only when this person changed. A class has up to 200 of these rows. */
+const PersonRow = memo(function PersonRow({
+  classId,
+  isManaged,
+  isHandUp,
+  onChange,
+  identity,
+  name,
+  isHost,
+  isLocal,
+  isSpeaking,
+  hasMicrophone,
+  canSpeak,
+}: PersonRowProps) {
+  return (
+    <li className="space-y-2 py-2">
+      <span className="flex items-center gap-2">
+        <span className="min-w-0 flex-1 truncate">
+          {name}
+          {isLocal && " (you)"}
+          {isHost && <span className="text-xs text-muted-foreground"> Teacher</span>}
+        </span>
+        {isHandUp && <HandIcon className="size-4 text-amber-600" aria-label="Hand is up" />}
+        {canSpeak &&
+          (hasMicrophone ? (
+            <MicIcon
+              className={`size-4 ${isSpeaking ? "text-primary" : ""}`}
+              aria-label="Microphone is on"
+            />
+          ) : (
+            <MicOffIcon className="size-4 text-muted-foreground" aria-label="Microphone is off" />
+          ))}
+      </span>
+      {isManaged && (
+        <span className="flex flex-wrap gap-2">
+          <ActionButton
+            action={async (state, data) => {
+              const result = await controlStudent(state, data);
+              onChange();
+              return result;
+            }}
+            values={{
+              id: classId,
+              student: identity,
+              what: canSpeak ? "listen" : "speak",
+            }}
+            label={canSpeak ? "Stop speaking" : "Let speak"}
+          />
+          <ActionButton
+            action={controlStudent}
+            values={{ id: classId, student: identity, what: "remove" }}
+            label="Remove"
+            confirm={{
+              title: `Remove ${name}?`,
+              description: "The student cannot join again until you allow it on the class page.",
+            }}
+          />
+        </span>
+      )}
+    </li>
+  );
+});
 
 type ClassroomProps = {
   id: string;
@@ -184,12 +257,31 @@ export function Classroom({ id, title, isHost, mark, hasVideoHost }: ClassroomPr
   const keepDrawing = useCallback((next: Drawing | undefined) => {
     drawing.current = next;
   }, []);
-  const { board, refresh, announce } = useBoard(id, connection?.room);
+  const { board, refresh, refreshWithClass, announce } = useBoard(id, connection?.room);
 
   useEffect(() => {
     const current = live.current;
     return () => void current.room?.disconnect();
   }, []);
+  useEffect(() => {
+    if (!connection) return;
+    // A phone turns its screen off after a minute without a touch.
+    const stayOn = () => {
+      if (document.visibilityState === "visible") {
+        void navigator.wakeLock?.request("screen").then(
+          (next) => (lock = next),
+          () => undefined,
+        );
+      }
+    };
+    let lock: WakeLockSentinel | undefined;
+    stayOn();
+    document.addEventListener("visibilitychange", stayOn);
+    return () => {
+      document.removeEventListener("visibilitychange", stayOn);
+      void lock?.release();
+    };
+  }, [connection]);
   useEffect(() => {
     if (!recording) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -244,9 +336,20 @@ export function Classroom({ id, title, isHost, mark, hasVideoHost }: ClassroomPr
       audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true },
     });
     const { RoomEvent: Event } = kit;
+    let planned: ReturnType<typeof setTimeout> | undefined;
+    let lastLook = 0;
+    let hasLeft = false;
     const update = () => {
+      if (hasLeft) return;
+      clearTimeout(planned);
+      planned = undefined;
+      lastLook = Date.now();
       setView(look(room, kit));
       live.current.recording?.sync();
+    };
+    /** In a big class many things happen at once. Four looks a second are enough. */
+    const updateSoon = () => {
+      planned ??= setTimeout(update, Math.max(0, lastLook + LOOK_MS - Date.now()));
     };
     const changes: RoomEvent[] = [
       Event.ParticipantConnected,
@@ -260,10 +363,12 @@ export function Classroom({ id, title, isHost, mark, hasVideoHost }: ClassroomPr
       Event.ActiveSpeakersChanged,
       Event.ParticipantPermissionsChanged,
       Event.ConnectionStateChanged,
-      Event.ConnectionQualityChanged,
       Event.AudioPlaybackStatusChanged,
     ];
-    for (const event of changes) room.on(event, update);
+    for (const event of changes) room.on(event, updateSoon);
+    room.on(Event.ConnectionQualityChanged, (_quality, person) => {
+      if (person === room.localParticipant) updateSoon();
+    });
     room.on(Event.ParticipantConnected, (person) => {
       if (live.current.recording) void send(room, RECORDED, [person.identity]);
     });
@@ -283,7 +388,7 @@ export function Classroom({ id, title, isHost, mark, hasVideoHost }: ClassroomPr
       if (text.trim()) addMessage(person.name || "Student", text);
     };
     room.on(Event.DataReceived, (payload, _person, _kind, topic, _encryption, identity) => {
-      if (topic === BOARD_TOPIC) refresh();
+      if (topic === BOARD_TOPIC) (isHost ? refresh : refreshWithClass)();
       else if (topic === INK_TOPIC) {
         // Only from a student who may speak at this moment.
         const person = identity && room.getParticipantByIdentity(identity);
@@ -296,6 +401,8 @@ export function Classroom({ id, title, isHost, mark, hasVideoHost }: ClassroomPr
       }
     });
     room.on(Event.Disconnected, (reason) => {
+      hasLeft = true;
+      clearTimeout(planned);
       void saveRecording();
       setConnection(undefined);
       setView(undefined);
@@ -596,6 +703,7 @@ export function Classroom({ id, title, isHost, mark, hasVideoHost }: ClassroomPr
             isHost={isHost}
             onChange={announce}
             onVote={tellHosts}
+            onEnd={isHost ? refresh : refreshWithClass}
           />
         )}
       </div>
@@ -622,7 +730,15 @@ export function Classroom({ id, title, isHost, mark, hasVideoHost }: ClassroomPr
             </ol>
           </Section>
         )}
-        {board && <QuestionPanel classId={id} board={board} isHost={isHost} onChange={announce} />}
+        {board && (
+          <QuestionPanel
+            classId={id}
+            board={board}
+            isHost={isHost}
+            onChange={announce}
+            onVote={tellHosts}
+          />
+        )}
         <Section title={`People: ${people.length}`}>
           <ul
             className="max-h-72 divide-y overflow-y-auto text-sm"
@@ -630,59 +746,14 @@ export function Classroom({ id, title, isHost, mark, hasVideoHost }: ClassroomPr
             aria-label="People"
           >
             {people.map((person) => (
-              <li key={person.identity} className="space-y-2 py-2">
-                <span className="flex items-center gap-2">
-                  <span className="min-w-0 flex-1 truncate">
-                    {person.name}
-                    {person.isLocal && " (you)"}
-                    {person.isHost && (
-                      <span className="text-xs text-muted-foreground"> Teacher</span>
-                    )}
-                  </span>
-                  {hands.some((hand) => hand.identity === person.identity) && (
-                    <HandIcon className="size-4 text-amber-600" aria-label="Hand is up" />
-                  )}
-                  {person.canSpeak &&
-                    (person.hasMicrophone ? (
-                      <MicIcon
-                        className={`size-4 ${person.isSpeaking ? "text-primary" : ""}`}
-                        aria-label="Microphone is on"
-                      />
-                    ) : (
-                      <MicOffIcon
-                        className="size-4 text-muted-foreground"
-                        aria-label="Microphone is off"
-                      />
-                    ))}
-                </span>
-                {isHost && !person.isHost && (
-                  <span className="flex flex-wrap gap-2">
-                    <ActionButton
-                      action={async (state, data) => {
-                        const result = await controlStudent(state, data);
-                        announce();
-                        return result;
-                      }}
-                      values={{
-                        id,
-                        student: person.identity,
-                        what: person.canSpeak ? "listen" : "speak",
-                      }}
-                      label={person.canSpeak ? "Stop speaking" : "Let speak"}
-                    />
-                    <ActionButton
-                      action={controlStudent}
-                      values={{ id, student: person.identity, what: "remove" }}
-                      label="Remove"
-                      confirm={{
-                        title: `Remove ${person.name}?`,
-                        description:
-                          "The student cannot join again until you allow it on the class page.",
-                      }}
-                    />
-                  </span>
-                )}
-              </li>
+              <PersonRow
+                key={person.identity}
+                {...person}
+                classId={id}
+                isManaged={isHost && !person.isHost}
+                isHandUp={hands.some((hand) => hand.identity === person.identity)}
+                onChange={announce}
+              />
             ))}
           </ul>
         </Section>
