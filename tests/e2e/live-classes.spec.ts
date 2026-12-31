@@ -279,7 +279,7 @@ test("the class sees the whiteboard, a PDF and the lines of a student", async ({
 
 type Links = { links: RTCPeerConnection[] };
 
-/** The formats of the pictures that arrive at this page. */
+/** The formats and widths of the pictures that arrive at this page. */
 const formats = (page: Page) =>
   page.evaluate(async () => {
     const found: string[] = [];
@@ -287,7 +287,7 @@ const formats = (page: Page) =>
       const stats = await link.getStats();
       for (const entry of stats.values()) {
         if (entry.type === "inbound-rtp" && entry.kind === "video" && entry.framesDecoded > 0) {
-          found.push(stats.get(entry.codecId)?.mimeType);
+          found.push(`${stats.get(entry.codecId)?.mimeType} ${entry.frameWidth}`);
         }
       }
     }
@@ -349,8 +349,12 @@ test("a teacher teaches inside EduMame and a student takes part", async ({ brows
 
   await teacher.getByRole("button", { name: "Share screen" }).click();
   await plays(student, "Screen of Tara Teacher");
-  // With VP8 a shared screen stops on a weak upload.
-  await expect.poll(() => formats(student)).toContain("video/VP9");
+  // With VP8 a shared screen stops on a weak upload. Small text needs the full size.
+  const width = await teacher
+    .getByLabel("Screen of Tara Teacher")
+    .first()
+    .evaluate((node) => (node as HTMLVideoElement).videoWidth);
+  await expect.poll(() => formats(student), { timeout: 15_000 }).toContain(`video/VP9 ${width}`);
 
   await teacher.getByRole("button", { name: "Record", exact: true }).click();
   await expect(student.getByText("This class is being recorded.")).toBeVisible();
