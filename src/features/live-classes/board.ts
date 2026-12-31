@@ -43,6 +43,12 @@ export type Board = z.infer<typeof boardSchema>;
 const PULSE_MS = 20_000;
 /** At most one read each second, so that forty votes do not cause forty reads. */
 const PAUSE_MS = 1000;
+/**
+ * After a change that everyone hears of, each person waits a random time, up to this long for each
+ * person in the class. 200 reads at one moment make a small database slow for seconds.
+ */
+const SPREAD_MS = 15;
+const MAX_SPREAD_MS = 3000;
 export const BOARD_TOPIC = "board";
 
 /**
@@ -73,14 +79,24 @@ export function useBoard(classId: string, room: Room | undefined) {
     },
     [classId],
   );
-  const refresh = useCallback(() => {
-    if (waiting.current) return;
-    const pause = Math.max(0, lastRead.current + PAUSE_MS - Date.now());
-    waiting.current = setTimeout(() => {
-      waiting.current = undefined;
-      void read(false);
-    }, pause);
-  }, [read]);
+  const readWithin = useCallback(
+    (spread: number) => {
+      if (waiting.current) return;
+      const pause = Math.max(0, lastRead.current + PAUSE_MS - Date.now()) + Math.random() * spread;
+      waiting.current = setTimeout(() => {
+        waiting.current = undefined;
+        void read(false);
+      }, pause);
+    },
+    [read],
+  );
+  /** After something that this person did. */
+  const refresh = useCallback(() => readWithin(0), [readWithin]);
+  /** After something that the whole class hears of at the same moment. */
+  const refreshWithClass = useCallback(
+    () => readWithin(Math.min(MAX_SPREAD_MS, (room?.remoteParticipants.size ?? 0) * SPREAD_MS)),
+    [readWithin, room],
+  );
 
   const pulse = useEffectEvent(() => void read(true));
   useEffect(() => {
@@ -108,5 +124,5 @@ export function useBoard(classId: string, room: Room | undefined) {
     },
     [refresh, room],
   );
-  return { board, refresh, announce };
+  return { board, refresh, refreshWithClass, announce };
 }

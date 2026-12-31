@@ -1,7 +1,7 @@
 "use client";
 
-import { MaximizeIcon } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { MaximizeIcon, MinimizeIcon } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -42,26 +42,40 @@ type VideoStageProps = {
  */
 export function VideoStage({ mark, className, children }: VideoStageProps) {
   const stage = useRef<HTMLDivElement>(null);
-  const canFill = useSyncExternalStore(
-    () => () => {},
-    () => document.fullscreenEnabled,
-    () => false,
-  );
+  // An iPhone has no full screen for parts of a page, so there the stage covers the page.
+  const [isCovering, setIsCovering] = useState(false);
+  const fill = () => {
+    if (document.fullscreenEnabled) {
+      void stage.current?.requestFullscreen().catch(() => setIsCovering(true));
+    } else setIsCovering(true);
+  };
   return (
     <div className="space-y-2">
-      <div ref={stage} className={cn("relative overflow-hidden", className)}>
+      <div
+        ref={stage}
+        className={cn(
+          "relative overflow-hidden",
+          className,
+          isCovering &&
+            "fixed inset-0 z-50 max-w-none rounded-none bg-black [&_video]:aspect-auto [&_video]:h-full [&_video]:max-h-none [&_video]:w-full",
+        )}
+      >
         {children}
         {mark && <Watermark text={mark} />}
+        {isCovering && (
+          <Button
+            size="sm"
+            variant="secondary"
+            className="absolute top-3 right-3 z-20"
+            onClick={() => setIsCovering(false)}
+          >
+            <MinimizeIcon aria-hidden /> Close
+          </Button>
+        )}
       </div>
-      {canFill && (
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => void stage.current?.requestFullscreen().catch(() => undefined)}
-        >
-          <MaximizeIcon aria-hidden /> Full screen
-        </Button>
-      )}
+      <Button size="sm" variant="outline" onClick={fill}>
+        <MaximizeIcon aria-hidden /> Full screen
+      </Button>
     </div>
   );
 }
