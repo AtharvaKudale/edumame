@@ -63,6 +63,15 @@ The files are in `infra/video-server`. Without the three settings, the live clas
 For a first try, a free LiveKit Cloud project gives the same three values. In December 2026 it included 5,000 participant
 minutes a month and 100 people at once: about two classes of one hour with 40 students.
 
+A class of 200 needs more. In December 2026 the free plan refused the 101st person, and the Ship plan ($50 a month) took 1,000
+people and included 150,000 participant minutes (12 classes of one hour with 200) and 250 GB. A screen and camera of 3 Mbit/s
+for 200 students are up to 270 GB an hour, less when the picture stands still. An own server needs a network of about 1 Gbit/s
+for that, and a trial with the real number of people before it is relied on.
+
+Supabase allows 150 sign-ins and session renewals in 5 minutes for each address, 30 at one moment. The website signs people in
+from the addresses of Vercel, which they share. For big classes, raise the limit for token refreshes in Supabase under
+Authentication, Rate Limits.
+
 ## Video host for recordings and lesson videos
 
 Without these settings, recordings download as a file and lessons take videos up to 50 MB.

@@ -34,7 +34,7 @@ import { controlStudent, finishLiveClass } from "@/features/live-classes/actions
 import { BOARD_TOPIC, useBoard } from "@/features/live-classes/board";
 import { PollPanel, QuestionPanel } from "@/features/live-classes/engagement";
 import { canRecord, startRecording, type Recording } from "@/features/live-classes/recorder";
-import { SCREEN_SENDING, screenSize } from "@/features/live-classes/screen";
+import { LIVE_FPS, screenSending, screenSize } from "@/features/live-classes/screen";
 import type { Drawing } from "@/features/live-classes/drawing";
 import {
   addStudentInk,
@@ -332,7 +332,12 @@ export function Classroom({ id, title, isHost, mark, hasVideoHost }: ClassroomPr
     const room = new kit.Room({
       adaptiveStream: true,
       dynacast: true,
-      videoCaptureDefaults: { resolution: kit.VideoPresets.h720.resolution },
+      videoCaptureDefaults: {
+        resolution: { ...kit.VideoPresets.h720.resolution, frameRate: LIVE_FPS },
+      },
+      publishDefaults: {
+        videoEncoding: { maxBitrate: 2_000_000, maxFramerate: LIVE_FPS, priority: "low" },
+      },
       audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true },
     });
     const { RoomEvent: Event } = kit;
@@ -507,9 +512,10 @@ export function Classroom({ id, title, isHost, mark, hasVideoHost }: ClassroomPr
         selfBrowserSurface: "exclude",
         surfaceSwitching: "include",
         resolution: screenSize(),
-        contentHint: "text",
+        // "text" would hold the picture rate at 30.
+        contentHint: "motion",
       },
-      SCREEN_SENDING,
+      screenSending(),
     );
   };
   const toggleBoard = async () => {

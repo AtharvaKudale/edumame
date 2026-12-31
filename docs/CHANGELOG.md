@@ -2,9 +2,12 @@
 
 ## 0.8.1 (unreleased)
 
-- Shared screens and the whiteboard no longer stop on a weak upload. They are sent as VP9 with 15 pictures a second. At 1 Mbps
+- Shared screens and the whiteboard no longer stop on a weak upload. They are sent as VP9. At 1 Mbps
   a moving screen went from 1.5 to 14.8 pictures a second in a measurement, still in full size.
 - The classroom says when the internet of the teacher or the student is weak.
+- Shared screens, the whiteboard and the camera go up to 45 pictures a second. In a measurement a moving full size screen arrived
+  with 45, and the voice waited 30 ms as before. The voice goes first on a weak upload. Firefox and Safari send screens with 15,
+  and most cameras give 30.
 - Live classes for 200 students. After a change that the whole class hears of, the reads spread over up to 3 seconds, because 200
   at one moment kept a small database busy for up to 6 seconds. New votes for a question reach the other students within 20
   seconds. The page of the teacher draws only the people who changed.

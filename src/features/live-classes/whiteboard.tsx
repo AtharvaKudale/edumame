@@ -25,7 +25,7 @@ import {
   type DrawingState,
   type Ink,
 } from "@/features/live-classes/drawing";
-import { SCREEN_SENDING } from "@/features/live-classes/screen";
+import { screenRate, screenSending } from "@/features/live-classes/screen";
 
 export const WHITEBOARD_TRACK = "whiteboard";
 export const INK_TOPIC = "ink";
@@ -108,12 +108,13 @@ export function Whiteboard({ room, kit, isLive, onReady }: WhiteboardProps) {
 
   useEffect(() => {
     if (!isLive) return;
-    const track = canvas.current!.captureStream(15).getVideoTracks()[0]!;
-    track.contentHint = "text";
+    const track = canvas.current!.captureStream(screenRate()).getVideoTracks()[0]!;
+    // "text" would hold the picture rate at 30.
+    track.contentHint = "motion";
     const published = room.localParticipant.publishTrack(track, {
       source: kit.Track.Source.ScreenShare,
       name: WHITEBOARD_TRACK,
-      ...SCREEN_SENDING,
+      ...screenSending(),
     });
     published.catch(() => toast.error("The class does not see the whiteboard. Open it again."));
     return () => {
