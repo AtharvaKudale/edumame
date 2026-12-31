@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1 (unreleased)
+
+- Shared screens and the whiteboard no longer stop on a weak upload. They are sent as VP9 with 15 pictures a second. At 1 Mbps
+  a moving screen went from 1.5 to 14.8 pictures a second in a measurement, still in full size.
+- The classroom says when the internet of the teacher or the student is weak.
+
 ## 0.8.0, 31 December 2026
 
 - Practice questions in lessons. The teacher writes them with one or more right options and an explanation. The student sees

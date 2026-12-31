@@ -277,6 +277,23 @@ test("the class sees the whiteboard, a PDF and the lines of a student", async ({
   await expect(teacher.getByText("1 of 2")).toBeVisible();
 });
 
+type Links = { links: RTCPeerConnection[] };
+
+/** The formats of the pictures that arrive at this page. */
+const formats = (page: Page) =>
+  page.evaluate(async () => {
+    const found: string[] = [];
+    for (const link of (window as unknown as Links).links) {
+      const stats = await link.getStats();
+      for (const entry of stats.values()) {
+        if (entry.type === "inbound-rtp" && entry.kind === "video" && entry.framesDecoded > 0) {
+          found.push(stats.get(entry.codecId)?.mimeType);
+        }
+      }
+    }
+    return found;
+  });
+
 test("a teacher teaches inside EduMame and a student takes part", async ({ browser, isMobile }) => {
   test.skip(isMobile, "One viewport is enough for the workflow");
   test.setTimeout(120_000);
@@ -288,6 +305,15 @@ test("a teacher teaches inside EduMame and a student takes part", async ({ brows
   await plays(teacher, "Tara Teacher");
 
   const student = await open(browser, "student1");
+  await student.addInitScript(() => {
+    const links: RTCPeerConnection[] = ((window as unknown as Links).links = []);
+    window.RTCPeerConnection = class extends RTCPeerConnection {
+      constructor(settings?: RTCConfiguration) {
+        super(settings);
+        links.push(this);
+      }
+    };
+  });
   await student.goto(path);
   await student.getByRole("link", { name: "Join class" }).click();
   await student.getByRole("button", { name: "Enter classroom" }).click();
@@ -323,6 +349,8 @@ test("a teacher teaches inside EduMame and a student takes part", async ({ brows
 
   await teacher.getByRole("button", { name: "Share screen" }).click();
   await plays(student, "Screen of Tara Teacher");
+  // With VP8 a shared screen stops on a weak upload.
+  await expect.poll(() => formats(student)).toContain("video/VP9");
 
   await teacher.getByRole("button", { name: "Record", exact: true }).click();
   await expect(student.getByText("This class is being recorded.")).toBeVisible();

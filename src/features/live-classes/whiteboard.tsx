@@ -25,6 +25,7 @@ import {
   type DrawingState,
   type Ink,
 } from "@/features/live-classes/drawing";
+import { SCREEN_SENDING } from "@/features/live-classes/screen";
 
 export const WHITEBOARD_TRACK = "whiteboard";
 export const INK_TOPIC = "ink";
@@ -112,8 +113,7 @@ export function Whiteboard({ room, kit, isLive, onReady }: WhiteboardProps) {
     const published = room.localParticipant.publishTrack(track, {
       source: kit.Track.Source.ScreenShare,
       name: WHITEBOARD_TRACK,
-      screenShareEncoding: { maxBitrate: 1_500_000, maxFramerate: 15 },
-      degradationPreference: "maintain-resolution",
+      ...SCREEN_SENDING,
     });
     published.catch(() => toast.error("The class does not see the whiteboard. Open it again."));
     return () => {
