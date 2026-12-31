@@ -9,6 +9,7 @@ import { canRecord } from "@/features/live-classes/recorder";
 export const SCREEN_SENDING: TrackPublishOptions = {
   videoCodec: "vp9",
   // One size, so a weak upload carries one picture. Slow viewers get fewer pictures of it.
+  simulcast: false,
   scalabilityMode: "L1T3",
   // For a viewer whose device cannot play VP9. It is sent only while there is one.
   backupCodec: { codec: "vp8", encoding: { maxBitrate: 1_000_000, maxFramerate: 15 } },
