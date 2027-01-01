@@ -66,6 +66,20 @@ export type UploadTarget = {
   maxMegabytes: number;
 };
 
+/**
+ * A saved choice can be gone from the options, for example an archived course or a person who
+ * left. It stays in the form, so that saving another field does not remove it.
+ */
+const withSaved = (
+  options: readonly Option[],
+  saved: readonly string[] = [],
+): readonly Option[] => [
+  ...options,
+  ...saved
+    .filter((value) => value && !options.some((option) => option.value === value))
+    .map((value) => ({ value, label: "Saved choice, no longer offered" })),
+];
+
 export function FormField({ field, error }: { field: Field; error?: string }) {
   const id = useId();
   if (field.type === "hidden") return <input type="hidden" name={field.name} value={field.value} />;
@@ -113,7 +127,7 @@ export function FormField({ field, error }: { field: Field; error?: string }) {
       <fieldset className="space-y-2 sm:col-span-2" aria-describedby={shared["aria-describedby"]}>
         <legend className="mb-2 text-sm font-medium">{label}</legend>
         <div className="grid max-h-56 gap-2 overflow-y-auto sm:grid-cols-2">
-          {field.options.map((option) => (
+          {withSaved(field.options, field.defaultValues).map((option) => (
             <div key={option.value} className="flex items-center gap-2">
               <Checkbox
                 id={`${id}-${option.value}`}
@@ -146,7 +160,7 @@ export function FormField({ field, error }: { field: Field; error?: string }) {
           <NativeSelectOption value="" disabled={required}>
             {field.emptyLabel ?? (required ? "Choose an option" : "None")}
           </NativeSelectOption>
-          {field.options.map((option) => (
+          {withSaved(field.options, [field.defaultValue ?? ""]).map((option) => (
             <NativeSelectOption key={option.value} value={option.value}>
               {option.label}
             </NativeSelectOption>

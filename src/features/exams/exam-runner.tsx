@@ -20,6 +20,7 @@ type SaveState = "saved" | "saving" | "failed";
 const TYPING_PAUSE_MS = 1000;
 const RETRY_MS = 5000;
 const NEXT_SECTION_MS = 2000;
+const HAND_IN_AGAIN_SECONDS = 5;
 
 const formatRemaining = (seconds: number) => {
   const parts = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60];
@@ -54,6 +55,8 @@ export function ExamRunner({ paper, examId, instituteId }: ExamRunnerProps) {
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const pending = useRef(new Map<string, Answer>());
   const hasSubmitted = useRef(false);
+  /** After the end, the seconds until the next try to hand in. */
+  const nextTryIn = useRef(0);
 
   async function send(questionId: string) {
     const answer = pending.current.get(questionId);
@@ -107,7 +110,9 @@ export function ExamRunner({ paper, examId, instituteId }: ExamRunnerProps) {
       const result = await submitAttempt(IDLE, formData).catch(() => null);
       if (!result || result.status === "error") {
         hasSubmitted.current = false;
-        toast.error(result?.message ?? "Not handed in. Check your connection and try again.");
+        toast.error(result?.message ?? "Not handed in. Check your connection and try again.", {
+          id: "hand-in",
+        });
       }
     });
   }
@@ -116,8 +121,14 @@ export function ExamRunner({ paper, examId, instituteId }: ExamRunnerProps) {
   const tick = useEffectEvent((left: number) => {
     setRemaining(left);
     if (left > 0) return;
-    if (isLastSection) submit();
-    else {
+    if (isLastSection) {
+      if (nextTryIn.current > 0) {
+        nextTryIn.current--;
+        return;
+      }
+      nextTryIn.current = HAND_IN_AGAIN_SECONDS;
+      submit();
+    } else {
       for (const timer of timers.current.values()) clearTimeout(timer);
       void Promise.all([...pending.current.keys()].map(send));
     }

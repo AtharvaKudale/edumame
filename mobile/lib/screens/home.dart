@@ -176,25 +176,38 @@ class _FamilyHome extends ConsumerWidget {
 }
 
 final _teacherProvider = FutureProvider.autoDispose<({int assignments, int papers})>((ref) async {
-  await requireSession(ref);
-  final (submissions, papers) = await (
-    db
-        .from('assignment_submissions')
-        .select('assignment_id, enrollment_id, assignment_evaluations(submission_id)')
-        .order('attempt_no', ascending: false)
-        .limit(1000),
+  final session = await requireSession(ref);
+  final (unmarked, papers) = await (
+    rpcOr(
+      'count_unmarked_work',
+      {'p_institute_id': session.instituteId},
+      () async => countUnmarked(
+        await db
+            .from('assignment_submissions')
+            .select(
+              'assignment_id, enrollment_id, '
+              'assignment_evaluations(submission_id), assignment_returns(submission_id)',
+            )
+            .order('attempt_no', ascending: false)
+            .limit(1000),
+      ),
+    ),
     db.from('exam_attempts').count().eq('status', 'submitted'),
   ).wait;
-  return (assignments: countUnmarked(submissions), papers: papers);
+  return (assignments: unmarked as int, papers: papers);
 });
 
-/// Only the newest version of each student's work needs marks. Expects the
-/// newest first.
+/// Only the newest version of each student's work needs marks. Returned work waits for
+/// the student. Expects the newest first.
 int countUnmarked(List<Json> submissions) {
   final seen = <String>{};
   return submissions
       .where((row) => seen.add('${row['assignment_id']}|${row['enrollment_id']}'))
-      .where((row) => rowsOf(row['assignment_evaluations']).isEmpty)
+      .where(
+        (row) =>
+            rowsOf(row['assignment_evaluations']).isEmpty &&
+            rowsOf(row['assignment_returns']).isEmpty,
+      )
       .length;
 }
 

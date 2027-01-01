@@ -82,12 +82,18 @@ class _TakeAttendanceScreenState extends ConsumerState<TakeAttendanceScreen> {
                 : session.eq('timetable_entry_id', target.entryId!))
             .maybeSingle(),
         // The students of that day, also those who left the batch since.
-        db
-            .from('enrollments')
-            .select('id, student_id, students(full_name, admission_no)')
-            .eq('batch_id', target.batchId)
-            .lte('enrolled_on', target.date)
-            .or('ended_on.is.null,ended_on.gte.${target.date}'),
+        rpcOr('attendance_students', {'p_batch_id': target.batchId, 'p_on': target.date}, () async {
+          final rows = await db
+              .from('enrollments')
+              .select('id, student_id, students(full_name, admission_no)')
+              .eq('batch_id', target.batchId)
+              .lte('enrolled_on', target.date)
+              .or('ended_on.is.null,ended_on.gte.${target.date}');
+          return [
+            for (final row in rows)
+              {'enrollment_id': row['id'], 'student_id': row['student_id'], ...?row['students']},
+          ];
+        }).then(rowsOf),
         db
             .from('leave_requests')
             .select('student_id')
@@ -107,14 +113,16 @@ class _TakeAttendanceScreenState extends ConsumerState<TakeAttendanceScreen> {
         // As on the website: approved leave is preselected, and the teacher can change it.
         final away = {for (final row in leave) row['student_id']};
         for (final row in enrollments) {
-          if (away.contains(row['student_id'])) _status.putIfAbsent(row['id'], () => 'excused');
+          if (away.contains(row['student_id'])) {
+            _status.putIfAbsent(row['enrollment_id'], () => 'excused');
+          }
         }
         _students = [
           for (final row in enrollments)
             (
-              id: row['id'] as String,
-              name: (row['students']?['full_name'] ?? '') as String,
-              number: (row['students']?['admission_no'] ?? '') as String,
+              id: row['enrollment_id'] as String,
+              name: (row['full_name'] ?? '') as String,
+              number: (row['admission_no'] ?? '') as String,
             ),
         ]..sort((a, b) => a.name.compareTo(b.name));
       });

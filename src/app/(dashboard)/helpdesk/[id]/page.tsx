@@ -37,7 +37,8 @@ export default async function TicketPage({ params }: PageProps<"/helpdesk/[id]">
       .from("help_replies")
       .select("id, body, author_name, is_office, is_internal, created_at")
       .eq("ticket_id", id)
-      .order("created_at")
+      // The newest, when there are very many. They are shown from old to new.
+      .order("created_at", { ascending: false })
       .limit(500)
       .then(unwrap),
     isOffice
@@ -118,23 +119,25 @@ export default async function TicketPage({ params }: PageProps<"/helpdesk/[id]">
         />
       </Section>
       <ol className="space-y-4">
-        {[{ ...ticket, is_office: false, is_internal: false }, ...replies].map((post) => (
-          <li key={post.id}>
-            <Card className={post.is_internal ? "border-dashed" : undefined}>
-              <CardContent className="space-y-3 text-sm">
-                <p className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{post.author_name}</span>
-                  {post.is_office && <StatusBadge status="office" />}
-                  {post.is_internal && <StatusBadge status="office_only" />}
-                  <span className="text-muted-foreground">
-                    {formatDateTime(post.created_at, session.timeZone)}
-                  </span>
-                </p>
-                <p className="max-w-prose break-words whitespace-pre-line">{post.body}</p>
-              </CardContent>
-            </Card>
-          </li>
-        ))}
+        {[{ ...ticket, is_office: false, is_internal: false }, ...replies.toReversed()].map(
+          (post) => (
+            <li key={post.id}>
+              <Card className={post.is_internal ? "border-dashed" : undefined}>
+                <CardContent className="space-y-3 text-sm">
+                  <p className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium">{post.author_name}</span>
+                    {post.is_office && <StatusBadge status="office" />}
+                    {post.is_internal && <StatusBadge status="office_only" />}
+                    <span className="text-muted-foreground">
+                      {formatDateTime(post.created_at, session.timeZone)}
+                    </span>
+                  </p>
+                  <p className="max-w-prose break-words whitespace-pre-line">{post.body}</p>
+                </CardContent>
+              </Card>
+            </li>
+          ),
+        )}
       </ol>
       <Section title="Reply">
         <ActionForm

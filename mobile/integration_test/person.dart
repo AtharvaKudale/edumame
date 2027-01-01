@@ -28,6 +28,8 @@ extension Person on WidgetTester {
       await pump(const Duration(milliseconds: 100));
       final target = finder.hitTestable();
       final rect = target.evaluate().isEmpty ? null : getRect(target.first);
+      // The keyboard can slide over it after the first scroll.
+      if (rect == null && i % 10 == 9) await ensureVisible(finder.first);
       if (rect != null && rect == last) break;
       last = rect;
     }

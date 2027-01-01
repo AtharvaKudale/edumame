@@ -6,6 +6,10 @@ export function formatDate(value: string | null | undefined): string {
   );
 }
 
+/** The day at the institute on which an instant falls. */
+export const formatDay = (value: string | null | undefined, timeZone: string) =>
+  formatDate(value && isoToZoned(value, timeZone));
+
 /** "2026-12-01" becomes "Dec 2026". */
 export function formatMonth(value: string): string {
   return new Intl.DateTimeFormat("en-GB", {

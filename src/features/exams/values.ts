@@ -62,6 +62,19 @@ export type ReviewItem = {
   options: { body: string; is_selected: boolean; is_correct: boolean }[];
 };
 
+type Place = { id: string; position: number; exam_sections: { position: number } | null } | null;
+
+/** The order on the paper: by section, then by position, as the database numbers the questions. */
+export function comparePlaces(a: Place, b: Place): number {
+  const section = (place: Place) => place?.exam_sections?.position ?? Infinity;
+  const inSections = section(a) === section(b) ? 0 : section(a) - section(b);
+  return (
+    inSections ||
+    (a?.position ?? 0) - (b?.position ?? 0) ||
+    (a?.id ?? "").localeCompare(b?.id ?? "")
+  );
+}
+
 export const formatScore = (marks: number, max: number) =>
   `${marks} of ${max} (${Math.round((marks / max) * 1000) / 10}%)`;
 

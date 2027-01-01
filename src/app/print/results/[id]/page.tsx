@@ -5,7 +5,7 @@ import { PrintHeader } from "@/components/shared/print-header";
 import { formatScore } from "@/features/exams/values";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDay } from "@/lib/format";
 import { isUuid } from "@/lib/list-params";
 import { createClient } from "@/lib/supabase/server";
 
@@ -57,7 +57,7 @@ export default async function ResultSheetPage({ params }: PageProps<"/print/resu
               <td className="py-2 pr-3">
                 {row.enrollments.batches?.courses?.name} {row.enrollments.batches?.name}
               </td>
-              <td className="py-2 pr-3">{formatDate(row.published_at)}</td>
+              <td className="py-2 pr-3">{formatDay(row.published_at, session.timeZone)}</td>
               <td className="py-2 pr-3 tabular-nums">
                 {formatScore(row.total_marks, row.max_marks)}
               </td>

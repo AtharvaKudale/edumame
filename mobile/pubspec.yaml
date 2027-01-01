@@ -2,7 +2,7 @@ name: edumame
 description: "EduMame for students, parents and teachers."
 publish_to: 'none'
 # The number after + must grow with every file given to testers. Version 0.1.0 went out as 2001.
-version: 0.3.2+4003
+version: 0.3.3+4004
 
 environment:
   sdk: ^3.14.4

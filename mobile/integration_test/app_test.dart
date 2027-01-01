@@ -112,9 +112,12 @@ void main() {
     await tester.waitFor(find.text('0 of 1 answered'));
     await answer(!isFirstWritten);
     await tester.waitFor(find.text('Saved'));
+    // The time ends while the question "Hand in?" is open. Both close, and the exam counts.
     await tester.tapOn(find.byKey(const Key('submit')));
-    await tester.tapOn(find.widgetWithText(FilledButton, 'Hand in').last);
-    await tester.waitFor(find.textContaining('Handed in'));
+    await tester.waitFor(find.byType(AlertDialog));
+    await tester.waitFor(find.textContaining('Handed in'), seconds: 75);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(AlertDialog), findsNothing);
     final answers = await db
         .from('exam_attempts')
         .select('status, exams!inner(title)')
@@ -151,6 +154,8 @@ void main() {
     await tester.waitFor(find.text('Enter 5 to 720'));
     await tester.write('minutes', '45');
     await tester.tapText('Save');
+    // The form, with the same text in its field, slides away first.
+    await tester.pump(const Duration(seconds: 1));
     final task = find.text('Revise $tag');
     final list = find.byType(Scrollable).hitTestable().first;
     await tester.waitFor(find.textContaining('(today)', skipOffstage: false));

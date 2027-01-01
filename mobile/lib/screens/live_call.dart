@@ -138,18 +138,27 @@ class LiveCall extends ChangeNotifier {
     room.addListener(_tellSoon);
     _pulse = Timer.periodic(const Duration(seconds: 20), (_) => _read(isPulse: true));
     _tell();
-    final earlier = rowsOf(await db.rpc('live_class_chat', params: {'p_id': classId}));
-    chat = [
-      for (final row in earlier)
-        (name: row['is_mine'] == true ? 'You' : row['author_name'], text: row['body']),
-      ...chat,
-    ];
+    try {
+      final earlier = rowsOf(await db.rpc('live_class_chat', params: {'p_id': classId}));
+      // The visit can end while this loads.
+      if (_room != room) return;
+      chat = [
+        for (final row in earlier)
+          (name: row['is_mine'] == true ? 'You' : row['author_name'], text: row['body']),
+        ...chat,
+      ];
+    } catch (_) {
+      // The class goes on without the earlier messages.
+    }
     await _read(isPulse: true);
     if (isHost) {
       // Each one on its own, so a teacher who allows only one of them can still teach.
-      for (final turnOn in [me!.setMicrophoneEnabled, me!.setCameraEnabled]) {
+      for (final turnOn in [
+        () => me?.setMicrophoneEnabled(true),
+        () => me?.setCameraEnabled(true),
+      ]) {
         try {
-          await turnOn(true);
+          await turnOn();
         } catch (_) {}
       }
     }

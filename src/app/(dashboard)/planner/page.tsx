@@ -72,7 +72,7 @@ export default async function PlannerPage({ searchParams }: PageProps<"/planner"
       .then(unwrap),
     supabase
       .from("exams")
-      .select("id, title, opens_at")
+      .select("id, title, opens_at, exam_batches(batch_id)")
       .eq("status", "published")
       .gte("opens_at", from)
       .lt("opens_at", until)
@@ -88,11 +88,14 @@ export default async function PlannerPage({ searchParams }: PageProps<"/planner"
       text: `Due: ${row.title}`,
       href: `/assignments/${row.id}`,
     })),
-    ...exams.map((row) => ({
-      day: dayOf(row.opens_at),
-      text: `Exam: ${row.title}`,
-      href: `/exams/${row.id}`,
-    })),
+    // A parent sees the exams of every child, so each child gets only those of its own batches.
+    ...exams
+      .filter((row) => row.exam_batches.some(({ batch_id }) => batches.includes(batch_id)))
+      .map((row) => ({
+        day: dayOf(row.opens_at),
+        text: `Exam: ${row.title}`,
+        href: `/exams/${row.id}`,
+      })),
   ];
   const fields = (task: {
     title?: string;

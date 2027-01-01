@@ -64,6 +64,10 @@ String startOfWeek(String day) => addDays(day, 1 - DateTime.parse('${day}T00:00:
 String dayOf(String instant, String timeZone) =>
     isoDate(tz.TZDateTime.from(DateTime.parse(instant), _zone(timeZone)));
 
+/// The same, in the form that people read.
+String formatDay(String? instant, String timeZone) =>
+    instant == null ? '–' : formatDate(dayOf(instant, timeZone));
+
 /// The first instant of a day at the institute.
 String startOfDay(String day, String timeZone) {
   final date = DateTime.parse(day);

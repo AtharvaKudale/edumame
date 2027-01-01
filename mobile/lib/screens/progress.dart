@@ -148,7 +148,7 @@ class _Badges extends ConsumerWidget {
             leading: const Icon(Icons.workspace_premium_outlined),
             title: Text(_badges[row['kind']] ?? humanize(row['kind'])),
             subtitle: Text(
-              '${row['students']?['full_name'] ?? ''}: ${row['detail']}\n${formatDate(row['earned_at'])}',
+              '${row['students']?['full_name'] ?? ''}: ${row['detail']}\n${formatDay(row['earned_at'], ref.watch(activeSessionProvider).timeZone)}',
             ),
           ),
       ],

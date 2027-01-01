@@ -10,6 +10,7 @@ import 'package:edumame/screens/assignments.dart';
 import 'package:edumame/screens/exams.dart';
 import 'package:edumame/screens/home.dart';
 import 'package:edumame/screens/live_classes.dart';
+import 'package:edumame/screens/planner.dart';
 import 'package:edumame/screens/progress.dart';
 import 'package:edumame/screens/take_attendance.dart';
 import 'package:edumame/ui/form_sheet.dart';
@@ -269,6 +270,38 @@ void main() {
       ]),
       1,
     );
+  });
+
+  test('returned work waits for the student, not for marks', () {
+    expect(
+      countUnmarked([
+        {
+          'assignment_id': 'a',
+          'enrollment_id': 'x',
+          'assignment_evaluations': [],
+          'assignment_returns': [
+            {'submission_id': 's'},
+          ],
+        },
+      ]),
+      0,
+    );
+  });
+
+  test('a day just after midnight in India', () {
+    expect(formatDay('2026-12-28T20:00:00Z', 'Asia/Kolkata'), '29 Dec 2026');
+    expect(formatDay(null, 'Asia/Kolkata'), '–');
+  });
+
+  test('the planner shows a child only the exams of its batches', () {
+    Json exam(List<String> batches) => {
+      'exam_batches': [
+        for (final batch in batches) {'batch_id': batch},
+      ],
+    };
+    expect(isExamOf(exam(['a', 'b']), ['b']), isTrue);
+    expect(isExamOf(exam(['a']), ['b']), isFalse);
+    expect(isExamOf(exam([]), ['b']), isTrue);
   });
 
   test('the state of an exam', () {

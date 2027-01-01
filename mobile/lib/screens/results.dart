@@ -41,6 +41,7 @@ class ResultsBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Only the student may open the marked paper.
     final isStudent = ref.watch(portalProvider) == Portal.student;
+    final timeZone = ref.watch(activeSessionProvider).timeZone;
     return AsyncList(
       provider: _resultsProvider,
       refresh: _resultsProvider.future,
@@ -71,7 +72,7 @@ class ResultsBody extends ConsumerWidget {
                   [
                     data.subjects[row['exams']['subject_id']] ?? '',
                     if (!isStudent) row['enrollments']['students']['full_name'],
-                    formatDate(row['published_at']),
+                    formatDay(row['published_at'], timeZone),
                     if (row['rank'] != null)
                       'Rank ${row['rank']} of ${row['students']}, percentile ${formatNumber(row['percentile'])}',
                   ].join('\n'),

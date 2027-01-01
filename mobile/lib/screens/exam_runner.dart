@@ -173,7 +173,11 @@ class _ExamRunnerScreenState extends ConsumerState<ExamRunnerScreen> {
     setState(() => _isSubmitting = true);
     // After the frame, because PopScope still blocks leaving during this one.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.pop();
+      if (!mounted) return;
+      // A question such as "Hand in?" can be open when the time ends. It goes first.
+      final own = ModalRoute.of(context);
+      Navigator.of(context).popUntil((route) => route == own || route.isFirst);
+      context.pop();
     });
   }
 

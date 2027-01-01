@@ -142,6 +142,16 @@ class ActivePortal extends Notifier<Portal?> {
   }
 }
 
+/// Calls a function that an older EduMame server does not have yet.
+Future<dynamic> rpcOr(String function, Json params, Future<dynamic> Function() older) async {
+  try {
+    return await db.rpc(function, params: params);
+  } on PostgrestException catch (error) {
+    if (error.code != 'PGRST202') rethrow;
+    return older();
+  }
+}
+
 /// Subject names, which several screens show beside an id.
 final subjectNamesProvider = FutureProvider.autoDispose<Map<String, String>>((ref) async {
   await requireSession(ref);

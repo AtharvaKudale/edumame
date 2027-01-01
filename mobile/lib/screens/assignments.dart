@@ -151,7 +151,7 @@ String? _returnedWith(Json work) {
 }
 
 /// Every student with their newest work: first what waits for marks, then what is
-/// marked, then who has not handed in. Expects the newest work first.
+/// marked or returned, then who has not handed in. Expects the newest work first.
 List<({Json enrollment, Json? work})> sortedWork(List<Json> enrollments, List<Json> work) {
   final rows = [
     for (final enrollment in enrollments)
@@ -160,7 +160,8 @@ List<({Json enrollment, Json? work})> sortedWork(List<Json> enrollments, List<Js
         work: work.where((row) => row['enrollment_id'] == enrollment['id']).firstOrNull,
       ),
   ];
-  int rank(Json? work) => work == null ? 2 : (_evaluationOf(work) == null ? 0 : 1);
+  int rank(Json? work) =>
+      work == null ? 2 : (_evaluationOf(work) == null && _returnedWith(work) == null ? 0 : 1);
   String name(Json enrollment) => enrollment['students']['full_name'];
   return rows..sort((a, b) {
     final order = rank(a.work).compareTo(rank(b.work));
@@ -270,7 +271,13 @@ class AssignmentScreen extends ConsumerWidget {
               trailing: work == null
                   ? const StatusChip('not_handed_in')
                   : evaluation == null
-                  ? StatusChip(work['is_late'] == true ? 'late' : 'to_mark')
+                  ? StatusChip(
+                      _returnedWith(work) != null
+                          ? 'returned'
+                          : work['is_late'] == true
+                          ? 'late'
+                          : 'to_mark',
+                    )
                   : Text(
                       '${formatNumber(evaluation['marks'])} of ${formatNumber(data.row['max_marks'])}',
                     ),

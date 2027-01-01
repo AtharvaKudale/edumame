@@ -3001,6 +3001,11 @@ isOneToOne: false
 "attach_paper_scan":
 { Args: { "p_answer_id": string,"p_path": string,"p_type": string }; Returns: undefined
                            },
+"attendance_students":
+{ Args: { "p_batch_id": string,"p_on": string }; Returns: {
+              "admission_no": string,"enrollment_id": string,"full_name": string,"student_id": string
+            }[]
+                           },
 "batch_progress":
 { Args: { "p_batch_id": string }; Returns: {
               "completed": number,"enrollment_id": string,"lessons": number,"student_name": string,"subject_id": string,"subject_name": string
@@ -3049,6 +3054,9 @@ isOneToOne: false
                            },
 "copy_timetable":
 { Args: { "p_effective_from": string,"p_timetable_id": string }; Returns: string
+                           },
+"count_unmarked_work":
+{ Args: { "p_institute_id": string }; Returns: number
                            },
 "decide_adjustment":
 { Args: { "p_adjustment_id": string,"p_decision": string,"p_note"?: string }; Returns: undefined

@@ -16,7 +16,7 @@ import { getOwnerOptions } from "@/features/admissions/options";
 import { ENQUIRY_STATUSES, toOptions } from "@/features/admissions/values";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
-import { formatDate, humanize } from "@/lib/format";
+import { formatDate, formatDay, humanize } from "@/lib/format";
 import { likePattern, oneOf, PAGE_SIZE, pageHref, readListParams } from "@/lib/list-params";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -59,7 +59,7 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/enquir
       {tab === "followups" ? (
         <FollowupsDue params={params} today={session.today} />
       ) : (
-        <EnquiryList params={params} owners={owners} />
+        <EnquiryList params={params} owners={owners} timeZone={session.timeZone} />
       )}
     </>
   );
@@ -70,9 +70,11 @@ type Params = Awaited<PageProps<"/enquiries">["searchParams"]>;
 async function EnquiryList({
   params,
   owners,
+  timeZone,
 }: {
   params: Params;
   owners: { value: string; label: string }[];
+  timeZone: string;
 }) {
   const { page, q, from, to, get } = readListParams(params);
   const status = oneOf(get("status"), ENQUIRY_STATUSES);
@@ -129,7 +131,11 @@ async function EnquiryList({
             cell: (row) => (row.owner_id && ownerNames.get(row.owner_id)) || "–",
           },
           { id: "status", header: "Status", cell: (row) => <StatusBadge status={row.status} /> },
-          { id: "created", header: "Received", cell: (row) => formatDate(row.created_at) },
+          {
+            id: "created",
+            header: "Received",
+            cell: (row) => formatDay(row.created_at, timeZone),
+          },
         ]}
       />
       <TablePagination

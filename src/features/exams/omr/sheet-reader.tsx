@@ -55,48 +55,50 @@ export function SheetReader({ examId, questions, students }: SheetReaderProps) {
           ...current,
           { key: crypto.randomUUID(), file: `${file.name}${part}`, text },
         ]);
-      const canvases = await renderPages(file, { width: PHOTO_WIDTH, maxPages: MAX_PAGES }).catch(
-        () => null,
-      );
-      if (!canvases) {
-        fail("The file cannot be opened. Use a JPEG, PNG or PDF.");
-        continue;
-      }
-      for (const [at, canvas] of canvases.entries()) {
-        const part = canvases.length > 1 ? `, page ${at + 1}` : "";
-        const picture = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
-        // Lets the page show how far the reading is.
-        await new Promise((resolve) => setTimeout(resolve));
-        const result = readSheetPhoto(picture, (code) =>
-          code.examId === examId && names.has(code.enrollmentId)
-            ? (pages[code.page - 1] ?? null)
-            : null,
-        );
-        if (result.error !== undefined) {
-          const name = result.code && names.get(result.code.enrollmentId);
-          fail(result.error, name ? `${part} (${name})` : part);
-          continue;
+      try {
+        let at = 0;
+        for await (const { canvas, count } of renderPages(file, {
+          width: PHOTO_WIDTH,
+          maxPages: MAX_PAGES,
+        })) {
+          at++;
+          const part = count > 1 ? `, page ${at}` : "";
+          const picture = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+          // Lets the page show how far the reading is.
+          await new Promise((resolve) => setTimeout(resolve));
+          const result = readSheetPhoto(picture, (code) =>
+            code.examId === examId && names.has(code.enrollmentId)
+              ? (pages[code.page - 1] ?? null)
+              : null,
+          );
+          if (result.error !== undefined) {
+            const name = result.code && names.get(result.code.enrollmentId);
+            fail(result.error, name ? `${part} (${name})` : part);
+            continue;
+          }
+          const { code, rows } = result;
+          const kinds = new Map(questions.map(({ id, kind }) => [id, kind]));
+          const sheet: Sheet = {
+            key: `${code.enrollmentId}/${code.page}`,
+            file: `${file.name}${part}`,
+            enrollmentId: code.enrollmentId,
+            page: code.page,
+            answers: Object.fromEntries(rows.map(({ questionId, filled }) => [questionId, filled])),
+            toCheck: rows
+              .filter(
+                ({ questionId, filled, isDoubtful }) =>
+                  isDoubtful ||
+                  filled.length === 0 ||
+                  (filled.length > 1 && kinds.get(questionId) !== "multiple"),
+              )
+              .map(({ questionId }) => questionId),
+            state: "ready",
+          };
+          // A newer photo of the same sheet takes the place of the older one.
+          setSheets((current) => [...current.filter(({ key }) => key !== sheet.key), sheet]);
         }
-        const { code, rows } = result;
-        const kinds = new Map(questions.map(({ id, kind }) => [id, kind]));
-        const sheet: Sheet = {
-          key: `${code.enrollmentId}/${code.page}`,
-          file: `${file.name}${part}`,
-          enrollmentId: code.enrollmentId,
-          page: code.page,
-          answers: Object.fromEntries(rows.map(({ questionId, filled }) => [questionId, filled])),
-          toCheck: rows
-            .filter(
-              ({ questionId, filled, isDoubtful }) =>
-                isDoubtful ||
-                filled.length === 0 ||
-                (filled.length > 1 && kinds.get(questionId) !== "multiple"),
-            )
-            .map(({ questionId }) => questionId),
-          state: "ready",
-        };
-        // A newer photo of the same sheet takes the place of the older one.
-        setSheets((current) => [...current.filter(({ key }) => key !== sheet.key), sheet]);
+      } catch {
+        fail("The file cannot be opened. Use a JPEG, PNG or PDF.");
       }
     }
     setProgress(undefined);

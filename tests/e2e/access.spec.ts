@@ -235,3 +235,18 @@ for (const [name, allowed] of Object.entries(ALLOWED)) {
     }
   });
 }
+
+test("an address with a wrong page or date still opens", async ({ page, isMobile }) => {
+  test.skip(isMobile, "One screen size is enough");
+  await signedIn(page, "admin");
+  for (const path of ["/students", "/fees", "/enquiries", "/audit-log", "/reports", "/exams"]) {
+    await page.goto(`${path}?page=99`);
+    await expect(page.getByText("Nothing on this page"), path).toBeVisible();
+    await expect(page.getByText("Something went wrong"), path).toBeHidden();
+  }
+  await page.goto("/attendance?date=2026-02-31");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Attendance");
+  const choice = page.getByRole("combobox", { name: "Batch and subject" });
+  await choice.locator("xpath=ancestor::form").getByRole("button", { name: "Apply" }).click();
+  await expect(page).toHaveURL(/\/attendance\?date=/);
+});

@@ -50,7 +50,7 @@ final _weekProvider = FutureProvider.autoDispose.family<_Week, ({String student,
         .order('due_at', ascending: true),
     db
         .from('exams')
-        .select('id, title, opens_at')
+        .select('id, title, opens_at, exam_batches(batch_id)')
         .eq('status', 'published')
         .gte('opens_at', from)
         .lt('opens_at', until)
@@ -66,14 +66,22 @@ final _weekProvider = FutureProvider.autoDispose.family<_Week, ({String student,
           link: '/assignments/${row['id']}',
         ),
       for (final row in exams)
-        (
-          day: dayOf(row['opens_at'], session.timeZone),
-          text: 'Exam: ${row['title']}',
-          link: '/exams/${row['id']}',
-        ),
+        if (isExamOf(row, batches))
+          (
+            day: dayOf(row['opens_at'], session.timeZone),
+            text: 'Exam: ${row['title']}',
+            link: '/exams/${row['id']}',
+          ),
     ],
   );
 });
+
+/// A parent sees the exams of every child, so each child gets only those of its own batches.
+/// An older server does not tell the batches.
+bool isExamOf(Json exam, List<String> batches) {
+  final own = rowsOf(exam['exam_batches']);
+  return own.isEmpty || own.any((row) => batches.contains(row['batch_id']));
+}
 
 /// A change that touches no row was not allowed, or the row is gone.
 void _expectChanged(List<Json> rows) {

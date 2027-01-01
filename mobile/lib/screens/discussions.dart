@@ -141,10 +141,11 @@ final _topicProvider = FutureProvider.autoDispose
             .from('discussion_replies')
             .select('id, body, storage_path, author_name, is_staff_author, hidden_at, created_at')
             .eq('topic_id', id)
-            .order('created_at', ascending: true)
+            // The newest, when there are very many. They are shown from old to new.
+            .order('created_at', ascending: false)
             .limit(500),
       ).wait;
-      return (topic: topic, replies: replies);
+      return (topic: topic, replies: replies.reversed.toList());
     });
 
 class TopicScreen extends ConsumerWidget {

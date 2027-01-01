@@ -14,7 +14,7 @@ import { applicationFields } from "@/features/admissions/forms";
 import { APPLICATION_STATUSES, toOptions } from "@/features/admissions/values";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
-import { formatDate } from "@/lib/format";
+import { formatDay } from "@/lib/format";
 import { likePattern, oneOf, PAGE_SIZE, pageHref, readListParams } from "@/lib/list-params";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -97,7 +97,11 @@ export default async function ApplicationsPage({ searchParams }: PageProps<"/app
           { id: "course", header: "Course", cell: (row) => row.courses?.name },
           { id: "phone", header: "Guardian phone", cell: (row) => row.guardian_phone },
           { id: "status", header: "Status", cell: (row) => <StatusBadge status={row.status} /> },
-          { id: "created", header: "Received", cell: (row) => formatDate(row.created_at) },
+          {
+            id: "created",
+            header: "Received",
+            cell: (row) => formatDay(row.created_at, session.timeZone),
+          },
         ]}
       />
       <TablePagination

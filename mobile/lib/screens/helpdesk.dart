@@ -99,10 +99,11 @@ final _ticketProvider = FutureProvider.autoDispose
             .from('help_replies')
             .select('id, body, author_name, is_office, is_internal, created_at')
             .eq('ticket_id', id)
-            .order('created_at', ascending: true)
+            // The newest, when there are very many. They are shown from old to new.
+            .order('created_at', ascending: false)
             .limit(500),
       ).wait;
-      return (ticket: ticket, replies: replies);
+      return (ticket: ticket, replies: replies.reversed.toList());
     });
 
 class TicketScreen extends ConsumerWidget {

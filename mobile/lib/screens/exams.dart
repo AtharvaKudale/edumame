@@ -123,7 +123,7 @@ class ExamScreen extends ConsumerWidget {
                 LabelValue('Closes', formatDateTime(exam['closes_at'], timeZone)),
                 LabelValue('Time', formatCount(exam['duration_minutes'], 'minute')),
                 LabelValue('Written', exam['is_on_paper'] == true ? 'On paper' : 'In the app'),
-                if (exam['is_on_paper'] != true)
+                if (isStudent && exam['is_on_paper'] != true)
                   LabelValue('Attempts', '${data.attempts.length} of ${exam['max_attempts']} used'),
                 LabelValue('Status', humanize(state)),
               ],
@@ -156,7 +156,8 @@ class ExamScreen extends ConsumerWidget {
                 },
               ),
             const SizedBox(height: 16),
-            if (data.attempts.isNotEmpty)
+            // A parent or teacher would see the attempts of several students under this title.
+            if (isStudent && data.attempts.isNotEmpty)
               Section(
                 title: 'Your attempts',
                 children: [

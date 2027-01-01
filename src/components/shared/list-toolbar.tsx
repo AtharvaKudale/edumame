@@ -8,7 +8,14 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 export type Filter =
-  | { type: "select"; name: string; label: string; value?: string; options: readonly Option[] }
+  | {
+      type: "select";
+      name: string;
+      label: string;
+      value?: string;
+      options: readonly Option[];
+      /** Leaves out "all". */ required?: boolean;
+    }
   | { type: "date"; name: string; label: string; value?: string };
 
 type ListToolbarProps = {
@@ -42,9 +49,12 @@ export function ListToolbar({ action, search, filters = [], hidden = {} }: ListT
             key={filter.name}
             name={filter.name}
             aria-label={filter.label}
+            required={filter.required}
             defaultValue={filter.value ?? ""}
           >
-            <NativeSelectOption value="">{filter.label}: all</NativeSelectOption>
+            <NativeSelectOption value="" disabled={filter.required}>
+              {filter.required ? `Choose: ${filter.label}` : `${filter.label}: all`}
+            </NativeSelectOption>
             {filter.options.map((option) => (
               <NativeSelectOption key={option.value} value={option.value}>
                 {option.label}
