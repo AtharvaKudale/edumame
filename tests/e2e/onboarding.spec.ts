@@ -94,7 +94,7 @@ test("a new student asks to join, is admitted and starts", async ({
   await student.goto("/dashboard");
   await expect(student.getByText("New here?")).toBeVisible();
   await student.getByRole("link", { name: "Start" }).click();
-  await student.getByRole("button", { name: "Go to my dashboard" }).click();
+  await student.getByRole("button", { name: "Go to my home page" }).click();
   await expect(student).toHaveURL(/\/dashboard$/);
   await expect(student.getByText("New here?")).toHaveCount(0);
 
@@ -165,7 +165,7 @@ test("a parent is linked to a student, and a teacher gets a role", async ({
   await choosePassword(guest, await invitationLink(request, teacherEmail));
   await expect(guest.getByLabel("Full name")).toHaveValue(teacher);
   await guest.getByLabel("Phone").fill("9555555555");
-  await guest.getByRole("button", { name: "Go to my dashboard" }).click();
+  await guest.getByRole("button", { name: "Go to my home page" }).click();
   await expect(guest).toHaveURL(/\/dashboard$/);
 });
 

@@ -72,7 +72,7 @@ export default async function WelcomePage() {
             .
           </p>
         )}
-        <ActionForm action={finishWelcome} submitLabel="Go to my dashboard" fields={fields} />
+        <ActionForm action={finishWelcome} submitLabel="Go to my home page" fields={fields} />
       </Section>
     </>
   );

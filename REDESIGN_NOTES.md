@@ -75,6 +75,13 @@ Branch `ui/ux`, from `main` at version 0.9.0. The owner named the branch `ui/ux`
 - axe found a search button whose name did not match its text, and error text with too little contrast. Both are corrected. The
   tests now also cover dark colors, the search and the help.
 
+### Every screen
+
+- 80 kinds of website screens were pictured on a computer and a phone, and about 40 app screens on an emulator. Corrected: two
+  columns of details on phones, the background of attendance lists, the width of the printed result sheet.
+- Not pictured, because they need a request, a payslip or a running class: the live classroom, the page of one request to join,
+  the printed payslip, certificate and question paper. They use the same parts, and the browser tests open most of them.
+
 ## Skipped, and why
 
 - **Remembered filters:** a list that hides rows because of a filter from last week confuses a new user.
