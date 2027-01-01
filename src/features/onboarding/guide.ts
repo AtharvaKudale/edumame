@@ -35,7 +35,7 @@ export const FIRST_STEPS: Record<Role, readonly Step[]> = {
   teacher: [
     { title: "Timetable", text: "See when and whom you teach.", href: "/timetable" },
     { title: "Attendance", text: "Take attendance in your classes.", href: "/attendance" },
-    { title: "Learning content", text: "Add lessons for your batches.", href: "/learning" },
+    { title: "Lessons", text: "Add lessons for your batches.", href: "/learning" },
     { title: "Assignments", text: "Give work and mark it.", href: "/assignments" },
   ],
   librarian: [
@@ -44,9 +44,9 @@ export const FIRST_STEPS: Record<Role, readonly Step[]> = {
   ],
   student: [
     { title: "Timetable", text: "See your classes of the week.", href: "/timetable" },
-    { title: "Learning content", text: "Open your lessons and videos.", href: "/learning" },
+    { title: "Lessons", text: "Open your lessons and videos.", href: "/learning" },
     { title: "Assignments", text: "See what is due, and hand it in.", href: "/assignments" },
-    { title: "Examinations", text: "See your next exams.", href: "/exams" },
+    { title: "Exams", text: "See your next exams.", href: "/exams" },
   ],
   parent: [
     { title: "Attendance", text: "See if your child was in class.", href: "/attendance" },

@@ -53,6 +53,13 @@ test("an exam is set, taken with autosave and handed in", async ({ browser, isMo
   await student.reload();
   await expect(student.getByRole("radio", { name: "4" })).toBeChecked();
   await expect(student.getByRole("textbox")).toHaveValue("By induction");
+  // An exam shows no way to other pages, and a mark stays after a reload.
+  await expect(student.getByRole("navigation", { name: "Main" })).toBeHidden();
+  await student.getByRole("button", { name: "Check again later" }).first().click();
+  await student.reload();
+  await expect(
+    student.getByRole("link", { name: "Question 1, answered, to check again" }),
+  ).toBeVisible();
   await confirm(student, "Hand in");
   await expect(student.getByText("Handed in").last()).toBeVisible();
   await expect(student.getByRole("button", { name: "Start exam" })).toBeHidden();

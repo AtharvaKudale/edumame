@@ -43,24 +43,30 @@ export function DataTable<Row>({
     cn(column.align === "end" && "text-right tabular-nums");
 
   return (
-    <div className="overflow-hidden rounded-lg border bg-card" aria-busy={isLoading}>
-      <Table>
+    <div className="stacked-table overflow-hidden rounded-xl border bg-card" aria-busy={isLoading}>
+      {/* The roles stay when a phone shows each row as a card. */}
+      <Table role="table">
         <TableCaption className="sr-only">{caption}</TableCaption>
-        <TableHeader>
-          <TableRow>
+        <TableHeader role="rowgroup">
+          <TableRow role="row">
             {columns.map((column) => (
-              <TableHead key={column.id} scope="col" className={alignment(column)}>
+              <TableHead
+                key={column.id}
+                role="columnheader"
+                scope="col"
+                className={alignment(column)}
+              >
                 {column.header}
               </TableHead>
             ))}
           </TableRow>
         </TableHeader>
-        <TableBody>
+        <TableBody role="rowgroup">
           {isLoading ? (
             Array.from({ length: LOADING_ROWS }, (_, index) => (
-              <TableRow key={index}>
+              <TableRow role="row" key={index}>
                 {columns.map((column) => (
-                  <TableCell key={column.id}>
+                  <TableCell key={column.id} role="cell" data-label={column.header}>
                     <Skeleton
                       className={cn("h-4 w-full max-w-32", column.align === "end" && "ml-auto")}
                     />
@@ -69,14 +75,21 @@ export function DataTable<Row>({
               </TableRow>
             ))
           ) : rows.length === 0 ? (
-            <TableRow className="hover:bg-transparent">
-              <TableCell colSpan={columns.length}>{emptyState}</TableCell>
+            <TableRow role="row" className="hover:bg-transparent">
+              <TableCell role="cell" colSpan={columns.length}>
+                {emptyState}
+              </TableCell>
             </TableRow>
           ) : (
             rows.map((row) => (
-              <TableRow key={getRowKey(row)}>
+              <TableRow role="row" key={getRowKey(row)}>
                 {columns.map((column) => (
-                  <TableCell key={column.id} className={alignment(column)}>
+                  <TableCell
+                    key={column.id}
+                    role="cell"
+                    data-label={column.header}
+                    className={alignment(column)}
+                  >
                     {column.cell(row)}
                   </TableCell>
                 ))}

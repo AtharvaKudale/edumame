@@ -3,9 +3,11 @@ import {
   NotificationCenter,
   type NotificationCenterProps,
 } from "@/components/layout/notification-center";
+import { CommandPalette } from "@/components/layout/command-palette";
+import { HelpPanel } from "@/components/layout/help-panel";
 import { PageBreadcrumbs, type Crumb } from "@/components/layout/page-breadcrumbs";
 import { PathBreadcrumbs } from "@/components/layout/path-breadcrumbs";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { HideOnFocusPage, PhoneBar } from "@/components/layout/phone-bar";
 import { UserMenu, type ShellUser } from "@/components/layout/user-menu";
 import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -43,23 +45,29 @@ export function AppShell({
       </a>
       <AppSidebar roles={user.roles} institute={institute} />
       <SidebarInset className="min-w-0">
-        <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-4">
-          <SidebarTrigger />
-          <Separator orientation="vertical" className="mr-1 h-4! self-center!" />
+        <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-1 border-b bg-card px-3 md:px-4">
+          <HideOnFocusPage>
+            <SidebarTrigger />
+            <Separator orientation="vertical" className="mr-2 h-4! self-center!" />
+          </HideOnFocusPage>
           <div className="min-w-0 flex-1">
             {crumbs ? <PageBreadcrumbs crumbs={crumbs} /> : <PathBreadcrumbs roles={user.roles} />}
           </div>
+          <HideOnFocusPage>
+            <CommandPalette roles={user.roles} />
+            <HelpPanel roles={user.roles} />
+          </HideOnFocusPage>
           <NotificationCenter {...notifications} />
-          <ThemeToggle />
           <UserMenu user={user} signOutAction={signOutAction} />
         </header>
         <div
           id="content"
           tabIndex={-1}
-          className="mx-auto w-full max-w-7xl space-y-6 p-4 outline-none md:p-6"
+          className="mx-auto w-full max-w-7xl space-y-6 p-4 pb-24 outline-none md:p-6"
         >
           {children}
         </div>
+        <PhoneBar roles={user.roles} />
       </SidebarInset>
     </SidebarProvider>
   );

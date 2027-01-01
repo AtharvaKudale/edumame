@@ -20,9 +20,9 @@ describe("getNavigation", () => {
     expect(titles("admission_staff")).not.toContain("Fees and receipts");
     expect(titles("accountant")).toContain("Fee structures");
     expect(titles("teacher")).not.toContain("Fees and receipts");
-    expect(titles("student")).toContain("Examinations");
-    expect(titles("parent")).toContain("Examinations");
-    expect(titles("parent")).not.toContain("Learning content");
+    expect(titles("student")).toContain("Exams");
+    expect(titles("parent")).toContain("Exams");
+    expect(titles("parent")).not.toContain("Lessons");
   });
 
   it("drops groups with no items and merges several roles without duplicates", () => {

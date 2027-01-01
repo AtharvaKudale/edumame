@@ -191,7 +191,7 @@ const PersonRow = memo(function PersonRow({
           {isLocal && " (you)"}
           {isHost && <span className="text-xs text-muted-foreground"> Teacher</span>}
         </span>
-        {isHandUp && <HandIcon className="size-4 text-amber-600" aria-label="Hand is up" />}
+        {isHandUp && <HandIcon className="size-4 text-warning" aria-label="Hand is up" />}
         {canSpeak &&
           (hasMicrophone ? (
             <MicIcon

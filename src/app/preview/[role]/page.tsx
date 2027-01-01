@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { isRole, ROLE_LABELS, ROLES } from "@/config/roles";
 import { isLayoutPreviewEnabled } from "@/lib/env";
 
+import { DesignSamples } from "./design-samples";
 import { FeedbackSamples } from "./feedback-samples";
 
 export const metadata: Metadata = { title: "Layout preview", robots: { index: false } };
@@ -38,7 +39,7 @@ export default async function LayoutPreviewPage({ params }: PageProps<"/preview/
     >
       <PageHeader
         title={`${ROLE_LABELS[role]} portal`}
-        description="Layout preview with no data. The badge beside each menu item is the milestone that builds it."
+        description="The colors and shared parts, without data."
       />
       <nav aria-label="Roles" className="flex flex-wrap gap-2">
         {ROLES.map((option) => (
@@ -49,6 +50,7 @@ export default async function LayoutPreviewPage({ params }: PageProps<"/preview/
           </Button>
         ))}
       </nav>
+      <DesignSamples />
       <section className="space-y-3">
         <h2 className="font-medium">Empty table</h2>
         <DataTable

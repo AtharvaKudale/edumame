@@ -30,7 +30,7 @@ import {
 } from "@/lib/list-params";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Reconciliation" };
+export const metadata: Metadata = { title: "Bank and cash check" };
 
 export default async function ReconciliationPage({ searchParams }: PageProps<"/reconciliation">) {
   const session = await requirePermission("payments.reconcile");
@@ -54,7 +54,7 @@ export default async function ReconciliationPage({ searchParams }: PageProps<"/r
   return (
     <>
       <PageHeader
-        title="Reconciliation"
+        title="Bank and cash check"
         description="Check that recorded payments reached the bank, and that the cash box is right."
         actions={
           <>
@@ -101,7 +101,7 @@ export default async function ReconciliationPage({ searchParams }: PageProps<"/r
         />
       </div>
       <LinkTabs
-        label="Reconciliation views"
+        label="Kinds of checks"
         current={tab}
         tabs={[
           { value: "deposits", label: "Bank deposits", href: "/reconciliation" },

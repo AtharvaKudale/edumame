@@ -1,8 +1,9 @@
 "use client";
 
-import { GraduationCapIcon } from "lucide-react";
+import { ChevronDownIcon, GraduationCapIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Collapsible } from "radix-ui";
 
 import {
   Sidebar,
@@ -12,36 +13,17 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { getNavigation, type NavItem } from "@/config/navigation";
+import { getMenu, isFocusPage, isInside, type NavGroup, type NavItem } from "@/config/navigation";
 import type { Role } from "@/config/roles";
 import { siteConfig } from "@/config/site";
 
 function NavigationItem({ item, pathname }: { item: NavItem; pathname: string }) {
-  const { title, icon: Icon, href, milestone } = item;
-
-  if (!href) {
-    return (
-      <SidebarMenuItem>
-        <SidebarMenuButton disabled tooltip={`${title} (planned)`}>
-          <Icon aria-hidden />
-          <span>{title}</span>
-        </SidebarMenuButton>
-        <SidebarMenuBadge
-          className="text-muted-foreground"
-          aria-label={`Planned for milestone ${milestone}`}
-        >
-          M{milestone}
-        </SidebarMenuBadge>
-      </SidebarMenuItem>
-    );
-  }
-
-  const isActive = pathname === href || pathname.startsWith(`${href}/`);
+  const { title, icon: Icon, href } = item;
+  const isActive = isInside(pathname, href);
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild isActive={isActive} tooltip={title}>
@@ -54,12 +36,38 @@ function NavigationItem({ item, pathname }: { item: NavItem; pathname: string })
   );
 }
 
+/** Pages of other days. Closed, except for the group of the page that is open. */
+function MoreGroup({ group, pathname }: { group: NavGroup; pathname: string }) {
+  const hasCurrent = group.items.some(({ href }) => isInside(pathname, href));
+  // The key gives the group its state again when the person moves into it or out of it.
+  return (
+    <Collapsible.Root key={String(hasCurrent)} defaultOpen={hasCurrent}>
+      <Collapsible.Trigger className="group flex h-9 w-full items-center justify-between gap-2 rounded-lg px-2 text-sm text-muted-foreground outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring">
+        {group.title}
+        <ChevronDownIcon
+          aria-hidden
+          className="size-4 transition-transform group-data-[state=open]:rotate-180"
+        />
+      </Collapsible.Trigger>
+      <Collapsible.Content>
+        <SidebarMenu className="pb-2">
+          {group.items.map((item) => (
+            <NavigationItem key={item.href} item={item} pathname={pathname} />
+          ))}
+        </SidebarMenu>
+      </Collapsible.Content>
+    </Collapsible.Root>
+  );
+}
+
 export type SidebarInstitute = { name: string; logo?: string };
 
 type AppSidebarProps = { roles: readonly Role[]; institute?: SidebarInstitute };
 
 export function AppSidebar({ roles, institute }: AppSidebarProps) {
   const pathname = usePathname();
+  const { daily, more } = getMenu(roles);
+  if (isFocusPage(pathname)) return null;
 
   return (
     <Sidebar collapsible="icon">
@@ -89,18 +97,25 @@ export function AppSidebar({ roles, institute }: AppSidebarProps) {
       </SidebarHeader>
       <SidebarContent>
         <nav aria-label="Main">
-          {getNavigation(roles).map((group) => (
-            <SidebarGroup key={group.title}>
-              <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {daily.map((item) => (
+                  <NavigationItem key={item.href} item={item} pathname={pathname} />
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+          {more.length > 0 && (
+            <SidebarGroup className="border-t group-data-[collapsible=icon]:hidden">
+              <SidebarGroupLabel>More</SidebarGroupLabel>
               <SidebarGroupContent>
-                <SidebarMenu>
-                  {group.items.map((item) => (
-                    <NavigationItem key={item.title} item={item} pathname={pathname} />
-                  ))}
-                </SidebarMenu>
+                {more.map((group) => (
+                  <MoreGroup key={group.title} group={group} pathname={pathname} />
+                ))}
               </SidebarGroupContent>
             </SidebarGroup>
-          ))}
+          )}
         </nav>
       </SidebarContent>
       <SidebarRail />

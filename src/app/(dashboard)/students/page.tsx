@@ -8,6 +8,8 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { TablePagination } from "@/components/shared/table-pagination";
 import { getBatchOptions } from "@/features/academics/options";
+import { StudentQuickView } from "@/features/students/quick-view";
+import { pageTitle } from "@/config/navigation";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { isUuid, likePattern, PAGE_SIZE, pageHref, readListParams } from "@/lib/list-params";
@@ -15,8 +17,18 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Students" };
 
+type Enrollment = {
+  status: string;
+  batches: { name: string; courses: { name: string } | null } | null;
+};
+const activeBatches = (enrollments: readonly Enrollment[]) =>
+  enrollments
+    .filter(({ status }) => status === "active")
+    .map(({ batches }) => `${batches?.courses?.name ?? ""} ${batches?.name ?? ""}`.trim())
+    .join(", ");
+
 export default async function StudentsPage({ searchParams }: PageProps<"/students">) {
-  await requirePermission("students.read");
+  const session = await requirePermission("students.read");
   const params = await searchParams;
   const { page, q, from, to, get } = readListParams(params);
   const batch = get("batch");
@@ -40,7 +52,7 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
 
   return (
     <>
-      <PageHeader title="Students" />
+      <PageHeader title={pageTitle(session.roles, "/students")} />
       <ListToolbar
         action="/students"
         search={{ value: q, label: "Search name or admission no." }}
@@ -75,15 +87,22 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
           {
             id: "batches",
             header: "Active batches",
-            cell: (row) =>
-              row.enrollments
-                .filter(({ status }) => status === "active")
-                .map(({ batches }) =>
-                  `${batches?.courses?.name ?? ""} ${batches?.name ?? ""}`.trim(),
-                )
-                .join(", ") || "–",
+            cell: (row) => activeBatches(row.enrollments) || "–",
           },
           { id: "status", header: "Status", cell: (row) => <StatusBadge status={row.status} /> },
+          {
+            id: "quick",
+            header: "",
+            align: "end",
+            cell: (row) => (
+              <StudentQuickView
+                id={row.id}
+                name={row.full_name}
+                admissionNo={row.admission_no}
+                batches={activeBatches(row.enrollments)}
+              />
+            ),
+          },
         ]}
       />
       <TablePagination

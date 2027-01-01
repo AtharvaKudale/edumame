@@ -26,7 +26,7 @@ import {
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Learning content" };
+export const metadata: Metadata = { title: "Lessons" };
 
 export default async function LearningPage({ searchParams }: PageProps<"/learning">) {
   const session = await requirePermission("content.read");
@@ -46,7 +46,7 @@ export default async function LearningPage({ searchParams }: PageProps<"/learnin
   return (
     <>
       <PageHeader
-        title="Learning content"
+        title="Lessons"
         actions={
           canManage && (
             <FormDialog

@@ -25,7 +25,7 @@ export function IdCard({ card, session }: { card: CardData; session: Session }) 
       aria-label={`ID card of ${card.name}`}
       className="flex h-[54mm] w-[86mm] break-inside-avoid flex-col overflow-hidden rounded-lg border border-neutral-400 bg-white text-black"
     >
-      <header className="flex items-center gap-2 bg-indigo-700 px-3 py-1.5 text-white print:[print-color-adjust:exact]">
+      <header className="flex items-center gap-2 bg-sky-700 px-3 py-1.5 text-white print:[print-color-adjust:exact]">
         {/* eslint-disable-next-line @next/next/no-img-element -- a private file behind a redirect */}
         {logo && <img src={logo} alt="" className="h-6 w-auto rounded-sm bg-white" />}
         <p className="truncate text-sm font-semibold">{session.instituteName}</p>
