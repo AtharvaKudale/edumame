@@ -46,7 +46,7 @@ applied to the hosted database on 28 December 2026. Nothing has been released to
    Everyone else is invited from the Users page.
 
 State on 28 December 2026: all steps are done, and email goes out through the owner's SMTP server. The hosted site
-runs version 0.8.0 with all migrations up to `20261231100000_hosted_videos.sql`, released on 31 December 2026.
+runs version 0.9.0 with all migrations up to `20270102100000_onboarding.sql`, released on 2 January 2027.
 
 ## Video server for live classes
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.9.0 (unreleased)
+## 0.9.0, 2 January 2027
 
 Onboarding of new people. It needs migration `20270102100000_onboarding.sql`:
 
@@ -16,7 +16,7 @@ Onboarding of new people. It needs migration `20270102100000_onboarding.sql`:
   until they finish it.
 - The message after saving a form also shows when the form is no longer on the page, such as after a decision.
 
-## 0.8.1 (unreleased)
+## 0.8.1, 2 January 2027
 
 - Shared screens and the whiteboard no longer stop on a weak upload. They are sent as VP9. At 1 Mbps
   a moving screen went from 1.5 to 14.8 pictures a second in a measurement, still in full size.

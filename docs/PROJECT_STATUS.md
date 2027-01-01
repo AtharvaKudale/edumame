@@ -13,10 +13,9 @@ deferred. The [feature matrix](FEATURE_MATRIX.md) and [changelog](CHANGELOG.md) 
 - Version 0.8.0 (practice questions, course progress, lessons that open on a date, returned work, live class tools, videos
   on Bunny Stream) was released on 31 December 2026 with the owner's approval. No video was uploaded to the real Bunny
   account yet.
-- Version 0.8.1 with the corrections of the review (branch `build/bug-fixes`, migration `20270101100000_bug_fixes.sql`) waits
-  for the owner's approval to release it.
-- Version 0.9.0, onboarding of new people (branch `build/onboarding`, on top of 0.8.1, migration
-  `20270102100000_onboarding.sql`), waits for the owner's approval to release it.
+- Versions 0.8.1 (corrections of the review) and 0.9.0 (onboarding of new people) were released on 2 January 2027 with the
+  owner's approval. The join page of each institute stays closed until an administrator opens it in the settings. No real
+  invitation from a request was sent on the live site.
 - Versions 0.4.0 to 0.7.0 were released on 29 December 2026 with the owner's approval.
 - A video server for live classes, which the owner has to choose and pay for. See [DEPLOYMENT.md](DEPLOYMENT.md).
 - The owner chose more features on 28 December 2026. All of them are built: small additions; branches,
