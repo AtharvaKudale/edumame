@@ -105,11 +105,12 @@ export function CommandPalette({ roles }: { roles: readonly Role[] }) {
         <Button
           variant="outline"
           className="justify-start font-normal text-muted-foreground max-lg:w-10 max-lg:justify-center max-lg:border-transparent max-lg:px-0 lg:w-56"
-          aria-label="Search"
         >
           <SearchIcon aria-hidden />
-          <span className="flex-1 text-left max-lg:hidden">Search</span>
-          <kbd className="rounded border bg-muted px-1.5 text-xs max-lg:hidden">Ctrl K</kbd>
+          <span className="flex-1 text-left max-lg:sr-only">Search</span>
+          <kbd aria-hidden className="rounded border bg-muted px-1.5 text-xs max-lg:hidden">
+            Ctrl K
+          </kbd>
         </Button>
       </DialogTrigger>
       <DialogContent

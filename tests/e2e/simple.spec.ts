@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { signedIn } from "./helpers";
+import { signedIn, submitDialog, unique } from "./helpers";
 
 test("the search opens pages and students with the keyboard", async ({ page, isMobile }) => {
   test.skip(isMobile, "A phone has no keyboard shortcut");
@@ -26,7 +26,7 @@ test("a student finds no records in the search", async ({ page }) => {
 
 test("help shows the steps of the role", async ({ page }) => {
   await signedIn(page, "teacher");
-  await page.getByRole("button", { name: "Help" }).click();
+  await page.getByRole("button", { name: "Help", exact: true }).click();
   await page.getByRole("dialog").getByRole("link", { name: "Write the questions" }).click();
   await expect(page).toHaveURL(/\/question-banks$/);
   await expect(page.getByRole("dialog")).toBeHidden();
@@ -48,4 +48,26 @@ test("a phone has the daily pages and the menu at the bottom", async ({ page, is
   await expect(page).toHaveURL(/\/fees$/);
   await bar.getByRole("button", { name: "Menu" }).click();
   await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+});
+
+test("a request of a parent is on the home page of the office", async ({ browser, isMobile }) => {
+  test.skip(isMobile, "One viewport is enough for the workflow");
+  const parent = await (await browser.newContext()).newPage();
+  await signedIn(parent, "parent1");
+  await parent.goto("/leave");
+  await submitDialog(
+    parent,
+    "Apply for leave",
+    {
+      "First day": "2099-03-01",
+      "Last day": "2099-03-02",
+      Reason: unique("Wedding"),
+    },
+    "Send",
+  );
+  const admin = await (await browser.newContext()).newPage();
+  await signedIn(admin, "admin");
+  await admin.getByRole("link", { name: /Decide: .* for leave/ }).click();
+  await expect(admin).toHaveURL(/\/leave\?status=pending$/);
+  await expect(admin.getByRole("button", { name: "Approve" }).first()).toBeVisible();
 });

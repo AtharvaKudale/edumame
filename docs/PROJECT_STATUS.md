@@ -10,6 +10,8 @@ deferred. The [feature matrix](FEATURE_MATRIX.md) and [changelog](CHANGELOG.md) 
 
 ## Pending
 
+- Version 0.10.0, the redesign, is on the branch `ui/ux` and waits for the approval of the owner. It changes no data. The phone
+  app with the same design is on `ui/ux-app`.
 - Version 0.8.0 (practice questions, course progress, lessons that open on a date, returned work, live class tools, videos
   on Bunny Stream) was released on 31 December 2026 with the owner's approval. No video was uploaded to the real Bunny
   account yet.
@@ -31,16 +33,16 @@ deferred. The [feature matrix](FEATURE_MATRIX.md) and [changelog](CHANGELOG.md) 
 
 Run on Windows 11 with Node.js 24 on 2 January 2027, against the local stack:
 
-| Check                                                       | Result                                                                                                                             |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run format:check`, `npm run lint`, `npm run typecheck` | Passed                                                                                                                             |
-| `npm test`                                                  | 146 of 146 passed                                                                                                                  |
-| Database tests                                              | 1190 of 1190 passed, 29 files                                                                                                      |
-| `npm run build`                                             | Passed                                                                                                                             |
-| `npm run test:e2e` (Chrome, desktop and phone)              | 103 passed, 3 failed and 44 skipped because one screen size is enough for them. The three failures passed on a fresh test database |
-| Accessibility, WCAG A and AA, all tested pages              | No violation found by axe                                                                                                          |
-| `npm audit`                                                 | 0 known vulnerabilities                                                                                                            |
-| Backup and restore on the local stack                       | All rows and rules matched                                                                                                         |
+| Check                                                       | Result                                                                                      |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `npm run format:check`, `npm run lint`, `npm run typecheck` | Passed                                                                                      |
+| `npm test`                                                  | 165 of 165 passed                                                                           |
+| Database tests                                              | 1190 of 1190 passed, 29 files                                                               |
+| `npm run build`                                             | Passed                                                                                      |
+| `npm run test:e2e` (Chrome, desktop and phone)              | 116 passed, 3 failed because the test database was not new. The three passed on a fresh one |
+| Accessibility, WCAG A and AA, all tested pages              | No violation found by axe                                                                   |
+| `npm audit`                                                 | 0 known vulnerabilities                                                                     |
+| Backup and restore on the local stack                       | All rows and rules matched                                                                  |
 
 Speed with 3,000 students and 240,000 attendance records, database time only: lists and personal pages under 10 ms, parent
 attendance totals 76 ms, dues and payments reports under 0.5 seconds, 90-day attendance reports for an administrator 1 to 2 seconds.

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.10.0, not released
+
+Redesign, so that a new person finds the way. The database, the addresses and the rules did not change. See
+[REDESIGN_NOTES.md](../REDESIGN_NOTES.md).
+
+- A short menu with the daily pages of each role. All other pages are in groups under "More". Phones have a bar with the four
+  most used pages.
+- The home page of every role starts with "To do now": what waits, with one button for each.
+- Help shows the steps of each task of the role, in order. Every page of the menu says in one sentence what it is for.
+- Search with Ctrl+K for pages and tasks. Staff also find students, enquiries, applications and invoices that they may see.
+- Quick view of a student in the list: contacts, guardians and fees to pay.
+- An exam in progress shows no menu. It has an overview of the questions and marks to check again.
+- Tables are cards on a phone. New colors, larger buttons and fields, and icons for every state.
+- Plainer names, such as "Lessons", "Exams" and "Bank and cash check".
+
 ## 0.9.0, 2 January 2027
 
 Onboarding of new people. It needs migration `20270102100000_onboarding.sql`:
