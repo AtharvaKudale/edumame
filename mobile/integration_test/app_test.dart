@@ -315,6 +315,8 @@ void main() {
     await tester.startAs('parent1');
     await tester.waitFor(find.text('Fees to pay'));
     expect(find.text('Assignments'), findsNothing);
+    // The child handed it in, so the parent has nothing to do about it.
+    expect(find.textContaining('Worksheet $tag'), findsNothing);
     await tester.tapOn(find.text('Attendance').last);
     await tester.waitFor(find.text('Total'));
     await tester.waitFor(find.widgetWithText(StatusChip, 'Late'));
@@ -367,6 +369,13 @@ void main() {
     await tester.openMore('Helpdesk');
     await tester.tapRow('Ticket $tag');
     await tester.waitFor(find.text('The app is slow.'));
+  });
+
+  testWidgets('every office role gets its home page', (tester) async {
+    for (final name in ['admin', 'admissions', 'manager', 'librarian']) {
+      await tester.startAs(name);
+      await tester.waitFor(find.text('To do now'));
+    }
   });
 
   testWidgets('office staff get notices and signing out ends the session', (tester) async {

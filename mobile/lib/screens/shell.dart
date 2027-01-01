@@ -281,7 +281,7 @@ class MoreBody extends ConsumerWidget {
           ),
         if (!isOffice)
           Section(
-            title: 'Class and fees',
+            title: isTeacher ? 'Classes' : 'Class and fees',
             children: [
               if (isParent)
                 link('Timetable', 'The classes of a week', Icons.calendar_view_week, '/timetable'),

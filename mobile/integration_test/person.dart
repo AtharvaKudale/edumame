@@ -50,11 +50,11 @@ extension Person on WidgetTester {
   /// The menu under More is longer than the screen.
   Future<void> openMore(String text) async {
     await tapText('More');
-    await scrollUntilVisible(
-      find.text(text),
-      250,
-      scrollable: find.byType(Scrollable).hitTestable().first,
-    );
+    // The list keeps its place, and the row can be above it.
+    final list = find.byType(Scrollable).hitTestable().first;
+    state<ScrollableState>(list).position.jumpTo(0);
+    await pump(const Duration(milliseconds: 100));
+    await scrollUntilVisible(find.text(text), 250, scrollable: list);
     await tapText(text);
   }
 

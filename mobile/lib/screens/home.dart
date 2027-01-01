@@ -43,6 +43,7 @@ typedef _FamilyData = ({
   List<Json> results,
   List<Json> assignments,
   List<Json> exams,
+  Set<String> handedIn,
 });
 
 final _familyProvider = FutureProvider.autoDispose<_FamilyData>((ref) async {
@@ -62,7 +63,7 @@ final _familyProvider = FutureProvider.autoDispose<_FamilyData>((ref) async {
         .limit(50),
     db
         .from('assignments')
-        .select('id, title, due_at, batch_id, assignment_submissions(enrollment_id)')
+        .select('id, title, due_at, batch_id')
         .gt('due_at', now)
         .order('due_at', ascending: true)
         .limit(20),
@@ -77,7 +78,19 @@ final _familyProvider = FutureProvider.autoDispose<_FamilyData>((ref) async {
         .order('opens_at', ascending: true)
         .limit(5),
   ).wait;
+  // Parents may not read the work itself, only that it was handed in.
+  final handedIn = assignments.isEmpty
+      ? const <Json>[]
+      : rowsOf(
+          await db.rpc(
+            'list_handed_in',
+            params: {
+              'p_assignment_ids': [for (final row in assignments) row['id']],
+            },
+          ),
+        );
   return (
+    handedIn: {for (final row in handedIn) workKey(row['assignment_id'], row['enrollment_id'])},
     students: students,
     totals: totals,
     invoices: invoices,
@@ -135,7 +148,7 @@ class _FamilyHome extends ConsumerWidget {
               isLate: false,
             ),
       for (final student in data.students) ...[
-        for (final row in openWork(student, data.assignments).take(5))
+        for (final row in openWork(student, data.assignments, data.handedIn).take(5))
           (
             title: '${_nameOf(student)}${row['title']}',
             note: 'Due ${formatDateTime(row['due_at'], session.timeZone)}',
@@ -207,15 +220,16 @@ class _FamilyHome extends ConsumerWidget {
   }
 }
 
+String workKey(String assignmentId, String enrollmentId) => '$assignmentId $enrollmentId';
+
 /// The assignments of the student's batches that are not handed in.
-Iterable<Json> openWork(Json student, List<Json> assignments) {
+Iterable<Json> openWork(Json student, List<Json> assignments, Set<String> handedIn) {
   final active = rowsOf(student['enrollments']).where((row) => row['status'] == 'active');
   return assignments.where(
     (row) => active.any(
       (enrollment) =>
           enrollment['batch_id'] == row['batch_id'] &&
-          !rowsOf(row['assignment_submissions'])
-              .any((work) => work['enrollment_id'] == enrollment['id']),
+          !handedIn.contains(workKey(row['id'], enrollment['id'])),
     ),
   );
 }
@@ -344,7 +358,13 @@ final _officeProvider = FutureProvider.autoDispose<Map<String, int>>((ref) async
           .count()
           .then((result) => result.count),
     if (isOne({admin, 'admission_staff'})) ...{
-      'joins': db.from('join_requests').count().eq('status', 'pending'),
+      // Some columns are closed for everyone, so this names one.
+      'joins': db
+          .from('join_requests')
+          .select('id')
+          .eq('status', 'pending')
+          .count()
+          .then((result) => result.count),
       'applications': db.from('admission_applications').count().inFilter('status', [
         'submitted',
         'under_review',

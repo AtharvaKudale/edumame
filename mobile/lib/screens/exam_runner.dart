@@ -284,11 +284,23 @@ class _ExamRunnerScreenState extends ConsumerState<ExamRunnerScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(
-            formatRemaining(_remaining),
-            semanticsLabel:
-                '${_hasNextSection ? 'Section time left' : 'Time left'} ${formatRemaining(_remaining)}',
-            style: _remaining <= 300 ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
+          // Both stay in view, however far the student scrolls.
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                formatRemaining(_remaining),
+                semanticsLabel:
+                    '${_hasNextSection ? 'Section time left' : 'Time left'} ${formatRemaining(_remaining)}',
+                style: _remaining <= 300
+                    ? TextStyle(color: Theme.of(context).colorScheme.error)
+                    : null,
+              ),
+              Text(
+                '$_answered of ${questions.length} answered',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
           ),
           actions: [
             if (!_hasNextSection)
@@ -307,7 +319,6 @@ class _ExamRunnerScreenState extends ConsumerState<ExamRunnerScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             Text(paper['title'], style: Theme.of(context).textTheme.titleLarge),
-            Text('$_answered of ${questions.length} answered'),
             if ((paper['instructions'] as String?)?.isNotEmpty ?? false)
               Padding(padding: const EdgeInsets.only(top: 8), child: Text(paper['instructions'])),
             if (section != null) ...[

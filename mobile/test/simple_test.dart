@@ -73,18 +73,12 @@ void main() {
         {'id': 'e2', 'batch_id': 'b2', 'status': 'completed'},
       ],
     };
-    Map<String, dynamic> work(String id, String batch, [List<String> by = const []]) => {
-      'id': id,
-      'batch_id': batch,
-      'assignment_submissions': [
-        for (final enrollment in by) {'enrollment_id': enrollment},
-      ],
-    };
-    final open = openWork(student, [
-      work('open', 'b1', ['other']),
-      work('done', 'b1', ['e1']),
-      work('old batch', 'b2'),
-    ]);
+    Map<String, dynamic> work(String id, String batch) => {'id': id, 'batch_id': batch};
+    final open = openWork(
+      student,
+      [work('open', 'b1'), work('done', 'b1'), work('old batch', 'b2')],
+      {workKey('open', 'other'), workKey('done', 'e1')},
+    );
     expect(open.map((row) => row['id']), ['open']);
   });
 
