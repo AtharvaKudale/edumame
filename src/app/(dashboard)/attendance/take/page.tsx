@@ -146,7 +146,7 @@ export default async function TakeAttendancePage({ searchParams }: PageProps<"/a
               names={Object.fromEntries(students.map(({ id, name }) => [id, name]))}
             />
           </div>
-          <ul className="divide-y rounded-md border">
+          <ul className="divide-y rounded-xl border bg-card">
             {students.map((student) => {
               const record = records.get(student.id);
               return (

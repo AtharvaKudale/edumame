@@ -95,7 +95,7 @@ async function Day({ session, date }: Props) {
       fields={[{ type: "hidden", name: "held_on", value: date }]}
     >
       <MarkAllPresent />
-      <ul className="divide-y rounded-md border">
+      <ul className="divide-y rounded-xl border bg-card">
         {staff.map((person) => {
           const record = records.get(person.id);
           const kind = onLeave.get(person.id);

@@ -39,33 +39,35 @@ export default async function ResultSheetPage({ params }: PageProps<"/print/resu
         </p>
         <p className="text-sm">Printed on {formatDate(session.today)}</p>
       </PrintHeader>
-      <table className="w-full text-left text-sm">
-        <thead>
-          <tr className="border-b border-neutral-400">
-            {["Exam", "Subject", "Batch", "Date", "Marks", "Result"].map((heading) => (
-              <th key={heading} scope="col" className="py-2 pr-3 font-medium">
-                {heading}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {results.map((row) => (
-            <tr key={row.id} className="border-b border-neutral-200">
-              <td className="py-2 pr-3">{row.exams?.title}</td>
-              <td className="py-2 pr-3">{names.get(row.exams?.subject_id ?? "")}</td>
-              <td className="py-2 pr-3">
-                {row.enrollments.batches?.courses?.name} {row.enrollments.batches?.name}
-              </td>
-              <td className="py-2 pr-3">{formatDay(row.published_at, session.timeZone)}</td>
-              <td className="py-2 pr-3 tabular-nums">
-                {formatScore(row.total_marks, row.max_marks)}
-              </td>
-              <td className="py-2">{row.is_passed ? "Passed" : "Not passed"}</td>
+      <div className="overflow-x-auto print:overflow-visible">
+        <table className="w-full text-left text-sm">
+          <thead>
+            <tr className="border-b border-neutral-400">
+              {["Exam", "Subject", "Batch", "Date", "Marks", "Result"].map((heading) => (
+                <th key={heading} scope="col" className="py-2 pr-3 font-medium">
+                  {heading}
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {results.map((row) => (
+              <tr key={row.id} className="border-b border-neutral-200">
+                <td className="py-2 pr-3">{row.exams?.title}</td>
+                <td className="py-2 pr-3">{names.get(row.exams?.subject_id ?? "")}</td>
+                <td className="py-2 pr-3">
+                  {row.enrollments.batches?.courses?.name} {row.enrollments.batches?.name}
+                </td>
+                <td className="py-2 pr-3">{formatDay(row.published_at, session.timeZone)}</td>
+                <td className="py-2 pr-3 tabular-nums">
+                  {formatScore(row.total_marks, row.max_marks)}
+                </td>
+                <td className="py-2">{row.is_passed ? "Passed" : "Not passed"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {results.length === 0 && <p className="text-sm">No published results.</p>}
     </article>
   );
