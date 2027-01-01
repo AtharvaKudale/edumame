@@ -43,6 +43,7 @@ export const PERMISSIONS = {
   "calendar.read": "View the academic calendar",
   "calendar.manage": "Edit the academic calendar",
 
+  "join_requests.manage": "View and decide requests to join the institute",
   "enquiries.read": "View enquiries and follow-ups",
   "enquiries.manage": "Create and update enquiries and follow-ups",
   "applications.read": "View admission applications",
@@ -179,6 +180,7 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
     "timetable.read": "institute",
     "timetable.manage": "institute",
     "calendar.manage": "institute",
+    "join_requests.manage": "institute",
     "enquiries.read": "institute",
     "enquiries.manage": "institute",
     "applications.read": "institute",
@@ -270,6 +272,7 @@ export const ROLE_PERMISSIONS: Record<Role, Grants> = {
     "certificates.manage": "institute",
     "academics.read": "institute",
     "batches.read": "institute",
+    "join_requests.manage": "institute",
     "enquiries.read": "institute",
     "enquiries.manage": "institute",
     "applications.read": "institute",

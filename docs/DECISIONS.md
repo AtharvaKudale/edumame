@@ -205,6 +205,19 @@ Recordings and long videos go to Bunny Stream, which makes the smaller sizes. Th
 - The teacher's browser still records. If it closes during a class, the recording is lost. If an upload fails, the browser
   saves the file on the computer.
 
+### D31. Anyone may ask to join, nobody joins without approval
+
+D8 stays: public sign-up is off, and an account starts with an invitation. New on 1 January 2027 is a form that stores a request.
+
+- Each institute opens its page itself. The default is closed, because the page makes its name and courses public.
+- Visitors can call four database functions and read no table. This is the only access without an account.
+- The form has no CAPTCHA, because that needs an outside service. The database stops at 60 requests an hour and 1,000 waiting
+  requests for an institute, and 3 waiting requests for an email address.
+- The email address is not checked before approval. The invitation goes to it, so only its owner can use the account.
+- A parent whose name and phone match a guardian with another email address is refused, so that nobody takes over the access to
+  a child.
+- Requests are kept like enquiries, see Q9.
+
 ### D30. Watermark instead of DRM
 
 A moving name and email makes a leaked video traceable. It does not stop a screen recording in a browser. Real copy protection

@@ -30,7 +30,7 @@ class LearningScreen extends StatelessWidget {
   const LearningScreen({super.key});
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Learning')),
+    appBar: AppBar(title: const Text('Lessons')),
     body: const LearningBody(),
   );
 }

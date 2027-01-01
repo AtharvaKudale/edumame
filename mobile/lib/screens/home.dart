@@ -2,10 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/files.dart';
 import '../core/format.dart';
 import '../core/session.dart';
 import '../ui/common.dart';
+import '../ui/to_do.dart';
 import 'exams.dart';
+
+const _webUrl = String.fromEnvironment('WEB_URL');
 
 class HomeBody extends StatelessWidget {
   const HomeBody(this.portal, {super.key});
@@ -64,7 +68,10 @@ final _familyProvider = FutureProvider.autoDispose<_FamilyData>((ref) async {
         .limit(20),
     db
         .from('exams')
-        .select('id, title, status, opens_at, closes_at, results_published_at')
+        .select(
+          'id, title, status, opens_at, closes_at, results_published_at, is_on_paper, '
+          'exam_attempts(status)',
+        )
         .eq('status', 'published')
         .gt('closes_at', now)
         .order('opens_at', ascending: true)
@@ -94,6 +101,7 @@ class _FamilyHome extends ConsumerWidget {
         const _Greeting(),
         if (data.students.isEmpty)
           const EmptyNotice('No student is linked to your account. Ask the institute to link it.'),
+        if (data.students.isNotEmpty) ToDoSection(_toDo(context, session, data)),
         for (final student in data.students) _student(context, session, data, student),
         if (isStudent && data.exams.isNotEmpty)
           Section(
@@ -112,23 +120,55 @@ class _FamilyHome extends ConsumerWidget {
     );
   }
 
+  List<ToDo> _toDo(BuildContext context, Session session, _FamilyData data) {
+    final now = DateTime.now();
+    return [
+      if (isStudent)
+        for (final exam in data.exams)
+          if (examState(exam, now) == 'open' &&
+              exam['is_on_paper'] != true &&
+              rowsOf(exam['exam_attempts']).every((row) => row['status'] == 'in_progress'))
+            (
+              title: 'Exam: ${exam['title']}',
+              note: examTime(exam, now, session.timeZone),
+              onTap: () => context.push('/exams/${exam['id']}'),
+              isLate: false,
+            ),
+      for (final student in data.students) ...[
+        for (final row in openWork(student, data.assignments).take(5))
+          (
+            title: '${_nameOf(student)}${row['title']}',
+            note: 'Due ${formatDateTime(row['due_at'], session.timeZone)}',
+            onTap: () => context.push('/assignments/${row['id']}'),
+            isLate: false,
+          ),
+        if (_sum(data, student, 'overdue') > 0)
+          (
+            title:
+                '${_nameOf(student)}${formatMoney(_sum(data, student, 'overdue'), session.currency)} to pay',
+            note: 'The date for paying has passed.',
+            onTap: () => context.push('/fees'),
+            isLate: true,
+          ),
+      ],
+    ];
+  }
+
+  String _nameOf(Json student) => isStudent ? '' : '${student['full_name']}: ';
+
+  num _sum(_FamilyData data, Json student, String key) => data.invoices
+      .where((row) => row['student_id'] == student['id'])
+      .fold<num>(0, (total, row) => total + (row[key] ?? 0));
+
   Widget _student(BuildContext context, Session session, _FamilyData data, Json student) {
     final enrollments = rowsOf(student['enrollments']);
     final active = enrollments.where((row) => row['status'] == 'active').toList();
     final own = {for (final row in enrollments) row['id']};
     final current = {for (final row in active) row['id']};
-    final batches = {for (final row in active) row['batch_id']};
-    final fees = data.invoices.where((row) => row['student_id'] == student['id']);
-    num sum(String key) => fees.fold<num>(0, (total, row) => total + (row[key] ?? 0));
+    num sum(String key) => _sum(data, student, key);
     final latest = data.results.where((row) => own.contains(row['enrollment_id'])).firstOrNull;
-    final open = data.assignments.where(
-      (row) =>
-          batches.contains(row['batch_id']) &&
-          !rowsOf(row['assignment_submissions'])
-              .any((work) => current.contains(work['enrollment_id'])),
-    );
     return Section(
-      title: isStudent ? 'Overview' : student['full_name'],
+      title: isStudent ? 'How it goes' : student['full_name'],
       children: [
         ListTile(
           title: const Text('Attendance'),
@@ -162,40 +202,58 @@ class _FamilyHome extends ConsumerWidget {
           ),
           onTap: () => context.push('/results'),
         ),
-        if (isStudent)
-          for (final row in open)
-            ListTile(
-              leading: const Icon(Icons.assignment_outlined),
-              title: Text(row['title']),
-              subtitle: Text('Due ${formatDateTime(row['due_at'], session.timeZone)}'),
-              onTap: () => context.push('/assignments/${row['id']}'),
-            ),
       ],
     );
   }
 }
 
-final _teacherProvider = FutureProvider.autoDispose<({int assignments, int papers})>((ref) async {
-  final session = await requireSession(ref);
-  final (unmarked, papers) = await (
-    rpcOr(
-      'count_unmarked_work',
-      {'p_institute_id': session.instituteId},
-      () async => countUnmarked(
-        await db
-            .from('assignment_submissions')
-            .select(
-              'assignment_id, enrollment_id, '
-              'assignment_evaluations(submission_id), assignment_returns(submission_id)',
-            )
-            .order('attempt_no', ascending: false)
-            .limit(1000),
-      ),
+/// The assignments of the student's batches that are not handed in.
+Iterable<Json> openWork(Json student, List<Json> assignments) {
+  final active = rowsOf(student['enrollments']).where((row) => row['status'] == 'active');
+  return assignments.where(
+    (row) => active.any(
+      (enrollment) =>
+          enrollment['batch_id'] == row['batch_id'] &&
+          !rowsOf(row['assignment_submissions'])
+              .any((work) => work['enrollment_id'] == enrollment['id']),
     ),
-    db.from('exam_attempts').count().eq('status', 'submitted'),
-  ).wait;
-  return (assignments: unmarked as int, papers: papers);
-});
+  );
+}
+
+final _teacherProvider =
+    FutureProvider.autoDispose<({int assignments, int papers, int classes, int leaves})>((
+      ref,
+    ) async {
+      final session = await requireSession(ref);
+      final (unmarked, papers, classes, leaves) = await (
+        rpcOr(
+          'count_unmarked_work',
+          {'p_institute_id': session.instituteId},
+          () async => countUnmarked(
+            await db
+                .from('assignment_submissions')
+                .select(
+                  'assignment_id, enrollment_id, '
+                  'assignment_evaluations(submission_id), assignment_returns(submission_id)',
+                )
+                .order('attempt_no', ascending: false)
+                .limit(1000),
+          ),
+        ),
+        db.from('exam_attempts').count().eq('status', 'submitted'),
+        db.rpc(
+          'list_attendance_classes',
+          params: {'p_institute_id': session.instituteId, 'p_on': session.today},
+        ),
+        db.from('leave_requests').count().eq('status', 'pending').gte('ends_on', session.today),
+      ).wait;
+      return (
+        assignments: unmarked as int,
+        papers: papers,
+        classes: rowsOf(classes).where((row) => row['session_status'] != 'submitted').length,
+        leaves: leaves,
+      );
+    });
 
 /// Only the newest version of each student's work needs marks. Returned work waits for
 /// the student. Expects the newest first.
@@ -220,21 +278,36 @@ class _TeacherHome extends ConsumerWidget {
     refresh: _teacherProvider.future,
     builder: (context, data) => [
       const _Greeting(),
-      Section(
-        title: 'Waiting for you',
-        children: [
-          ListTile(
-            title: const Text('Assignments to mark'),
-            trailing: Text('${data.assignments}'),
-            onTap: () => context.push('/assignments'),
-          ),
-          ListTile(
-            title: const Text('Exam papers to mark'),
-            subtitle: const Text('Marked on the website'),
-            trailing: Text('${data.papers}'),
-          ),
-        ],
-      ),
+      ToDoSection([
+        ...countedToDo(
+          data.classes,
+          'class today without attendance',
+          'classes today without attendance',
+          note: 'Take it during the class.',
+          onTap: () => context.push('/attendance'),
+        ),
+        ...countedToDo(
+          data.assignments,
+          'assignment to mark',
+          'assignments to mark',
+          note: 'Open the assignment to mark it.',
+          onTap: () => context.push('/assignments'),
+        ),
+        ...countedToDo(
+          data.papers,
+          'exam paper to mark',
+          'exam papers to mark',
+          note: 'Opens the website.',
+          onTap: () => runAction(context, () => openLink('$_webUrl/exams')),
+        ),
+        ...countedToDo(
+          data.leaves,
+          'student asks for leave',
+          'students ask for leave',
+          note: 'Approve or reject.',
+          onTap: () => context.push('/leave'),
+        ),
+      ]),
       Section(
         children: [
           ListTile(
@@ -243,29 +316,123 @@ class _TeacherHome extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/attendance'),
           ),
+          ListTile(
+            leading: const Icon(Icons.help_outline),
+            title: const Text('How it works'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/how-it-works'),
+          ),
         ],
       ),
     ],
   );
 }
 
-class _OfficeHome extends StatelessWidget {
+/// What waits in the office, as on the website. Row-Level Security limits each count.
+final _officeProvider = FutureProvider.autoDispose<Map<String, int>>((ref) async {
+  final session = await requireSession(ref);
+  bool isOne(Set<String> roles) => roles.intersection(session.roles).isNotEmpty;
+  const admin = 'administrator';
+  final counts = <String, Future<int>>{
+    if (isOne({admin, 'admission_staff', 'receptionist'}))
+      'followups': db
+          .from('enquiry_followups')
+          .select('id, enquiries!inner(status)')
+          .isFilter('completed_at', null)
+          .lte('next_follow_up_on', session.today)
+          .not('enquiries.status', 'in', '(admitted,lost)')
+          .count()
+          .then((result) => result.count),
+    if (isOne({admin, 'admission_staff'})) ...{
+      'joins': db.from('join_requests').count().eq('status', 'pending'),
+      'applications': db.from('admission_applications').count().inFilter('status', [
+        'submitted',
+        'under_review',
+      ]),
+    },
+    if (isOne({admin, 'branch_manager'}))
+      'leaves': db
+          .from('leave_requests')
+          .count()
+          .eq('status', 'pending')
+          .gte('ends_on', session.today),
+    if (isOne({admin, 'receptionist'}))
+      'tickets': db.from('help_tickets').count().eq('status', 'open'),
+    if (isOne({admin, 'branch_manager', 'accountant'}))
+      'overdue': db.from('invoice_balances').count().eq('state', 'overdue'),
+  };
+  final values = await Future.wait(counts.values);
+  return Map.fromIterables(counts.keys, values);
+});
+
+class _OfficeHome extends ConsumerWidget {
   const _OfficeHome();
 
   @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(16),
-    children: const [
-      _Greeting(),
-      Section(
-        padded: true,
-        children: [
-          Text(
-            'Admissions, fees, users, reports and settings are on the website. '
-            'The app shows you the calendar, notices and notifications.',
+  Widget build(BuildContext context, WidgetRef ref) => AsyncList(
+    provider: _officeProvider,
+    refresh: _officeProvider.future,
+    builder: (context, counts) {
+      VoidCallback website(String path) =>
+          () => runAction(context, () => openLink('$_webUrl$path'));
+      const note = 'Opens the website.';
+      return [
+        const _Greeting(),
+        ToDoSection([
+          ...countedToDo(
+            counts['followups'] ?? 0,
+            'person to call back',
+            'people to call back',
+            note: note,
+            onTap: website('/enquiries?tab=followups'),
           ),
-        ],
-      ),
-    ],
+          ...countedToDo(
+            counts['joins'] ?? 0,
+            'request to join',
+            'requests to join',
+            note: note,
+            onTap: website('/join-requests?status=pending'),
+          ),
+          ...countedToDo(
+            counts['applications'] ?? 0,
+            'application to review',
+            'applications to review',
+            note: note,
+            onTap: website('/applications'),
+          ),
+          ...countedToDo(
+            counts['leaves'] ?? 0,
+            'student asks for leave',
+            'students ask for leave',
+            note: note,
+            onTap: website('/leave?status=pending'),
+          ),
+          ...countedToDo(
+            counts['tickets'] ?? 0,
+            'open help ticket',
+            'open help tickets',
+            note: 'Open it to answer.',
+            onTap: () => context.push('/helpdesk'),
+          ),
+          ...countedToDo(
+            counts['overdue'] ?? 0,
+            'overdue invoice',
+            'overdue invoices',
+            note: note,
+            onTap: website('/fees?state=overdue'),
+            isLate: true,
+          ),
+        ]),
+        const Section(
+          padded: true,
+          children: [
+            Text(
+              'Admissions, fees, users, reports and settings are on the website. '
+              'The app shows you what waits, the calendar and notices.',
+            ),
+          ],
+        ),
+      ];
+    },
   );
 }

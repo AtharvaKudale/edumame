@@ -11,6 +11,7 @@ import { TablePagination } from "@/components/shared/table-pagination";
 import { createBatch } from "@/features/academics/actions";
 import { getCourseOptions, getYearOptions } from "@/features/academics/options";
 import { getBranchOptions } from "@/features/institute/options";
+import { pageTitle } from "@/config/navigation";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { isUuid, likePattern, PAGE_SIZE, pageHref, readListParams } from "@/lib/list-params";
@@ -50,7 +51,7 @@ export default async function BatchesPage({ searchParams }: PageProps<"/batches"
   return (
     <>
       <PageHeader
-        title="Batches"
+        title={pageTitle(session.roles, "/batches")}
         actions={
           can(session.roles, "batches.manage") && (
             <FormDialog

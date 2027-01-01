@@ -157,8 +157,9 @@ update live_class_stays set last_seen_at = now() - interval '50 minutes' where e
 select tests.login('teacher');
 select is((select suggested from suggestion where enrollment_id = tests.id('e1')), null, 'a short visit suggests nothing');
 select tests.logout();
+-- Starts with the first class, so that both are on one day when the test runs just after midnight.
 insert into live_classes (institute_id, batch_id, subject_id, title, starts_at, ends_at)
-  select institute_id, batch_id, subject_id, 'Second', ends_at, ends_at + interval '30 seconds' from live_classes where id = tests.id('live');
+  select institute_id, batch_id, subject_id, 'Second', starts_at, starts_at + interval '30 seconds' from live_classes where id = tests.id('live');
 select tests.login('teacher');
 select is((select suggested from suggestion where enrollment_id = tests.id('e3')), null, 'nor does one of two classes on a day');
 select tests.login('student');

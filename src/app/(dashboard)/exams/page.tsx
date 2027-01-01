@@ -19,7 +19,7 @@ import { isUuid, likePattern, PAGE_SIZE, pageHref, readListParams } from "@/lib/
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Examinations" };
+export const metadata: Metadata = { title: "Exams" };
 
 export default async function ExamsPage({ searchParams }: PageProps<"/exams">) {
   const session = await requirePermission("exams.read");
@@ -47,7 +47,7 @@ export default async function ExamsPage({ searchParams }: PageProps<"/exams">) {
   return (
     <>
       <PageHeader
-        title="Examinations"
+        title="Exams"
         actions={
           canManage && (
             <FormDialog

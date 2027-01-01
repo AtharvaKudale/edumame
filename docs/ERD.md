@@ -45,6 +45,7 @@ erDiagram
   courses ||--o{ enquiries : interests
   enquiries ||--o{ enquiry_followups : has
   enquiries |o--o| admission_applications : "leads to"
+  join_requests |o--o| admission_applications : "leads to"
   courses ||--o{ admission_applications : receives
   admission_applications |o--o| students : "converts to"
   students ||--o{ student_guardians : has

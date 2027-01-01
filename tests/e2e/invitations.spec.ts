@@ -44,7 +44,7 @@ test("an invited user chooses a password and gets only the given role", async ({
   await guest.getByLabel("New password").fill("Another-pass-77");
   await guest.getByLabel("Repeat the password").fill("Another-pass-77");
   await guest.getByRole("button", { name: "Save password" }).click();
-  await expect(guest).toHaveURL(/\/dashboard$/);
+  await expect(guest).toHaveURL(/\/welcome$/);
   await guest.goto("/users");
   await expect(guest.getByRole("heading", { level: 1 })).toHaveText("Page not found");
 

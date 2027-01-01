@@ -1,5 +1,15 @@
 # Changelog
 
+## Android 0.4.0
+
+The redesign, for Android and the shared code of iOS. The website does not need an update for it.
+
+- Every home screen starts with "To do now". Teachers see classes without attendance and requests for leave, the office sees what
+  waits on the website.
+- The page "More" has groups, and every entry says what it is for.
+- "How it works" shows the steps of each task.
+- The colors and the names of the website. States have an icon and a word.
+
 ## Android 0.3.3
 
 Corrections after a review of the whole app. It also works with a server that does not have migration `20270101100000` yet.
@@ -23,7 +33,38 @@ Corrections after a review of the whole app. It also works with a server that do
 - Live classes run smoothly in the app. A fault in the video library (livekit_client 2.16.0) showed one picture in about three
   seconds. The app now uses a separate connection for what it receives, which avoids the fault.
 
-## 0.8.1 (unreleased)
+## 0.10.0, not released
+
+Redesign, so that a new person finds the way. The database, the addresses and the rules did not change. See
+[REDESIGN_NOTES.md](../REDESIGN_NOTES.md).
+
+- A short menu with the daily pages of each role. All other pages are in groups under "More". Phones have a bar with the four
+  most used pages.
+- The home page of every role starts with "To do now": what waits, with one button for each.
+- Help shows the steps of each task of the role, in order. Every page of the menu says in one sentence what it is for.
+- Search with Ctrl+K for pages and tasks. Staff also find students, enquiries, applications and invoices that they may see.
+- Quick view of a student in the list: contacts, guardians and fees to pay.
+- An exam in progress shows no menu. It has an overview of the questions and marks to check again.
+- Tables are cards on a phone. New colors, larger buttons and fields, and icons for every state.
+- Plainer names, such as "Lessons", "Exams" and "Bank and cash check".
+
+## 0.9.0, 2 January 2027
+
+Onboarding of new people. It needs migration `20270102100000_onboarding.sql`:
+
+- A public page `/join/{institute}` where a new student, parent, teacher or other staff member asks to join. It is closed until
+  an administrator opens it under "Institute settings".
+- After sending, the person gets a private page that shows if the request waits, is accepted or is rejected, and why.
+- "Requests to join" in the menu of administrators and admission staff, with a notification for each new request. Requests for
+  work at the institute go to administrators only.
+- An administrator admits a student in one step: admission, student, guardian, batch and invitations. Admission staff create an
+  application, which an administrator still approves.
+- A parent is linked to a student that the office chooses. Staff get the roles that the administrator chooses.
+- After choosing a password, a new person sees a welcome page with the first steps for the role. The dashboard reminds them of it
+  until they finish it.
+- The message after saving a form also shows when the form is no longer on the page, such as after a decision.
+
+## 0.8.1, 2 January 2027
 
 - Shared screens and the whiteboard no longer stop on a weak upload. They are sent as VP9. At 1 Mbps
   a moving screen went from 1.5 to 14.8 pictures a second in a measurement, still in full size.

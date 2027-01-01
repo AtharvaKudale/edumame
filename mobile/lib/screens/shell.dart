@@ -61,7 +61,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     ...switch (portal) {
       Portal.student => [
         (label: 'Timetable', icon: Icons.calendar_view_week, body: const TimetableBody()),
-        (label: 'Learning', icon: Icons.menu_book_outlined, body: const LearningBody()),
+        (label: 'Lessons', icon: Icons.menu_book_outlined, body: const LearningBody()),
         (label: 'Assignments', icon: Icons.assignment_outlined, body: const AssignmentsBody()),
       ],
       Portal.parent => [
@@ -221,50 +221,105 @@ class MoreBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(activeSessionProvider);
-    ListTile link(String label, IconData icon, String path) => ListTile(
+    ListTile link(String label, String about, IconData icon, String path) => ListTile(
       leading: Icon(icon),
       title: Text(label),
+      subtitle: Text(about),
       trailing: const Icon(Icons.chevron_right),
       onTap: () => context.push(path),
     );
+    final isStudent = portal == Portal.student, isParent = portal == Portal.parent;
+    final isTeacher = portal == Portal.teacher, isOffice = portal == Portal.office;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
         Section(
           children: [
-            if (portal == Portal.student) ...[
-              link('Saved videos', Icons.download_outlined, '/saved-videos'),
-              link('Exams', Icons.quiz_outlined, '/exams'),
-              link('Results', Icons.emoji_events_outlined, '/results'),
-              link('Attendance', Icons.how_to_reg_outlined, '/attendance'),
-              link('Fees and receipts', Icons.receipt_long_outlined, '/fees'),
+            link('How it works', 'The steps of each task', Icons.help_outline, '/how-it-works'),
+          ],
+        ),
+        if (!isOffice)
+          Section(
+            title: 'Learning and exams',
+            children: [
+              if (isTeacher)
+                link('Lessons', 'Videos and files', Icons.menu_book_outlined, '/learning'),
+              if (isParent)
+                link('Assignments', 'Work that is due', Icons.assignment_outlined, '/assignments'),
+              if (!isTeacher) link('Exams', 'Coming and open exams', Icons.quiz_outlined, '/exams'),
+              if (isStudent) link('Results', 'Your marks', Icons.emoji_events_outlined, '/results'),
+              link(
+                'Live classes',
+                'Classes over video',
+                Icons.video_camera_front_outlined,
+                '/live-classes',
+              ),
+              if (isStudent)
+                link(
+                  'Saved videos',
+                  'Watch without internet',
+                  Icons.download_outlined,
+                  '/saved-videos',
+                ),
+              if (!isParent)
+                link('Doubts', 'Questions and answers', Icons.forum_outlined, '/discussions'),
+              if (!isTeacher)
+                link('Study planner', 'A plan for each week', Icons.checklist, '/planner'),
+              link(
+                'Leaderboard and badges',
+                'Points of each month',
+                Icons.leaderboard_outlined,
+                '/leaderboard',
+              ),
+              link(
+                'Current affairs',
+                'Short news for exams',
+                Icons.newspaper_outlined,
+                '/current-affairs',
+              ),
             ],
-            if (portal == Portal.parent) ...[
-              link('Timetable', Icons.calendar_view_week, '/timetable'),
-              link('Assignments', Icons.assignment_outlined, '/assignments'),
-              link('Exams', Icons.quiz_outlined, '/exams'),
-            ],
-            if (portal == Portal.teacher)
-              link('Learning content', Icons.menu_book_outlined, '/learning'),
-            if (portal != Portal.office) ...[
-              link('Live classes', Icons.video_camera_front_outlined, '/live-classes'),
-              if (portal != Portal.parent)
-                link('Doubts and discussions', Icons.forum_outlined, '/discussions'),
-              if (portal != Portal.teacher) ...[
-                link('Study planner', Icons.checklist, '/planner'),
-                link('ID card', Icons.badge_outlined, '/id-cards'),
+          ),
+        if (!isOffice)
+          Section(
+            title: 'Class and fees',
+            children: [
+              if (isParent)
+                link('Timetable', 'The classes of a week', Icons.calendar_view_week, '/timetable'),
+              if (isStudent) ...[
+                link(
+                  'Attendance',
+                  'When you were in class',
+                  Icons.how_to_reg_outlined,
+                  '/attendance',
+                ),
+                link(
+                  'Fees and receipts',
+                  'What is paid and due',
+                  Icons.receipt_long_outlined,
+                  '/fees',
+                ),
               ],
-              link('Leave', Icons.event_busy_outlined, '/leave'),
-              link('Leaderboard and badges', Icons.leaderboard_outlined, '/leaderboard'),
-              link('Current affairs', Icons.newspaper_outlined, '/current-affairs'),
-              link('Calendar', Icons.event_outlined, '/calendar'),
-              link('Announcements', Icons.campaign_outlined, '/announcements'),
+              link('Leave', 'Days off from class', Icons.event_busy_outlined, '/leave'),
+              if (!isTeacher) link('ID card', 'With a QR code', Icons.badge_outlined, '/id-cards'),
             ],
-            link('Helpdesk', Icons.support_agent, '/helpdesk'),
+          ),
+        Section(
+          title: 'News and help',
+          children: [
+            if (!isOffice) ...[
+              link('Calendar', 'Holidays and events', Icons.event_outlined, '/calendar'),
+              link(
+                'Announcements',
+                'News from the institute',
+                Icons.campaign_outlined,
+                '/announcements',
+              ),
+            ],
+            link('Helpdesk', 'Ask the office for help', Icons.support_agent, '/helpdesk'),
             ListTile(
               leading: const Icon(Icons.open_in_browser),
               title: const Text('Open the website'),
-              subtitle: portal == Portal.student || portal == Portal.parent
+              subtitle: isStudent || isParent
                   ? null
                   : const Text('For office work, creating content and exams'),
               onTap: () => runAction(context, () => openLink(_webUrl)),

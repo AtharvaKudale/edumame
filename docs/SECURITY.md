@@ -30,7 +30,8 @@ without the nonce.
 7. Users see safe messages. Database text goes to the server log only.
 8. Personal files live in private buckets and open through short-lived links.
 9. Test data is synthetic.
-10. The key of the video server stays on the web server. A pass opens one classroom, starts working only within 10 minutes and
+10. Without an account, only the four functions for asking to join can be called. A database test lists them by name.
+11. The key of the video server stays on the web server. A pass opens one classroom, starts working only within 10 minutes and
     cannot give a student more rights. Each control of the teacher is checked again on the server.
 
 ## Main threats
@@ -40,6 +41,7 @@ without the nonce.
 | Reading another institute's data          | RLS plus foreign keys that include the institute                                      | M2 on     |
 | A teacher opening another batch           | Assigned scope checked in policies                                                    | M3 on     |
 | A parent opening another child            | Linked scope checked in policies                                                      | M4        |
+| Flooding the public join page             | Limits for each hour, institute and email address; requests give no access            | M14       |
 | Giving oneself a role                     | Roles change only through a function that needs `users.manage`, with an audit entry   | M2        |
 | Double or altered payments                | Idempotency key, unique references, no direct writes, void instead of delete          | M6        |
 | Reading answers before or during an exam  | Keys in a separate table with no student policy; the paper function leaves them out   | M8        |

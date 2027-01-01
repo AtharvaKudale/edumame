@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../core/format.dart';
 import '../core/session.dart';
 import '../ui/common.dart';
+import '../ui/theme.dart';
 
 /// What the scanner on the website expects before the code of a card.
 const cardPrefix = 'EDUMAME:';
@@ -106,7 +107,7 @@ class _CardView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            color: const Color(0xFF4338CA),
+            color: Sky.s700,
             padding: const EdgeInsets.all(12),
             child: Text(
               institute,

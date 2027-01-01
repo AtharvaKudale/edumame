@@ -117,7 +117,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/lead
           <ul className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
             {badges.map((badge) => (
               <li key={badge.id} className="flex gap-3 rounded-md border p-3">
-                <AwardIcon aria-hidden className="mt-0.5 size-5 shrink-0 text-amber-600" />
+                <AwardIcon aria-hidden className="mt-0.5 size-5 shrink-0 text-warning" />
                 <span>
                   <strong className="block">{BADGES[badge.kind as BadgeKind]}</strong>
                   {badge.students?.full_name}: {badge.detail}

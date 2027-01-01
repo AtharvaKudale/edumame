@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
+import Link from "next/link";
 
 import { ActionForm } from "@/components/forms/action-form";
 import { Section } from "@/components/shared/details";
@@ -8,9 +9,11 @@ import {
   saveFeeReminders,
   saveLeaderboard,
   saveInstitute,
+  saveJoinSetting,
   uploadLogo,
 } from "@/features/institute/actions";
 import { requirePermission } from "@/lib/auth/session";
+import { getPublicEnv } from "@/lib/env";
 import { unwrap } from "@/lib/errors";
 import { logoUrl } from "@/lib/files";
 import { createClient } from "@/lib/supabase/server";
@@ -20,13 +23,16 @@ export const metadata: Metadata = { title: "Institute settings" };
 export default async function SettingsPage() {
   const session = await requirePermission("institute.manage");
   const supabase = await createClient();
-  const settings = unwrap(
-    await supabase
+  const [settings, institute] = await Promise.all([
+    supabase
       .from("institute_settings")
       .select("*")
       .eq("institute_id", session.instituteId)
-      .single(),
-  );
+      .single()
+      .then(unwrap),
+    supabase.from("institutes").select("slug").eq("id", session.instituteId).single().then(unwrap),
+  ]);
+  const joinPath = `/join/${institute.slug}`;
   const timeZones = Intl.supportedValuesOf("timeZone");
   // Browsers and databases use both names for the same zone.
   const zones = timeZones.includes(settings.time_zone)
@@ -81,6 +87,29 @@ export default async function SettingsPage() {
             { type: "textarea", name: "address", label: "Address", defaultValue: settings.address },
           ]}
         />
+      </Section>
+      <Section title="Requests to join">
+        <ActionForm
+          action={saveJoinSetting}
+          submitLabel="Save"
+          fields={[
+            {
+              type: "checkbox",
+              name: "accepts_join_requests",
+              label: "New students, parents and staff can ask to join on the website",
+              hint: "The name of the institute and its courses are then public. Nobody gets access before you approve.",
+              defaultChecked: settings.accepts_join_requests,
+            },
+          ]}
+        />
+        {settings.accepts_join_requests && (
+          <p className="mt-4 text-sm text-muted-foreground">
+            Share this page:{" "}
+            <Link href={joinPath as Route} className="break-all text-primary underline">
+              {new URL(joinPath, getPublicEnv().NEXT_PUBLIC_SITE_URL).href}
+            </Link>
+          </p>
+        )}
       </Section>
       <Section title="Fee reminders">
         <ActionForm

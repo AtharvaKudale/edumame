@@ -41,7 +41,7 @@ void main() {
   testWidgets('a student learns, hands in work and writes an exam', (tester) async {
     await tester.startAs('student1');
 
-    await tester.tapText('Learning');
+    await tester.tapText('Lessons');
     await tester.tapRow('Module $tag');
     await tester.tapText('Lesson $tag');
     await tester.waitFor(find.text('Read this first.'));
@@ -133,7 +133,7 @@ void main() {
     await tester.goBack();
     await tester.goBack();
 
-    await tester.openMore('Doubts and discussions');
+    await tester.openMore('Doubts');
     await tester.tapText('Ask or discuss');
     await tester.waitFor(find.byKey(const Key('class')));
     await tester.tapOn(find.byKey(const Key('class')));
@@ -213,7 +213,7 @@ void main() {
 
   testWidgets('a teacher answers a doubt and decides about leave', (tester) async {
     await tester.startAs('teacher');
-    await tester.openMore('Doubts and discussions');
+    await tester.openMore('Doubts');
     await tester.tapRow('Doubt $tag');
     await tester.write('reply', 'It has one divisor.');
     await tester.tapOn(find.widgetWithText(FilledButton, 'Send'));
@@ -372,6 +372,12 @@ void main() {
   testWidgets('office staff get notices and signing out ends the session', (tester) async {
     await tester.startAs('accountant');
     await tester.waitFor(find.textContaining('on the website'));
+    await tester.waitFor(find.text('To do now'));
+    await tester.openMore('How it works');
+    await tester.tapText('See holidays and events');
+    await tester.waitFor(find.text('Calendar'));
+    await tester.goBack();
+    await tester.goBack();
     await tester.tapText('Notices');
     await tester.waitFor(find.text('Notice $tag'));
     await tester.openMore('Sign out');

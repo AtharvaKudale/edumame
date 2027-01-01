@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/errors.dart';
 import '../core/format.dart';
+import 'theme.dart';
 
 /// Shows loading, an error with a retry, or the data. Pulling down reloads. When
 /// a reload fails, the data stays, so that nobody loses what they were writing.
@@ -179,25 +180,40 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final (background, text) = switch (status) {
+    final states = Theme.of(context).extension<StateColors>()!;
+    final (background, text, icon) = switch (status) {
       'absent' ||
       'overdue' ||
-      'late' ||
       'failed' ||
-      'voided' => (colors.errorContainer, colors.onErrorContainer),
+      'voided' ||
+      'rejected' => (colors.errorContainer, colors.onErrorContainer, Icons.cancel_outlined),
+      'late' ||
+      'pending' ||
+      'partly_paid' ||
+      'in_progress' ||
+      'coming' => (states.waiting, states.onWaiting, Icons.schedule),
       'present' ||
       'paid' ||
       'passed' ||
       'submitted' ||
       'done' ||
       'marked' ||
-      'open' => (colors.primaryContainer, colors.onPrimaryContainer),
-      _ => (colors.surfaceContainerHighest, colors.onSurface),
+      'approved' ||
+      'solved' ||
+      'open' => (states.good, states.onGood, Icons.check_circle_outline),
+      _ => (colors.surfaceContainerHighest, colors.onSurface, Icons.circle_outlined),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(12)),
-      child: Text(humanize(status), style: TextStyle(color: text, fontSize: 12)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: text),
+          const SizedBox(width: 4),
+          Text(humanize(status), style: TextStyle(color: text, fontSize: 12)),
+        ],
+      ),
     );
   }
 }

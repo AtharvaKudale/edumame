@@ -48,8 +48,8 @@ test("the page does not scroll sideways", async ({ page }) => {
 
 test("theme, confirmation dialog and toast work", async ({ page }) => {
   await page.goto("/preview/administrator");
-  await page.getByRole("button", { name: "Change theme" }).click();
-  await page.getByRole("menuitem", { name: "Dark" }).click();
+  await page.getByRole("button", { name: /account menu/ }).click();
+  await page.getByRole("menuitemradio", { name: "Dark" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.getByRole("button", { name: "Open a confirmation" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Confirm" }).click();

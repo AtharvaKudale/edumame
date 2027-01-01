@@ -2,9 +2,33 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* The app has its own styles, and its build folder has thousands of files. */
+@source not "../../mobile";
+
 @custom-variant dark (&:is(.dark *));
 
+/* The only place with color values. Components use the names below. */
+@theme {
+  --color-sky-*: initial;
+  --color-sky-950: #04202e;
+  --color-sky-800: #0a3c55;
+  --color-sky-700: #0f5e83;
+  --color-sky-600: #1786b4;
+  --color-sky-400: #4fb3da;
+  --color-sky-200: #98d5ee;
+  --color-sky-50: #e1f2fa;
+}
+
 @theme inline {
+  --color-primary-hover: var(--primary-hover);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-strong: var(--success-strong);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-strong: var(--warning-strong);
+  --color-error-soft: var(--error-soft);
+  --color-error-strong: var(--error-strong);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -38,82 +62,102 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  /* Controls 8px, cards 12px. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 24px;
 }
 
 :root {
-  --background: oklch(0.985 0.002 277);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.511 0.262 276.966);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.5 0.01 277);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.505 0.213 27.518);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.585 0.233 277.117);
-  --chart-1: oklch(0.511 0.262 276.966);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.666 0.179 58.318);
-  --chart-4: oklch(0.592 0.249 0.584);
-  --chart-5: oklch(0.588 0.158 241.966);
-  --radius: 0.625rem;
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.511 0.262 276.966);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.962 0.018 272.314);
-  --sidebar-accent-foreground: oklch(0.359 0.144 278.697);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: #f5f9fc;
+  --foreground: #04202e;
+  --card: #ffffff;
+  --card-foreground: #04202e;
+  --popover: #ffffff;
+  --popover-foreground: #04202e;
+  --primary: #0f5e83;
+  --primary-hover: #0a3c55;
+  --primary-foreground: #ffffff;
+  --secondary: #e8f1f6;
+  --secondary-foreground: #04202e;
+  --muted: #edf4f8;
+  /* One value that is readable on white and on every tinted background. */
+  --muted-foreground: #475569;
+  --accent: #e1f2fa;
+  --accent-foreground: #0a3c55;
+  --destructive: #dc2626;
+  --success: #15803d;
+  --success-soft: #dcfce7;
+  --success-strong: #14532d;
+  --warning: #d97706;
+  --warning-soft: #fef3c7;
+  --warning-strong: #04202e;
+  --error-soft: #fee2e2;
+  --error-strong: #991b1b;
+  --border: #d9e6ee;
+  --input: #8097a6;
+  --ring: #1786b4;
+  --chart-1: #1786b4;
+  --chart-2: #15803d;
+  --chart-3: #d97706;
+  --chart-4: #9d4edd;
+  --chart-5: #0a3c55;
+  --radius: 8px;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #04202e;
+  --sidebar-primary: #0f5e83;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e1f2fa;
+  --sidebar-accent-foreground: #0a3c55;
+  --sidebar-border: #d9e6ee;
+  --sidebar-ring: #1786b4;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.673 0.182 276.935);
-  --primary-foreground: oklch(0.145 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.673 0.182 276.935);
-  --chart-1: oklch(0.673 0.182 276.935);
-  --chart-2: oklch(0.704 0.14 182.503);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.718 0.202 349.761);
-  --chart-5: oklch(0.685 0.169 237.323);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.673 0.182 276.935);
-  --sidebar-primary-foreground: oklch(0.145 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #04202e;
+  --foreground: #e1f2fa;
+  --card: #0a3c55;
+  --card-foreground: #e1f2fa;
+  --popover: #0a3c55;
+  --popover-foreground: #e1f2fa;
+  --primary: #4fb3da;
+  --primary-hover: #98d5ee;
+  --primary-foreground: #04202e;
+  --secondary: #0f4a68;
+  --secondary-foreground: #e1f2fa;
+  --muted: #0d4561;
+  --muted-foreground: #b5d9ea;
+  --accent: #0f5e83;
+  --accent-foreground: #e1f2fa;
+  --destructive: #fca5a5;
+  --success: #4ade80;
+  --success-soft: #14532d;
+  --success-strong: #dcfce7;
+  --warning: #fbbf24;
+  --warning-soft: #fbbf24;
+  --warning-strong: #04202e;
+  --error-soft: #7f1d1d;
+  --error-strong: #fee2e2;
+  --border: #1b5a79;
+  --input: #5f9dbd;
+  --ring: #98d5ee;
+  --chart-1: #4fb3da;
+  --chart-2: #4ade80;
+  --chart-3: #fbbf24;
+  --chart-4: #d8b4fe;
+  --chart-5: #e1f2fa;
+  --sidebar: #0a3c55;
+  --sidebar-foreground: #e1f2fa;
+  --sidebar-primary: #4fb3da;
+  --sidebar-primary-foreground: #04202e;
+  --sidebar-accent: #0f5e83;
+  --sidebar-accent-foreground: #e1f2fa;
+  --sidebar-border: #1b5a79;
+  --sidebar-ring: #98d5ee;
 }
 
 @layer base {
@@ -125,5 +169,52 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* On a phone each row of a table is a card, with the column name beside the value. */
+@media (max-width: 639px) {
+  .stacked-table :is(table, tbody, tr, td) {
+    display: block;
+  }
+  .stacked-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .stacked-table tr {
+    padding: 0.75rem 1rem;
+  }
+  .stacked-table td[data-label] {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.25rem 0;
+    white-space: normal;
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+  .stacked-table td[data-label]::before {
+    content: attr(data-label) / "";
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+  }
+  .stacked-table td[data-label=""]::before {
+    content: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

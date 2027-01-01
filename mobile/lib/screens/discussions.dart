@@ -56,7 +56,7 @@ class DiscussionsScreen extends ConsumerWidget {
     final isStudent = ref.watch(portalProvider) == Portal.student;
     final classes = ref.watch(_writableProvider).value ?? const {};
     return Scaffold(
-      appBar: AppBar(title: const Text('Doubts and discussions')),
+      appBar: AppBar(title: const Text('Doubts')),
       floatingActionButton: classes.isEmpty
           ? null
           : FloatingActionButton.extended(

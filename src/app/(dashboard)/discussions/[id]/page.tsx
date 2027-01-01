@@ -67,7 +67,7 @@ export default async function TopicPage({ params }: PageProps<"/discussions/[id]
         }
       />
       <Link href={"/discussions" as Route} className="text-sm text-primary hover:underline">
-        Doubts and discussions
+        Doubts
       </Link>
       <ol className="space-y-4">
         {[

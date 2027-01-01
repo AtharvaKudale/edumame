@@ -1,5 +1,6 @@
 "use client";
 
+import { CloudCheckIcon, CloudOffIcon, CloudUploadIcon, FlagIcon } from "lucide-react";
 import { Fragment, useEffect, useEffectEvent, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -13,6 +14,7 @@ import { AnswerFile } from "@/features/exams/answer-file";
 import { QuestionImage } from "@/features/exams/question-image";
 import type { Paper, PaperQuestion } from "@/features/exams/values";
 import { IDLE } from "@/lib/actions/state";
+import { cn } from "@/lib/utils";
 
 type Answer = { selected: string[]; text: string };
 type SaveState = "saved" | "saving" | "failed";
@@ -26,6 +28,15 @@ const formatRemaining = (seconds: number) => {
   const parts = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60];
   return parts.map((part) => String(part).padStart(2, "0")).join(":");
 };
+
+function readMarks(key: string): string[] {
+  try {
+    const marks: unknown = JSON.parse(sessionStorage.getItem(key) ?? "[]");
+    return Array.isArray(marks) ? marks.filter((mark) => typeof mark === "string") : [];
+  } catch {
+    return [];
+  }
+}
 
 /** The countdown is a help for the student. The database enforces the deadline. */
 type ExamRunnerProps = { paper: Paper; examId: string; instituteId: string };
@@ -51,6 +62,23 @@ export function ExamRunner({ paper, examId, instituteId }: ExamRunnerProps) {
   const [remaining, setRemaining] = useState(() =>
     Math.max(0, Math.floor((Date.parse(endsAt) - Date.parse(paper.server_time)) / 1000)),
   );
+  const [marks, setMarks] = useState<ReadonlySet<string>>(new Set());
+  const marksKey = `exam-marks-${paper.attempt_id}`;
+  // Marks are a note of the student, so they stay on this device. The server render has none.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMarks(new Set(readMarks(marksKey)));
+  }, [marksKey]);
+  function toggleMark(questionId: string) {
+    const next = new Set(marks);
+    if (!next.delete(questionId)) next.add(questionId);
+    setMarks(next);
+    try {
+      sessionStorage.setItem(marksKey, JSON.stringify([...next]));
+    } catch {
+      // Without storage, the marks last until the page is loaded again.
+    }
+  }
   const [isSubmitting, startSubmitting] = useTransition();
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const pending = useRef(new Map<string, Answer>());
@@ -159,10 +187,16 @@ export function ExamRunner({ paper, examId, instituteId }: ExamRunnerProps) {
     return () => window.removeEventListener("beforeunload", warn);
   }, []);
 
-  const answered = paper.questions.filter(({ exam_question_id: id }) => {
+  const isAnswered = ({ exam_question_id: id }: PaperQuestion) => {
     const answer = answers[id]!;
     return answer.selected.length > 0 || answer.text.trim() !== "" || files.has(id);
-  }).length;
+  };
+  const answered = paper.questions.filter(isAnswered).length;
+  const marked = paper.questions.filter((question) => marks.has(question.exam_question_id)).length;
+  const states = Object.values(saves);
+  const saveState = (["failed", "saving", "saved"] as const).find((state) =>
+    states.includes(state),
+  );
 
   return (
     <div className="space-y-6">
@@ -178,11 +212,29 @@ export function ExamRunner({ paper, examId, instituteId }: ExamRunnerProps) {
         <p className="text-sm text-muted-foreground">
           {answered} of {paper.questions.length} answered
         </p>
+        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          {saveState === "failed" ? (
+            <>
+              <CloudOffIcon aria-hidden className="size-4 text-destructive" />
+              No connection. Keep this page open.
+            </>
+          ) : saveState === "saving" ? (
+            <>
+              <CloudUploadIcon aria-hidden className="size-4" />
+              Saving your answers
+            </>
+          ) : (
+            <>
+              <CloudCheckIcon aria-hidden className="size-4 text-success" />
+              Your answers save by themselves
+            </>
+          )}
+        </p>
         {isLastSection && (
           <ConfirmDialog
             trigger={<Button disabled={isSubmitting}>Hand in</Button>}
             title="Hand in your exam?"
-            description={`You answered ${answered} of ${paper.questions.length} questions. You cannot change them afterwards.`}
+            description={`You answered ${answered} of ${paper.questions.length} questions.${marked > 0 ? ` You marked ${marked} to check again.` : ""} You cannot change them afterwards.`}
             confirmLabel="Hand in"
             onConfirm={submit}
           />
@@ -209,6 +261,37 @@ export function ExamRunner({ paper, examId, instituteId }: ExamRunnerProps) {
       {paper.instructions && (
         <p className="max-w-prose text-sm whitespace-pre-wrap">{paper.instructions}</p>
       )}
+      <nav aria-label="Questions" className="rounded-xl border bg-card p-4">
+        <ol className="flex flex-wrap gap-2">
+          {paper.questions.map((question, index) => {
+            const isMarked = marks.has(question.exam_question_id);
+            const isDone = isAnswered(question);
+            return (
+              <li key={question.exam_question_id}>
+                <a
+                  href={`#question-${index + 1}`}
+                  aria-label={`Question ${index + 1}, ${isDone ? "answered" : "not answered"}${isMarked ? ", to check again" : ""}`}
+                  className={cn(
+                    "relative flex size-10 items-center justify-center rounded-lg border text-sm font-medium tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    isDone && "border-primary bg-primary text-primary-foreground",
+                  )}
+                >
+                  {index + 1}
+                  {isMarked && (
+                    <FlagIcon
+                      aria-hidden
+                      className="absolute -top-1.5 -right-1.5 size-5 rounded-full bg-warning-soft p-1 text-warning-strong"
+                    />
+                  )}
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+        <p className="mt-3 text-xs text-muted-foreground">
+          Filled: answered. Flag: to check again. Select a number to go to the question.
+        </p>
+      </nav>
       {paper.questions.map((question, index) => (
         <Fragment key={question.exam_question_id}>
           {!section &&
@@ -240,6 +323,8 @@ export function ExamRunner({ paper, examId, instituteId }: ExamRunnerProps) {
                 />
               )
             }
+            isMarked={marks.has(question.exam_question_id)}
+            onMark={() => toggleMark(question.exam_question_id)}
             isDisabled={isOver || isSubmitting}
             onChange={(answer, isTyping) =>
               change(question.exam_question_id, answer, isTyping ? TYPING_PAUSE_MS : 0)
@@ -257,6 +342,8 @@ type QuestionCardProps = {
   answer: Answer;
   save: SaveState | undefined;
   file: React.ReactNode;
+  isMarked: boolean;
+  onMark: () => void;
   isDisabled: boolean;
   onChange: (answer: Answer, isTyping: boolean) => void;
 };
@@ -267,13 +354,15 @@ function QuestionCard({
   answer,
   save,
   file,
+  isMarked,
+  onMark,
   isDisabled,
   onChange,
 }: QuestionCardProps) {
   const id = question.exam_question_id;
   const isMultiple = question.kind === "multiple";
   return (
-    <Card>
+    <Card id={`question-${number}`} className="scroll-mt-44 sm:scroll-mt-36">
       <CardHeader>
         <CardTitle className="flex flex-wrap justify-between gap-2 text-sm">
           <h2>Question {number}</h2>
@@ -302,7 +391,7 @@ function QuestionCard({
             {question.options.map((option) => (
               <label
                 key={option.id}
-                className="flex items-center gap-3 rounded-md border p-3 text-sm hover:bg-muted"
+                className="flex items-center gap-3 rounded-lg border p-3 text-sm hover:bg-muted has-checked:border-primary has-checked:bg-accent"
               >
                 <input
                   type={isMultiple ? "checkbox" : "radio"}
@@ -338,11 +427,19 @@ function QuestionCard({
           />
         )}
         {file}
-        <p className="h-4 text-xs text-muted-foreground" aria-live="polite">
-          {save === "saving" && "Saving…"}
-          {save === "saved" && "Saved"}
-          {save === "failed" && <span className="text-destructive">Not saved. Trying again.</span>}
-        </p>
+        <div className="flex items-center justify-between gap-3">
+          <Button type="button" variant="ghost" size="sm" aria-pressed={isMarked} onClick={onMark}>
+            <FlagIcon aria-hidden className={cn(isMarked && "fill-warning text-warning")} />
+            {isMarked ? "Marked to check again" : "Check again later"}
+          </Button>
+          <p className="text-xs text-muted-foreground" aria-live="polite">
+            {save === "saving" && "Saving…"}
+            {save === "saved" && "Saved"}
+            {save === "failed" && (
+              <span className="text-destructive">Not saved. Trying again.</span>
+            )}
+          </p>
+        </div>
       </CardContent>
     </Card>
   );

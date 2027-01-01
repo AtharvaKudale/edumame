@@ -105,7 +105,7 @@ void main() {
     );
 
     await tester.startAs('student1');
-    await tester.tapText('Learning');
+    await tester.tapText('Lessons');
     await tester.tapRow('Films $tag');
     await tester.tapText('Film lesson $tag');
     await tester.waitFor(find.byType(VideoPlayer));

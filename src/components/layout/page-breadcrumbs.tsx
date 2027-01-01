@@ -17,14 +17,15 @@ export type Crumb = { title: string; href?: Route };
 export function PageBreadcrumbs({ crumbs }: { crumbs: readonly Crumb[] }) {
   return (
     <Breadcrumb>
-      <BreadcrumbList>
+      <BreadcrumbList className="flex-nowrap">
         {crumbs.map(({ title, href }, index) => {
           const isCurrent = index === crumbs.length - 1;
           return (
             <Fragment key={title}>
-              <BreadcrumbItem>
+              {/* A phone has room for the current page only. */}
+              <BreadcrumbItem className={isCurrent ? "min-w-0" : "max-lg:hidden"}>
                 {isCurrent ? (
-                  <BreadcrumbPage>{title}</BreadcrumbPage>
+                  <BreadcrumbPage className="line-clamp-1 font-medium">{title}</BreadcrumbPage>
                 ) : href ? (
                   <BreadcrumbLink asChild>
                     <Link href={href}>{title}</Link>
@@ -33,7 +34,7 @@ export function PageBreadcrumbs({ crumbs }: { crumbs: readonly Crumb[] }) {
                   title
                 )}
               </BreadcrumbItem>
-              {!isCurrent && <BreadcrumbSeparator />}
+              {!isCurrent && <BreadcrumbSeparator className="max-lg:hidden" />}
             </Fragment>
           );
         })}

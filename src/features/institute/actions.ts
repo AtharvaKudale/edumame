@@ -60,6 +60,20 @@ export const saveLeaderboard = defineAction(
   },
 );
 
+export const saveJoinSetting = defineAction(
+  { permission: "institute.manage", schema: z.object({ accepts_join_requests: checkbox }) },
+  async ({ input, session, supabase }) => {
+    unwrapChanged(
+      await supabase
+        .from("institute_settings")
+        .update(input)
+        .eq("institute_id", session.instituteId)
+        .select("institute_id"),
+    );
+    return input.accepts_join_requests ? "The join page is open" : "The join page is closed";
+  },
+);
+
 export const saveFeeReminders = defineAction(
   {
     permission: "institute.manage",

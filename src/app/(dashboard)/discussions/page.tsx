@@ -19,7 +19,7 @@ import { formatDateTime, humanize } from "@/lib/format";
 import { isUuid, likePattern, oneOf, PAGE_SIZE, pageHref, readListParams } from "@/lib/list-params";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Doubts and discussions" };
+export const metadata: Metadata = { title: "Doubts" };
 
 export default async function DiscussionsPage({ searchParams }: PageProps<"/discussions">) {
   const session = await requirePermission("discussions.read");
@@ -48,7 +48,7 @@ export default async function DiscussionsPage({ searchParams }: PageProps<"/disc
   return (
     <>
       <PageHeader
-        title="Doubts and discussions"
+        title="Doubts"
         description={
           isStudent
             ? "Only your teachers can read your doubts. Your whole batch can read a discussion."

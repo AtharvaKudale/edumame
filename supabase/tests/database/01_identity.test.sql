@@ -7,9 +7,10 @@ select is((select count(*)::int from pg_tables where schemaname = 'public' and n
   'every public table has RLS enabled');
 select is((select count(*)::int from information_schema.role_table_grants
   where table_schema = 'public' and grantee = 'anon'), 0, 'anon has no table grants');
-select is((select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname in ('public', 'app') and has_function_privilege('anon', p.oid, 'execute')), 0,
-  'anon cannot run any function');
+select results_eq($$ select p.proname::text collate "default" from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname in ('public', 'app') and has_function_privilege('anon', p.oid, 'execute') order by 1 $$,
+  array['get_join_page', 'get_join_request', 'list_join_institutes', 'submit_join_request'],
+  'anon can only ask to join, and follow the request');
 select is((select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname in ('public', 'app') and p.prosecdef
     and not coalesce(array_to_string(p.proconfig, ',') like '%search_path=%', false)), 0,

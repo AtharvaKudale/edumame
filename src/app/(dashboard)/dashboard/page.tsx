@@ -3,17 +3,19 @@ import Link from "next/link";
 
 import { Section } from "@/components/shared/details";
 import { PageHeader } from "@/components/shared/page-header";
+import { Button } from "@/components/ui/button";
 import { FamilyOverview } from "@/features/dashboard/family";
 import { OfficeOverview } from "@/features/dashboard/office";
+import { Shortcuts } from "@/features/dashboard/shortcuts";
 import { TeacherOverview } from "@/features/dashboard/teacher";
 import { ContinueWatching } from "@/features/learning/continue-watching";
 import { UpcomingLiveClasses } from "@/features/live-classes/upcoming";
 import { requireSession } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
-import { formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = { title: "Home" };
 
 export default async function DashboardPage() {
   const session = await requireSession();
@@ -21,16 +23,40 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <PageHeader title={`Welcome, ${session.name}`} description={session.instituteName} />
+      <PageHeader
+        title={`Welcome, ${session.name}`}
+        description={`${formatDate(session.today)}, ${session.instituteName}`}
+      />
+      <WelcomeReminder userId={session.userId} />
       {has("administrator", "branch_manager", "admission_staff", "receptionist", "accountant") && (
         <OfficeOverview session={session} />
       )}
       {has("teacher") && <TeacherOverview session={session} />}
       {has("student", "parent") && <FamilyOverview session={session} />}
+      {session.roles.every((role) => role === "librarian") && <Shortcuts roles={session.roles} />}
       {has("student", "parent", "teacher") && <UpcomingLiveClasses timeZone={session.timeZone} />}
       {has("student") && <ContinueWatching />}
       <LatestAnnouncements timeZone={session.timeZone} />
     </>
+  );
+}
+
+/** For someone who left the introduction after choosing a password. */
+async function WelcomeReminder({ userId }: { userId: string }) {
+  const supabase = await createClient();
+  const profile = unwrap(
+    await supabase.from("profiles").select("onboarded_at").eq("id", userId).single(),
+  );
+  if (profile.onboarded_at) return null;
+  return (
+    <Section title="New here?">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+        <p>A short introduction shows you where to start.</p>
+        <Button asChild>
+          <Link href={"/welcome" as Route}>Start</Link>
+        </Button>
+      </div>
+    </Section>
   );
 }
 

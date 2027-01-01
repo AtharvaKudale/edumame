@@ -1,6 +1,7 @@
 import { LogOutIcon, UserIcon } from "lucide-react";
 import Link from "next/link";
 
+import { ThemeChoice } from "@/components/layout/theme-choice";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,7 +19,7 @@ export type ShellUser = { name: string; roles: readonly Role[] };
 
 type UserMenuProps = {
   user: ShellUser;
-  /** Server Action that ends the session. Milestone 2 supplies it. */
+  /** Server Action that ends the session. */
   signOutAction?: () => Promise<void>;
 };
 
@@ -51,6 +52,9 @@ export function UserMenu({ user, signOutAction }: UserMenuProps) {
             My profile
           </Link>
         </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <ThemeChoice />
+        <DropdownMenuSeparator />
         <form action={signOutAction}>
           <DropdownMenuItem asChild disabled={!signOutAction}>
             <button type="submit" className="w-full" disabled={!signOutAction}>

@@ -12,6 +12,7 @@ import 'screens/exam_runner.dart';
 import 'screens/exams.dart';
 import 'screens/fees.dart';
 import 'screens/helpdesk.dart';
+import 'screens/how_it_works.dart';
 import 'screens/id_card.dart';
 import 'screens/learning.dart';
 import 'screens/leave.dart';
@@ -71,6 +72,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (_, _) => const NoTransitionPage(child: LoginScreen()),
       ),
       page('/', (_) => const ShellScreen()),
+      page('/how-it-works', (_) => const HowItWorksScreen()),
       page('/timetable', (_) => const TimetableScreen()),
       page('/calendar', (_) => const CalendarScreen()),
       page('/attendance', (_) => const AttendanceScreen()),
