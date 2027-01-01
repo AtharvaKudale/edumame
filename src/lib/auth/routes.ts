@@ -2,10 +2,11 @@
 const PUBLIC_ROUTES = ["/", "/login", "/forgot-password", "/auth/confirm"] as const;
 
 /**
+ * Anyone may ask to join; the database decides what these pages show.
  * The preview guards itself with isLayoutPreviewEnabled and holds no data. The addresses of the app
  * check the access token in each request, because the app has no cookies.
  */
-const PUBLIC_PREFIXES = ["/preview", "/api/live-classes", "/api/videos"] as const;
+const PUBLIC_PREFIXES = ["/preview", "/join", "/api/live-classes", "/api/videos"] as const;
 
 export const LOGIN_ROUTE = "/login";
 

@@ -1421,14 +1421,14 @@ isOneToOne: false
                   ]
                 },"institute_settings": {
                   Row: {
-                    "address": string | null,"attendance_edit_hours": number,"created_at": string,"currency": string,"email": string | null,"fee_reminder_days_after": (number)[],"fee_reminder_days_before": (number)[],"institute_id": string,"logo_path": string | null,"phone": string | null,"show_leaderboard": boolean,"time_zone": string,"updated_at": string,"website": string | null
+                    "accepts_join_requests": boolean,"address": string | null,"attendance_edit_hours": number,"created_at": string,"currency": string,"email": string | null,"fee_reminder_days_after": (number)[],"fee_reminder_days_before": (number)[],"institute_id": string,"logo_path": string | null,"phone": string | null,"show_leaderboard": boolean,"time_zone": string,"updated_at": string,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"attendance_edit_hours"?: number,"created_at"?: string,"currency"?: string,"email"?: string | null,"fee_reminder_days_after"?: (number)[],"fee_reminder_days_before"?: (number)[],"institute_id": string,"logo_path"?: string | null,"phone"?: string | null,"show_leaderboard"?: boolean,"time_zone"?: string,"updated_at"?: string,"website"?: string | null
+                    "accepts_join_requests"?: boolean,"address"?: string | null,"attendance_edit_hours"?: number,"created_at"?: string,"currency"?: string,"email"?: string | null,"fee_reminder_days_after"?: (number)[],"fee_reminder_days_before"?: (number)[],"institute_id": string,"logo_path"?: string | null,"phone"?: string | null,"show_leaderboard"?: boolean,"time_zone"?: string,"updated_at"?: string,"website"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"attendance_edit_hours"?: number,"created_at"?: string,"currency"?: string,"email"?: string | null,"fee_reminder_days_after"?: (number)[],"fee_reminder_days_before"?: (number)[],"institute_id"?: string,"logo_path"?: string | null,"phone"?: string | null,"show_leaderboard"?: boolean,"time_zone"?: string,"updated_at"?: string,"website"?: string | null
+                    "accepts_join_requests"?: boolean,"address"?: string | null,"attendance_edit_hours"?: number,"created_at"?: string,"currency"?: string,"email"?: string | null,"fee_reminder_days_after"?: (number)[],"fee_reminder_days_before"?: (number)[],"institute_id"?: string,"logo_path"?: string | null,"phone"?: string | null,"show_leaderboard"?: boolean,"time_zone"?: string,"updated_at"?: string,"website"?: string | null
                   }
                   Relationships: [
                     {
@@ -1529,6 +1529,50 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "institutes"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"join_requests": {
+                  Row: {
+                    "address": string | null,"application_id": string | null,"child_admission_no": string | null,"child_date_of_birth": string | null,"child_name": string | null,"course_id": string | null,"created_at": string,"date_of_birth": string | null,"decided_at": string | null,"decided_by": string | null,"decision_reason": string | null,"email": string | null,"full_name": string,"gender": string | null,"guardian_email": string | null,"guardian_name": string | null,"guardian_phone": string | null,"id": string,"institute_id": string,"kind": string,"message": string | null,"phone": string | null,"position_wanted": string | null,"relationship": string | null,"status": string,"student_id": string | null,"token": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"application_id"?: string | null,"child_admission_no"?: string | null,"child_date_of_birth"?: string | null,"child_name"?: string | null,"course_id"?: string | null,"created_at"?: string,"date_of_birth"?: string | null,"decided_at"?: string | null,"decided_by"?: string | null,"decision_reason"?: string | null,"email"?: string | null,"full_name": string,"gender"?: string | null,"guardian_email"?: string | null,"guardian_name"?: string | null,"guardian_phone"?: string | null,"id"?: string,"institute_id": string,"kind": string,"message"?: string | null,"phone"?: string | null,"position_wanted"?: string | null,"relationship"?: string | null,"status"?: string,"student_id"?: string | null,"token"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "address"?: string | null,"application_id"?: string | null,"child_admission_no"?: string | null,"child_date_of_birth"?: string | null,"child_name"?: string | null,"course_id"?: string | null,"created_at"?: string,"date_of_birth"?: string | null,"decided_at"?: string | null,"decided_by"?: string | null,"decision_reason"?: string | null,"email"?: string | null,"full_name"?: string,"gender"?: string | null,"guardian_email"?: string | null,"guardian_name"?: string | null,"guardian_phone"?: string | null,"id"?: string,"institute_id"?: string,"kind"?: string,"message"?: string | null,"phone"?: string | null,"position_wanted"?: string | null,"relationship"?: string | null,"status"?: string,"student_id"?: string | null,"token"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "join_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "join_requests_institute_id_application_id_fkey"
+      columns: ["institute_id","application_id"]
+isOneToOne: false
+      referencedRelation: "admission_applications"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "join_requests_institute_id_course_id_fkey"
+      columns: ["institute_id","course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["institute_id","id"]
+    },{
+      foreignKeyName: "join_requests_institute_id_fkey"
+      columns: ["institute_id"]
+isOneToOne: false
+      referencedRelation: "institutes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "join_requests_institute_id_student_id_fkey"
+      columns: ["institute_id","student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["institute_id","id"]
     }
                   ]
                 },"learning_modules": {
@@ -2273,14 +2317,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"email": string | null,"full_name": string,"id": string,"phone": string | null,"updated_at": string
+                    "created_at": string,"email": string | null,"full_name": string,"id": string,"onboarded_at": string | null,"phone": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"email"?: string | null,"full_name"?: string,"id": string,"phone"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"email"?: string | null,"full_name"?: string,"id": string,"onboarded_at"?: string | null,"phone"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"email"?: string | null,"full_name"?: string,"id"?: string,"phone"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"email"?: string | null,"full_name"?: string,"id"?: string,"onboarded_at"?: string | null,"phone"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -2986,8 +3030,17 @@ isOneToOne: false
             "add_mentor_note":
 { Args: { "p_body": string,"p_is_shared": boolean,"p_met_on": string,"p_student_id": string }; Returns: undefined
                            },
+"admit_join_request":
+{ Args: { "p_batch_id": string,"p_confirm_new"?: boolean,"p_existing_student_id"?: string,"p_request_id": string }; Returns: string
+                           },
+"approve_parent_request":
+{ Args: { "p_request_id": string,"p_student_id": string }; Returns: string
+                           },
 "approve_payslip":
 { Args: { "p_payslip_id": string }; Returns: undefined
+                           },
+"approve_staff_request":
+{ Args: { "p_request_id": string }; Returns: undefined
                            },
 "archive_question":
 { Args: { "p_question_id": string }; Returns: undefined
@@ -3108,6 +3161,12 @@ isOneToOne: false
 "finish_live_class":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"finish_onboarding":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"forward_join_request":
+{ Args: { "p_academic_year_id": string,"p_course_id": string,"p_request_id": string }; Returns: string
+                           },
 "get_answer_sheets":
 { Args: { "p_exam_id": string }; Returns: Json
                            },
@@ -3121,6 +3180,12 @@ isOneToOne: false
 { Args: { "p_institute_id": string }; Returns: {
               "collected_this_month": number,"outstanding": number,"overdue": number
             }[]
+                           },
+"get_join_page":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
+"get_join_request":
+{ Args: { "p_token": string }; Returns: Json
                            },
 "get_marking":
 { Args: { "p_answer_id": string,"p_submission_id": string }; Returns: Json
@@ -3190,6 +3255,11 @@ isOneToOne: false
 "list_helpdesk_staff":
 { Args: { "p_institute_id": string }; Returns: {
               "full_name": string,"user_id": string
+            }[]
+                           },
+"list_join_institutes":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "name": string,"slug": string
             }[]
                            },
 "list_my_classes":
@@ -3288,6 +3358,9 @@ isOneToOne: false
                            },
 "record_payslip_payment":
 { Args: { "p_method": string,"p_paid_on": string,"p_payslip_id": string,"p_reference"?: string }; Returns: undefined
+                           },
+"reject_join_request":
+{ Args: { "p_reason": string,"p_request_id": string }; Returns: undefined
                            },
 "remove_hosted_video":
 { Args: { "p_id": string }; Returns: string
@@ -3488,6 +3561,9 @@ isOneToOne: false
                            },
 "submit_exam_attempt":
 { Args: { "p_attempt_id": string }; Returns: undefined
+                           },
+"submit_join_request":
+{ Args: { "p_request": Json,"p_slug": string }; Returns: string
                            },
 "suggest_bank_payments":
 { Args: { "p_line_id": string,"p_search"?: string }; Returns: {

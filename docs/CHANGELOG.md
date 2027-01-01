@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.9.0 (unreleased)
+
+Onboarding of new people. It needs migration `20270102100000_onboarding.sql`:
+
+- A public page `/join/{institute}` where a new student, parent, teacher or other staff member asks to join. It is closed until
+  an administrator opens it under "Institute settings".
+- After sending, the person gets a private page that shows if the request waits, is accepted or is rejected, and why.
+- "Requests to join" in the menu of administrators and admission staff, with a notification for each new request. Requests for
+  work at the institute go to administrators only.
+- An administrator admits a student in one step: admission, student, guardian, batch and invitations. Admission staff create an
+  application, which an administrator still approves.
+- A parent is linked to a student that the office chooses. Staff get the roles that the administrator chooses.
+- After choosing a password, a new person sees a welcome page with the first steps for the role. The dashboard reminds them of it
+  until they finish it.
+- The message after saving a form also shows when the form is no longer on the page, such as after a decision.
+
 ## 0.8.1 (unreleased)
 
 - Shared screens and the whiteboard no longer stop on a weak upload. They are sent as VP9. At 1 Mbps

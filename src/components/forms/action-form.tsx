@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { FormField, type Field } from "@/components/forms/fields";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { IDLE, type FormAction } from "@/lib/actions/state";
+import { IDLE, type ActionState, type FormAction } from "@/lib/actions/state";
 import { uploadFiles } from "@/components/forms/upload-files";
 import { cn } from "@/lib/utils";
 
@@ -30,14 +30,21 @@ export function ActionForm({
   columns = 2,
   children,
 }: ActionFormProps) {
-  const [state, dispatch, isRunning] = useActionState(action, IDLE);
+  const [state, dispatch, isRunning] = useActionState(
+    async (previous: ActionState, formData: FormData) => {
+      const result = await action(previous, formData);
+      // Not in an effect: the new page may no longer hold this form, and the message would be lost.
+      if (result?.status === "success" && result.message) toast.success(result.message);
+      return result;
+    },
+    IDLE,
+  );
   const [isUploading, startTransition] = useTransition();
   const [uploadErrors, setUploadErrors] = useState<Record<string, string>>({});
   const isPending = isRunning || isUploading;
   const formRef = useRef<HTMLFormElement>(null);
 
   const finish = useEffectEvent(() => {
-    if (state.message) toast.success(state.message);
     if (resetOnSuccess) formRef.current?.reset();
     onSuccess?.();
   });

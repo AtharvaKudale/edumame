@@ -8,6 +8,7 @@ export const NOTIFICATION_KINDS = {
   fee: "Fees and reminders",
   discussion: "Doubts, discussions and mentor",
   helpdesk: "Helpdesk",
+  join_request: "Requests to join",
 } as const;
 
 export type NotificationKind = keyof typeof NOTIFICATION_KINDS;

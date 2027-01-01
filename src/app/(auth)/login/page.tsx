@@ -41,6 +41,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <Link href="/forgot-password" className="text-sm text-primary hover:underline">
         Forgot your password?
       </Link>
+      <p className="text-sm text-muted-foreground">
+        New here?{" "}
+        <Link href="/join" className="text-primary underline">
+          Ask to join
+        </Link>
+      </p>
     </AuthCard>
   );
 }

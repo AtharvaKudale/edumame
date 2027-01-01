@@ -36,7 +36,8 @@ declare
 begin
   perform pg_temp.person('admin@example.test', 'Asha Admin');
   i := app.bootstrap_institute('Demo Institute', 'demo', 'admin@example.test');
-  update institute_settings set email = 'office@example.test', phone = '9000000000' where institute_id = i;
+  update institute_settings set email = 'office@example.test', phone = '9000000000',
+    accepts_join_requests = true where institute_id = i;
   perform pg_temp.person('other-admin@example.test', 'Omar Other');
   other := app.bootstrap_institute('Other Institute', 'other', 'other-admin@example.test');
 
@@ -135,3 +136,6 @@ begin
       case when eq.question_id = q2 then 'It has only two divisors.' end from exam_questions eq where eq.exam_id = x;
   perform app.close_attempt(a);
 end $$;
+
+-- These people know EduMame already.
+update profiles set onboarded_at = now();

@@ -1,10 +1,22 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
-type AuthCardProps = { title: string; description?: string; children: React.ReactNode };
+type AuthCardProps = {
+  title: string;
+  description?: string;
+  /** For longer forms with two columns. */
+  isWide?: boolean;
+  children: React.ReactNode;
+};
 
-export function AuthCard({ title, description, children }: AuthCardProps) {
+export function AuthCard({ title, description, isWide, children }: AuthCardProps) {
   return (
-    <main className="mx-auto flex min-h-svh max-w-md flex-col justify-center p-6">
+    <main
+      className={cn(
+        "mx-auto flex min-h-svh flex-col justify-center p-6",
+        isWide ? "max-w-2xl" : "max-w-md",
+      )}
+    >
       <Card>
         <CardHeader>
           <CardTitle>

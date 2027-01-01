@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { Section } from "@/components/shared/details";
 import { PageHeader } from "@/components/shared/page-header";
+import { Button } from "@/components/ui/button";
 import { FamilyOverview } from "@/features/dashboard/family";
 import { OfficeOverview } from "@/features/dashboard/office";
 import { TeacherOverview } from "@/features/dashboard/teacher";
@@ -22,6 +23,7 @@ export default async function DashboardPage() {
   return (
     <>
       <PageHeader title={`Welcome, ${session.name}`} description={session.instituteName} />
+      <WelcomeReminder userId={session.userId} />
       {has("administrator", "branch_manager", "admission_staff", "receptionist", "accountant") && (
         <OfficeOverview session={session} />
       )}
@@ -31,6 +33,25 @@ export default async function DashboardPage() {
       {has("student") && <ContinueWatching />}
       <LatestAnnouncements timeZone={session.timeZone} />
     </>
+  );
+}
+
+/** For someone who left the introduction after choosing a password. */
+async function WelcomeReminder({ userId }: { userId: string }) {
+  const supabase = await createClient();
+  const profile = unwrap(
+    await supabase.from("profiles").select("onboarded_at").eq("id", userId).single(),
+  );
+  if (profile.onboarded_at) return null;
+  return (
+    <Section title="New here?">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+        <p>A short introduction shows you where to start.</p>
+        <Button asChild>
+          <Link href={"/welcome" as Route}>Start</Link>
+        </Button>
+      </div>
+    </Section>
   );
 }
 

@@ -18,6 +18,9 @@ export default function HomePage() {
         <Button asChild>
           <Link href="/login">Sign in</Link>
         </Button>
+        <Button asChild variant="outline">
+          <Link href="/join">Ask to join</Link>
+        </Button>
         {isLayoutPreviewEnabled() && (
           <Button asChild variant="outline">
             <Link href="/preview/administrator">Review the layout</Link>

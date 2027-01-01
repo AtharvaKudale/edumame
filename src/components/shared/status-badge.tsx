@@ -37,6 +37,7 @@ const STATUS_TONES: Record<string, keyof typeof TONES> = {
   shortlisted: "warning",
   interview: "warning",
   pending: "warning",
+  in_admission: "warning",
   partly_paid: "warning",
   late: "warning",
   returned: "warning",

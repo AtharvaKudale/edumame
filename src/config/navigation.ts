@@ -35,6 +35,7 @@ import {
   TrophyIcon,
   UserCheckIcon,
   UserCogIcon,
+  UserPlusIcon,
   UsersIcon,
   VideoIcon,
   WalletIcon,
@@ -95,6 +96,13 @@ const NAVIGATION: readonly NavGroup[] = [
   {
     title: "Admissions",
     items: [
+      {
+        title: "Requests to join",
+        icon: UserPlusIcon,
+        anyOf: ["join_requests.manage"],
+        milestone: 14,
+        href: "/join-requests",
+      },
       {
         title: "Enquiries",
         icon: PhoneCallIcon,

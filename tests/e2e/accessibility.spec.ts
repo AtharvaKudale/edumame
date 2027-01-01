@@ -7,6 +7,8 @@ const PAGES: Record<string, string[]> = {
   admin: [
     "/dashboard",
     "/students",
+    "/join-requests",
+    "/welcome",
     "/users",
     "/settings",
     "/audit-log",
@@ -41,6 +43,7 @@ const PAGES: Record<string, string[]> = {
     "/exams",
   ],
   student1: [
+    "/welcome",
     "/planner",
     "/leaderboard",
     "/helpdesk",

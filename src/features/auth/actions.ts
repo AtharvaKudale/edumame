@@ -107,9 +107,17 @@ export async function setPassword(_state: ActionState, formData: FormData): Prom
   const { data, state } = parse(setPasswordSchema, formData);
   if (state) return state;
   return runSafely(async () => {
-    if (!(await getSignedInUser())) redirect("/login");
+    const user = await getSignedInUser();
+    if (!user) redirect("/login");
     await savePassword(data.password, "The password was not saved. Ask for a new link.");
-    redirect("/dashboard");
+    // After an invitation. Someone who only forgot the password goes on to work.
+    const supabase = await createClient();
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("onboarded_at")
+      .eq("id", user.sub)
+      .maybeSingle();
+    redirect(profile && !profile.onboarded_at ? "/welcome" : "/dashboard");
   });
 }
 
