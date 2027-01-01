@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { attendancePercentage } from "@/features/attendance/totals";
 import { formatOptions, parseOptions } from "@/lib/option-lines";
-import { examState, formatScore } from "@/features/exams/values";
+import { comparePlaces, examState, formatScore } from "@/features/exams/values";
 import { readReportFilters } from "@/features/reports/filters";
-import { isoToZoned, sumAmounts, zonedToIso } from "@/lib/format";
+import { formatDay, isoToZoned, sumAmounts, zonedToIso } from "@/lib/format";
 import { isIsoDate, isUuid, likePattern, pageHref, readListParams } from "@/lib/list-params";
 
 describe("times and amounts", () => {
@@ -14,12 +14,18 @@ describe("times and amounts", () => {
     expect(zonedToIso("2026-07-01T12:00", "Europe/London")).toBe("2026-07-01T11:00:00.000Z");
   });
 
+  it("shows the day at the institute, also just after midnight", () => {
+    expect(formatDay("2026-12-28T20:00:00Z", "Asia/Kolkata")).toBe("29 Dec 2026");
+    expect(formatDay(null, "Asia/Kolkata")).toBe("–");
+  });
+
   it("adds decimals exactly", () => expect(sumAmounts([0.1, 0.2, 0.3])).toBe(0.6));
 });
 
 describe("list parameters", () => {
   it("falls back on bad input", () => {
     expect(readListParams({ page: "-3", q: ["a", "b"] }).page).toBe(1);
+    expect(readListParams({ page: "99999999999999999999" }).page).toBe(1);
     expect(readListParams({ batch: ["x"] }).get("batch")).toBeUndefined();
   });
 
@@ -27,6 +33,8 @@ describe("list parameters", () => {
     expect(likePattern("a%,b)(c*")).not.toMatch(/[,()*]/);
     expect(isUuid("1 or 1=1")).toBe(false);
     expect(isIsoDate("2026-13-45")).toBe(false);
+    expect(isIsoDate("2026-02-31")).toBe(false);
+    expect(isIsoDate("2028-02-29")).toBe(true);
   });
 
   it("keeps the filters while paging", () => {
@@ -49,6 +57,16 @@ describe("exams", () => {
     expect(
       formatOptions(options.map(({ body, is_correct }) => ({ body, isCorrect: is_correct }))),
     ).toBe("3\n* 4\n5");
+  });
+
+  it("numbers questions by section, then by position", () => {
+    const place = (id: string, position: number, section?: number) => ({
+      id,
+      position,
+      exam_sections: section === undefined ? null : { position: section },
+    });
+    const places = [place("d", 1), place("c", 1, 2), place("b", 9, 1), place("a", 9, 1)];
+    expect(places.sort(comparePlaces).map(({ id }) => id)).toEqual(["a", "b", "c", "d"]);
   });
 
   it("derives the state from the clock", () => {

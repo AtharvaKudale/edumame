@@ -9,11 +9,16 @@ export async function openPdf(bytes: Uint8Array) {
   return pdf.getDocument({ data: bytes });
 }
 
-/** Draws every page of a PDF, or the one picture of another file, on a canvas. */
-export async function renderPages(
+type RenderedPage = { canvas: HTMLCanvasElement; count: number };
+
+/**
+ * Draws the pages of a PDF, or the one picture of another file, one after another. Each canvas
+ * is emptied when the next page is asked for, because 300 scanned pages do not fit in memory.
+ */
+export async function* renderPages(
   file: Blob,
   { width, maxPages }: { width: number; maxPages: number },
-): Promise<HTMLCanvasElement[]> {
+): AsyncGenerator<RenderedPage> {
   const newCanvas = (canvasWidth: number, canvasHeight: number) => {
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(canvasWidth);
@@ -26,20 +31,23 @@ export async function renderPages(
     const { canvas, context } = newCanvas(picture.width * scale, picture.height * scale);
     context.drawImage(picture, 0, 0, canvas.width, canvas.height);
     picture.close();
-    return [canvas];
+    yield { canvas, count: 1 };
+    return;
   }
   const task = await openPdf(new Uint8Array(await file.arrayBuffer()));
   try {
     const document = await task.promise;
-    const pages: HTMLCanvasElement[] = [];
-    for (let number = 1; number <= Math.min(document.numPages, maxPages); number++) {
+    const count = Math.min(document.numPages, maxPages);
+    for (let number = 1; number <= count; number++) {
       const page = await document.getPage(number);
       const viewport = page.getViewport({ scale: width / page.getViewport({ scale: 1 }).width });
       const { canvas } = newCanvas(viewport.width, viewport.height);
       await page.render({ canvas, viewport }).promise;
-      pages.push(canvas);
+      yield { canvas, count };
+      page.cleanup();
+      canvas.width = 0;
+      canvas.height = 0;
     }
-    return pages;
   } finally {
     await task.destroy();
   }

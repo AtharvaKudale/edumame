@@ -19,7 +19,7 @@ import { lessonFields } from "@/features/learning/forms";
 import { inOrder } from "@/features/learning/order";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDateTime, formatDay } from "@/lib/format";
 import { isUuid } from "@/lib/list-params";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -190,7 +190,11 @@ export default async function ModulePage({ params }: PageProps<"/learning/[id]">
                 cell: (row) =>
                   batches.find((batch) => batch.id === row.batch_id)?.name ?? "Another batch",
               },
-              { id: "since", header: "Since", cell: (row) => formatDate(row.published_at) },
+              {
+                id: "since",
+                header: "Since",
+                cell: (row) => formatDay(row.published_at, session.timeZone),
+              },
               {
                 id: "actions",
                 header: "Actions",

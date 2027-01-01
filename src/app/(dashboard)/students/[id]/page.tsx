@@ -29,7 +29,7 @@ import { DOCUMENT_KINDS, DOCUMENT_TYPES } from "@/features/students/values";
 import { MentorSection } from "@/features/discussions/mentor-section";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
-import { formatDate, humanize } from "@/lib/format";
+import { formatDate, formatDay, humanize } from "@/lib/format";
 import { isUuid } from "@/lib/list-params";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -125,13 +125,17 @@ export default async function StudentPage({ params }: PageProps<"/students/[id]"
           ]}
         />
       </Section>
-      <Enrollments studentId={id} canManage={can(session.roles, "enrollments.manage")} />
+      <Enrollments
+        studentId={id}
+        timeZone={session.timeZone}
+        canManage={can(session.roles, "enrollments.manage")}
+      />
       {can(session.roles, "mentoring.read") && <MentorSection session={session} studentId={id} />}
       {can(session.roles, "guardians.read") && (
         <Guardians studentId={id} canManage={can(session.roles, "guardians.manage")} />
       )}
       {can(session.roles, "student_documents.read") && (
-        <Documents studentId={id} instituteId={session.instituteId} />
+        <Documents studentId={id} instituteId={session.instituteId} timeZone={session.timeZone} />
       )}
     </>
   );
@@ -139,7 +143,7 @@ export default async function StudentPage({ params }: PageProps<"/students/[id]"
 
 type PartProps = { studentId: string; canManage: boolean };
 
-async function Enrollments({ studentId, canManage }: PartProps) {
+async function Enrollments({ studentId, canManage, timeZone }: PartProps & { timeZone: string }) {
   const supabase = await createClient();
   const [enrollments, batches] = await Promise.all([
     supabase
@@ -201,7 +205,7 @@ async function Enrollments({ studentId, canManage }: PartProps) {
             cell: (row) => (
               <span className="block max-w-xs text-xs whitespace-normal">
                 {row.enrollment_history
-                  .map((entry) => `${formatDate(entry.created_at)}: ${entry.reason}`)
+                  .map((entry) => `${formatDay(entry.created_at, timeZone)}: ${entry.reason}`)
                   .join("; ") || "–"}
               </span>
             ),
@@ -417,7 +421,15 @@ async function Guardians({ studentId, canManage }: PartProps) {
   );
 }
 
-async function Documents({ studentId, instituteId }: { studentId: string; instituteId: string }) {
+async function Documents({
+  studentId,
+  instituteId,
+  timeZone,
+}: {
+  studentId: string;
+  instituteId: string;
+  timeZone: string;
+}) {
   const supabase = await createClient();
   const documents = unwrap(
     await supabase
@@ -470,7 +482,7 @@ async function Documents({ studentId, instituteId }: { studentId: string; instit
         columns={[
           { id: "title", header: "Title", cell: (row) => row.title },
           { id: "kind", header: "Type", cell: (row) => humanize(row.kind) },
-          { id: "added", header: "Added", cell: (row) => formatDate(row.created_at) },
+          { id: "added", header: "Added", cell: (row) => formatDay(row.created_at, timeZone) },
           { id: "verified", header: "Verified", cell: (row) => (row.verified_at ? "Yes" : "No") },
           {
             id: "actions",

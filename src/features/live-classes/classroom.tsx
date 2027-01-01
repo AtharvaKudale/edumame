@@ -503,20 +503,26 @@ export function Classroom({ id, title, isHost, mark, hasVideoHost }: ClassroomPr
     const shared = me.getTrackPublication(kit.Track.Source.ScreenShare);
     if (shared?.track) await me.unpublishTrack(shared.track);
     setWhiteboard((now) => (now === "live" ? "away" : now));
-    await me.setScreenShareEnabled(
-      true,
-      {
-        // The sound of a tab, but not of the whole computer, which would repeat the voices.
-        audio: true,
-        systemAudio: "exclude",
-        selfBrowserSurface: "exclude",
-        surfaceSwitching: "include",
-        resolution: screenSize(),
-        // "text" would hold the picture rate at 30.
-        contentHint: "motion",
-      },
-      screenSending(),
-    );
+    try {
+      await me.setScreenShareEnabled(
+        true,
+        {
+          // The sound of a tab, but not of the whole computer, which would repeat the voices.
+          audio: true,
+          systemAudio: "exclude",
+          selfBrowserSurface: "exclude",
+          surfaceSwitching: "include",
+          resolution: screenSize(),
+          // "text" would hold the picture rate at 30.
+          contentHint: "motion",
+        },
+        screenSending(),
+      );
+    } catch (error) {
+      // Nothing is shared, so the class sees the whiteboard again.
+      if (isBoardLive) setWhiteboard("live");
+      throw error;
+    }
   };
   const toggleBoard = async () => {
     if (isBoardLive) return setWhiteboard("away");

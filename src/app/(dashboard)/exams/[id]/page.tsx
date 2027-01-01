@@ -347,6 +347,7 @@ async function Paper({ exam, state }: PartProps) {
       )
       .eq("exam_id", exam.id)
       .order("position")
+      .order("id")
       .then(unwrap),
     isDraft
       ? supabase
@@ -371,6 +372,8 @@ async function Paper({ exam, state }: PartProps) {
   const order = new Map(sections.map((section, index) => [section.id, index]));
   const place = (sectionId: string | null) => order.get(sectionId ?? "") ?? -1;
   const rows = found.sort((a, b) => place(a.section_id) - place(b.section_id));
+  // The numbers that students see. The stored positions can have gaps.
+  const numbers = new Map(rows.map(({ id }, index) => [id, index + 1]));
   const sectionField = (value?: string | null): Field[] =>
     sections.length === 0
       ? []
@@ -494,7 +497,7 @@ async function Paper({ exam, state }: PartProps) {
         getRowKey={(row) => row.id}
         emptyState={<EmptyState title="No questions yet" />}
         columns={[
-          { id: "position", header: "No.", cell: (row) => row.position },
+          { id: "position", header: "No.", cell: (row) => numbers.get(row.id) },
           {
             id: "prompt",
             header: "Question",
@@ -504,7 +507,7 @@ async function Paper({ exam, state }: PartProps) {
                 {row.questions?.image_path && (
                   <details className="text-xs">
                     <summary className="cursor-pointer">Picture</summary>
-                    <QuestionImage questionId={row.question_id} number={row.position} />
+                    <QuestionImage questionId={row.question_id} number={numbers.get(row.id) ?? 0} />
                   </details>
                 )}
               </div>

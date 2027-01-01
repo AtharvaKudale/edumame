@@ -75,6 +75,7 @@ select is((select count(*)::int from hosted_videos) + (select count(*)::int from
 select tests.login('teacher');
 select is(remove_hosted_video(tests.id('v2')), '22222222-2222-4222-8222-222222222222'::uuid, 'deleting gives the id at the host');
 select is((select count(*)::int from learning_resources where title = 'Vectors'), 0, 'and takes it out of the lesson');
+select is((select status from lessons where title = 'Vectors'), 'draft', 'and students no longer see the empty lesson');
 select tests.logout();
 select * from finish();
 rollback;

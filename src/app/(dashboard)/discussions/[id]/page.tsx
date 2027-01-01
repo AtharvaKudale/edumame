@@ -35,7 +35,8 @@ export default async function TopicPage({ params }: PageProps<"/discussions/[id]
       .from("discussion_replies")
       .select("id, body, storage_path, author_name, is_staff_author, hidden_at, created_at")
       .eq("topic_id", id)
-      .order("created_at")
+      // The newest, when there are very many. They are shown from old to new.
+      .order("created_at", { ascending: false })
       .limit(500)
       .then(unwrap),
     getDiscussionClasses(session),
@@ -71,7 +72,7 @@ export default async function TopicPage({ params }: PageProps<"/discussions/[id]
       <ol className="space-y-4">
         {[
           { ...topic, replyId: undefined },
-          ...replies.map((row) => ({ ...row, replyId: row.id })),
+          ...replies.toReversed().map((row) => ({ ...row, replyId: row.id })),
         ].map((post) => (
           <li key={post.id}>
             <Card className={post.hidden_at ? "opacity-70" : undefined}>

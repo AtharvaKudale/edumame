@@ -10,14 +10,14 @@ import { getBatchOptions, getSubjectOptions } from "@/features/academics/options
 import { formatScore } from "@/features/exams/values";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
-import { formatDate } from "@/lib/format";
+import { formatDay } from "@/lib/format";
 import { isUuid, likePattern, PAGE_SIZE, pageHref, readListParams } from "@/lib/list-params";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Results" };
 
 export default async function ResultsPage({ searchParams }: PageProps<"/results">) {
-  await requirePermission("results.read");
+  const session = await requirePermission("results.read");
   const params = await searchParams;
   const { page, q, from, to, get } = readListParams(params);
   const batch = get("batch");
@@ -66,7 +66,11 @@ export default async function ResultsPage({ searchParams }: PageProps<"/results"
           },
           { id: "exam", header: "Exam", cell: (row) => row.exams.title },
           { id: "subject", header: "Subject", cell: (row) => names.get(row.exams.subject_id) },
-          { id: "date", header: "Published", cell: (row) => formatDate(row.published_at) },
+          {
+            id: "date",
+            header: "Published",
+            cell: (row) => formatDay(row.published_at, session.timeZone),
+          },
           {
             id: "marks",
             header: "Marks",

@@ -54,13 +54,7 @@ export default async function TakeAttendancePage({ searchParams }: PageProps<"/a
       ? sessionQuery.eq("timetable_entry_id", entryId)
       : sessionQuery.is("timetable_entry_id", null)
     ).maybeSingle(),
-    supabase
-      .from("enrollments")
-      .select("id, student_id, students(full_name, admission_no)")
-      .eq("batch_id", batchId)
-      .lte("enrolled_on", date)
-      .or(`ended_on.is.null,ended_on.gte.${date}`)
-      .then(unwrap),
+    supabase.rpc("attendance_students", { p_batch_id: batchId, p_on: date }).then(unwrap),
     supabase
       .from("leave_requests")
       .select("student_id")
@@ -88,11 +82,10 @@ export default async function TakeAttendancePage({ searchParams }: PageProps<"/a
     ? unwrap(
         await supabase
           .from("attendance_corrections")
-          .select("id, from_status, to_status, reason, created_at, record_id")
-          .in(
-            "record_id",
-            taken.attendance_records.map(({ id }) => id),
+          .select(
+            "id, from_status, to_status, reason, created_at, record_id, attendance_records!inner(session_id)",
           )
+          .eq("attendance_records.session_id", taken.id)
           .order("created_at", { ascending: false }),
       )
     : [];
@@ -101,12 +94,12 @@ export default async function TakeAttendancePage({ searchParams }: PageProps<"/a
   const inLiveClass = new Map(online.map((row) => [row.enrollment_id, row]));
   const students = enrollments
     .map((row) => ({
-      id: row.id,
-      name: row.students?.full_name ?? "",
-      number: row.students?.admission_no ?? "",
+      id: row.enrollment_id,
+      name: row.full_name,
+      number: row.admission_no,
       isOnLeave: onLeave.has(row.student_id),
       arrivedAt: arrivedAt.get(row.student_id),
-      liveClass: inLiveClass.get(row.id),
+      liveClass: inLiveClass.get(row.enrollment_id),
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
   const nameOfRecord = new Map(

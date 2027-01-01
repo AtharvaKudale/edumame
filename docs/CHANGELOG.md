@@ -14,6 +14,29 @@
 - On an iPhone the video of a class or lesson fills the page, with the name of the viewer. The screen of a phone stays on in a
   live class.
 
+Corrections after a review of the whole website and database. They need migration `20270101100000_bug_fixes.sql`:
+
+- The enquiry report counts admitted students. It always said 0.
+- A list page past the end, such as the last page after its records were deleted, is empty and leads to the first page. It
+  showed "Something went wrong". A date that does not exist, such as 31 February, falls back to today.
+- "Class outside the timetable" asks for a class. Without one it opened "Page not found".
+- Results, badges, applications, documents and other records show the day at the institute. Between midnight and 05:30 in
+  India they showed the day before.
+- After a transfer, attendance of earlier days stays with the old batch. The new batch no longer asks for those days.
+- Undo in pen marking takes back the last change. It deleted another mark after erasing, and marks that were saved before.
+- Scans with many pages are read page by page, so the browser does not run out of memory.
+- Editing a record keeps a course, subject, branch or person that is no longer offered. Saving another field removed it.
+- The planner of a parent shows each child only its own exams.
+- The marking page numbers the questions as the students see them.
+- Live classes with an uploaded recording say "recorded". Deleting a recording hides the empty lesson that it leaves.
+- Attendance from live classes suggests nothing for a student who missed one of two classes on a day.
+- The teacher's dashboard counts all work to mark, also above 1,000 pieces. Topics and tickets with more than 500 replies
+  show the newest.
+- The whiteboard comes back when the teacher closes the window for choosing a screen.
+- When handing in an exam fails at the end of the time, it tries again every 5 seconds with one message.
+- A row of a published timetable, fee structure or exam can no longer be moved out of it.
+- Attendance that lists a student twice, a discount without an amount and staff without a status give a clear message.
+
 ## 0.8.0, 31 December 2026
 
 - Practice questions in lessons. The teacher writes them with one or more right options and an explanation. The student sees

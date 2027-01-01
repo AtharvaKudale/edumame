@@ -30,11 +30,21 @@ export function TablePagination({ page, pageSize, total, getHref }: TablePaginat
   return (
     <nav aria-label="Pagination" className="flex items-center justify-between gap-4">
       <p className="text-sm text-muted-foreground tabular-nums">
-        {total === 0 ? "No records" : `${first}–${last} of ${total}`}
+        {page > pageCount
+          ? "Nothing on this page"
+          : total === 0
+            ? "No records"
+            : `${first}–${last} of ${total}`}
       </p>
       <div className="flex gap-2">
-        {step("Previous", page - 1)}
-        {step("Next", page + 1)}
+        {page > pageCount ? (
+          step("First page", 1)
+        ) : (
+          <>
+            {step("Previous", page - 1)}
+            {step("Next", page + 1)}
+          </>
+        )}
       </div>
     </nav>
   );

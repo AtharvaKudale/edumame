@@ -11,14 +11,14 @@ import { formatScore } from "@/features/exams/values";
 import { ENOUGH_QUESTIONS, isWeak, WEAK_PERCENTAGE } from "@/features/progress/values";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
-import { formatDate } from "@/lib/format";
+import { formatDay } from "@/lib/format";
 import { isUuid } from "@/lib/list-params";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Progress" };
 
 export default async function StudentProgressPage({ params }: PageProps<"/results/student/[id]">) {
-  await requirePermission("results.read");
+  const session = await requirePermission("results.read");
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const supabase = await createClient();
@@ -104,7 +104,11 @@ export default async function StudentProgressPage({ params }: PageProps<"/result
           emptyState={<EmptyState title="No published results" />}
           columns={[
             { id: "exam", header: "Exam", cell: (row) => row.exams?.title },
-            { id: "date", header: "Published", cell: (row) => formatDate(row.published_at) },
+            {
+              id: "date",
+              header: "Published",
+              cell: (row) => formatDay(row.published_at, session.timeZone),
+            },
             {
               id: "marks",
               header: "Marks",

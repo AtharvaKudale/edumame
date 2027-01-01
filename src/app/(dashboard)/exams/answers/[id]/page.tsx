@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { attachPaperScan, evaluateAnswer } from "@/features/exams/actions";
 import { OptionList } from "@/features/exams/option-list";
 import { QuestionImage } from "@/features/exams/question-image";
+import { comparePlaces } from "@/features/exams/values";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
 import { isUuid } from "@/lib/list-params";
@@ -35,11 +36,11 @@ export default async function AnswersPage({ params }: PageProps<"/exams/answers/
       .from("exam_answers")
       .select(
         `id, selected_option_ids, answer_text, file_path, exam_evaluations(marks, feedback, is_auto),
-         exam_questions(position, marks, questions(id, prompt, image_path, question_options(id, body, position),
+         exam_questions(id, position, marks, exam_sections(position), questions(id, prompt, image_path, question_options(id, body, position),
            question_answer_keys(correct_option_ids, model_answer)))`,
       )
       .eq("attempt_id", id),
-  ).sort((a, b) => (a.exam_questions?.position ?? 0) - (b.exam_questions?.position ?? 0));
+  ).sort((a, b) => comparePlaces(a.exam_questions, b.exam_questions));
   const paper = attempt.exams.is_on_paper;
   const isLocked = attempt.exams.results_published_at !== null;
 
@@ -55,24 +56,21 @@ export default async function AnswersPage({ params }: PageProps<"/exams/answers/
       >
         Back to the exam
       </Link>
-      {answers.map((answer) => {
+      {answers.map((answer, index) => {
         const question = answer.exam_questions?.questions;
         const key = [question?.question_answer_keys].flat()[0];
         const evaluation = [answer.exam_evaluations].flat()[0];
         return (
           <Section
             key={answer.id}
-            title={`Question ${answer.exam_questions?.position}: ${
+            title={`Question ${index + 1}: ${
               evaluation ? evaluation.marks : "not marked"
             } of ${answer.exam_questions?.marks}`}
           >
             <div className="space-y-4 text-sm">
               <p className="font-medium whitespace-pre-wrap">{question?.prompt}</p>
               {question?.image_path && (
-                <QuestionImage
-                  questionId={question.id}
-                  number={answer.exam_questions?.position ?? 0}
-                />
+                <QuestionImage questionId={question.id} number={index + 1} />
               )}
               <OptionList
                 options={[...(question?.question_options ?? [])]

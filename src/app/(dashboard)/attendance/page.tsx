@@ -144,7 +144,13 @@ export default async function AttendancePage({ searchParams }: PageProps<"/atten
               action={"/attendance/take" as Route}
               hidden={{ date }}
               filters={[
-                { type: "select", name: "class", label: "Batch and subject", options: pairs },
+                {
+                  type: "select",
+                  name: "class",
+                  label: "Batch and subject",
+                  options: pairs,
+                  required: true,
+                },
               ]}
             />
           </Section>

@@ -26,8 +26,12 @@ export const isUuid = (value: string | undefined): value is string =>
   value !== undefined && UUID.test(value);
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-export const isIsoDate = (value: string | undefined): value is string =>
-  value !== undefined && ISO_DATE.test(value) && !Number.isNaN(Date.parse(value));
+export function isIsoDate(value: string | undefined): value is string {
+  if (value === undefined || !ISO_DATE.test(value)) return false;
+  // JavaScript reads 31 February as 3 March, and the database refuses it.
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
 
 /** Search text for a PostgREST ilike filter, without its special characters. */
 export const likePattern = (query: string) => `%${query.replace(/[%_\\,()"*:]/g, " ").trim()}%`;

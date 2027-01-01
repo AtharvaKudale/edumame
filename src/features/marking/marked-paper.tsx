@@ -46,6 +46,8 @@ export function MarkedPaper({
   const [error, setError] = useState<string>();
   const [marks, setMarks] = useState(initial);
   const [changed, setChanged] = useState<readonly number[]>([]);
+  /** The marks of a page before each change, the newest last. */
+  const [history, setHistory] = useState<readonly { page: number; before: PenMark[] }[]>([]);
   const [tool, setTool] = useState<Tool>("pen");
   const [color, setColor] = useState<PenColor>("red");
   const [text, setText] = useState("");
@@ -57,16 +59,18 @@ export function MarkedPaper({
     async function load() {
       const [{ renderPages }, response] = await Promise.all([import("@/lib/pdf"), fetch(fileUrl)]);
       if (!response.ok) throw new Error("Not found");
-      const canvases = await renderPages(await response.blob(), {
+      const loaded: Page[] = [];
+      const rendered = renderPages(await response.blob(), {
         width: RENDER_WIDTH,
         maxPages: MAX_PAGES,
       });
-      const loaded: Page[] = [];
-      for (const canvas of canvases) {
+      for await (const { canvas } of rendered) {
+        if (isStopped) return;
         const blob = await new Promise<Blob | null>((resolve) =>
           canvas.toBlob(resolve, "image/jpeg", 0.85),
         );
         if (!blob) throw new Error("No picture");
+        if (isStopped) return;
         const url = URL.createObjectURL(blob);
         urls.push(url);
         loaded.push({ url, ratio: canvas.height / canvas.width });
@@ -91,13 +95,20 @@ export function MarkedPaper({
   }, [changed]);
 
   function change(page: number, next: PenMark[]) {
+    setHistory((current) => [...current, { page, before: marks[page] ?? [] }]);
+    show(page, next);
+  }
+
+  function show(page: number, next: PenMark[]) {
     setMarks((current) => ({ ...current, [page]: next }));
     setChanged((current) => [...current.filter((other) => other !== page), page]);
   }
 
   function undo() {
-    const page = changed.at(-1);
-    if (page !== undefined) change(page, (marks[page] ?? []).slice(0, -1));
+    const last = history.at(-1);
+    if (!last) return;
+    setHistory(history.slice(0, -1));
+    show(last.page, last.before);
   }
 
   function save() {
@@ -177,7 +188,12 @@ export function MarkedPaper({
               onChange={(event) => setText(event.target.value)}
             />
           )}
-          <Button size="sm" variant="outline" disabled={changed.length === 0} onClick={undo}>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={isSaving || history.length === 0}
+            onClick={undo}
+          >
             <Undo2Icon aria-hidden /> Undo
           </Button>
           <Button size="sm" disabled={isSaving || changed.length === 0} onClick={save}>

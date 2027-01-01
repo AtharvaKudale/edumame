@@ -11,7 +11,7 @@ import { formatPercentage } from "@/features/attendance/totals";
 import { BADGES, type BadgeKind } from "@/features/progress/values";
 import { requirePermission } from "@/lib/auth/session";
 import { unwrap } from "@/lib/errors";
-import { formatDate, formatMonth } from "@/lib/format";
+import { formatDay, formatMonth } from "@/lib/format";
 import { oneOf, readListParams } from "@/lib/list-params";
 import { recentMonths } from "@/lib/months";
 import { createClient } from "@/lib/supabase/server";
@@ -122,7 +122,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/lead
                   <strong className="block">{BADGES[badge.kind as BadgeKind]}</strong>
                   {badge.students?.full_name}: {badge.detail}
                   <span className="block text-xs text-muted-foreground">
-                    {formatDate(badge.earned_at.slice(0, 10))}
+                    {formatDay(badge.earned_at, session.timeZone)}
                   </span>
                 </span>
               </li>

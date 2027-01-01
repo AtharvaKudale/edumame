@@ -39,9 +39,12 @@ export default async function LiveClassesPage({ searchParams }: PageProps<"/live
   const now = new Date().toISOString();
   let query = supabase
     .from("live_classes")
-    .select("id, title, batch_id, subject_id, starts_at, ends_at, status, recording_url", {
-      count: "exact",
-    });
+    .select(
+      "id, title, batch_id, subject_id, starts_at, ends_at, status, recording_url, hosted_videos(uploaded_at)",
+      {
+        count: "exact",
+      },
+    );
   query = tab === "past" ? query.lte("ends_at", now) : query.gt("ends_at", now);
   if (isUuid(batch)) query = query.eq("batch_id", batch);
   const result = await query.order("starts_at", { ascending: tab === "upcoming" }).range(from, to);
@@ -122,7 +125,7 @@ export default async function LiveClassesPage({ searchParams }: PageProps<"/live
                 status={
                   row.status === "cancelled"
                     ? "cancelled"
-                    : row.recording_url
+                    : row.recording_url || row.hosted_videos.some((video) => video.uploaded_at)
                       ? "recorded"
                       : row.ends_at <= now
                         ? "completed"

@@ -34,6 +34,8 @@ export function describeDatabaseError(error: DatabaseError): string {
 
 /** Unwraps a Supabase result, or throws an error that is safe to show. */
 export function unwrap<T>(result: { data: T; error: DatabaseError | null }): NonNullable<T> {
+  // A list page past the end, for example after the last record on it was deleted.
+  if (result.error?.code === "PGRST103") return [] as NonNullable<T>;
   if (result.error) {
     if (!MESSAGES[result.error.code ?? ""] && !MESSAGES[result.error.message]) {
       console.error("Database error", result.error.code, result.error.message);
