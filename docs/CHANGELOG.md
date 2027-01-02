@@ -33,7 +33,7 @@ Corrections after a review of the whole app. It also works with a server that do
 - Live classes run smoothly in the app. A fault in the video library (livekit_client 2.16.0) showed one picture in about three
   seconds. The app now uses a separate connection for what it receives, which avoids the fault.
 
-## 0.10.0, not released
+## 0.10.0, released 2027-01-02
 
 Redesign, so that a new person finds the way. The database, the addresses and the rules did not change. See
 [REDESIGN_NOTES.md](../REDESIGN_NOTES.md).
