@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.0, not released
+## 0.10.0, released 2027-01-02
 
 Redesign, so that a new person finds the way. The database, the addresses and the rules did not change. See
 [REDESIGN_NOTES.md](../REDESIGN_NOTES.md).

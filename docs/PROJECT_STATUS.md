@@ -10,7 +10,7 @@ deferred. The [feature matrix](FEATURE_MATRIX.md) and [changelog](CHANGELOG.md) 
 
 ## Pending
 
-- Version 0.10.0, the redesign, is on the branch `ui/ux` and waits for the approval of the owner. It changes no data. The phone
+- Version 0.10.0, the redesign, is on the live website since 2027-01-02, approved by the owner. It changes no data. The phone
   app with the same design is on `ui/ux-app`.
 - Version 0.8.0 (practice questions, course progress, lessons that open on a date, returned work, live class tools, videos
   on Bunny Stream) was released on 31 December 2026 with the owner's approval. No video was uploaded to the real Bunny

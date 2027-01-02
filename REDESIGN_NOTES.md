@@ -9,8 +9,9 @@ view of a student, a calm exam screen with a question overview and marks, light 
 **Done in the phone app** (branch `ui/ux-app`): the same colors and page names, "To do now" for every role, the More page in
 groups with one line for each entry, and "How it works".
 
-**Not done:** the live website still has the old design, because the instructions said both "push to live" and "do not deploy".
-An iPhone app needs a Mac, so it was not built or tried. The Android and iPhone code is the same.
+**Published:** on 2027-01-02 the owner asked to push it to the live website.
+
+**Not done:** An iPhone app needs a Mac, so it was not built or tried. The Android and iPhone code is the same.
 
 **How to see it:** `npm run build`, then `npm run start -- --port 3100` with the local database running. Every shared part is on
 `/preview/administrator` when `ENABLE_LAYOUT_PREVIEW=true`.
